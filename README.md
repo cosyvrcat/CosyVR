@@ -199,6 +199,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
+| 0.6.14 | The log tells more about why your own avatar can vanish after a teleport, leaving only its name tag |
 | 0.6.13 | New name: CosyVR Viewer. Settings, logs and VR controller models now live in `%APPDATA%\CosyVR_x64` |
 | 0.6.12 | Word suggestions learn only from your private messages, remember typing between logins, and can be forgotten from the settings |
 | 0.6.11 | Keyboard word lists for 10 languages under what the chat logs teach, your own lines counting most |

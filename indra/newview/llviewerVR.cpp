@@ -2397,6 +2397,37 @@ void LLViewerVR::logZoom() const
                    << ", camera mode " << gAgentCamera.getCameraMode() << ", focus on avatar " << gAgentCamera.getFocusOnAvatar()
                    << ", attachments hidden " << hidden << " of " << attached << ", avatar visible " << gAgentAvatarp->isVisible()
                    << LL_ENDL;
+
+    // 28.11.2026: after a teleport "avatar visible" stayed 0, so the avatar's octree group is culled.
+    // This line tells which step of the culling drops it. Remove both lines once the cause is fixed.
+    LLDrawable* drawable = gAgentAvatarp->mDrawable;
+    LLSpatialGroup* group = drawable ? drawable->getSpatialGroup() : nullptr;
+    if (!group)
+    {
+        LL_INFOS("VR") << "Zoom: avatar octree group none" << LL_ENDL;
+        return;
+    }
+    LLViewerCamera* camera = LLViewerCamera::getInstance();
+    const LLVector4a* ext = drawable->getSpatialExtents();
+    LLVector4a center, half;
+    center.setAdd(ext[0], ext[1]);
+    center.mul(0.5f);
+    half.setSub(ext[1], ext[0]);
+    half.mul(0.5f);
+    const LLVector3 pos = gAgentAvatarp->getPositionAgent(), lo(ext[0].getF32ptr()), hi(ext[1].getF32ptr());
+    bool contains = true;
+    for (S32 i = 0; i < 3; ++i)
+    {
+        contains = contains && pos.mV[i] >= lo.mV[i] && pos.mV[i] <= hi.mV[i];
+    }
+    LL_INFOS("VR") << "Zoom: avatar octree group in right region " << (group->getSpatialPartition()->mRegionp == gAgentAvatarp->getRegion())
+                   << ", last seen " << LLViewerOctreeEntryData::getCurrentFrame() - group->getVisible(LLViewerCamera::CAMERA_WORLD)
+                   << " frames ago, occluded " << group->isOcclusionState(LLSpatialGroup::OCCLUDED)
+                   << ", query pending " << group->isOcclusionState(LLSpatialGroup::QUERY_PENDING)
+                   << ", group in view " << (camera->AABBInFrustumNoFarClip(group->getBounds()[0], group->getBounds()[1]) > 0)
+                   << "; box size " << LLVector3(half.getF32ptr()) * 2.f << ", " << dist_vec(pos, LLVector3(center.getF32ptr()))
+                   << " m from the avatar, holds it " << contains << ", in view " << (camera->AABBInFrustumNoFarClip(center, half) > 0)
+                   << LL_ENDL;
 }
 
 // Draws the on-screen keyboard into its own quad layer, in front of the panel.
