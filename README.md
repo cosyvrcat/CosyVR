@@ -62,7 +62,8 @@ This repository holds **source code only**. No builds are published here.
   motion (walking, flying, vehicles, camera moves), not by head movement. It closes as you
   start moving, stays while you move and opens shortly after you stop; rising and sinking
   count less than moving forward.
-- A short blink to black over snap turns and teleports.
+- A short blink to black over snap turns and teleports. Fast flying and fast camera moves
+  are not taken for jumps.
 - A script or seat that takes over the camera does not drag your view around. This can be
   switched off.
 
@@ -78,7 +79,8 @@ This repository holds **source code only**. No builds are published here.
 - A chat-only mode that shows just the conversation window where it was on the full panel,
   together with any open script dialogs. Drag a window by its title bar to move it anywhere
   around you. A glowing dot shows unread messages (private chats only by default).
-- Context and pie menus open where you look; a trigger press beside one closes it.
+- Context and pie menus open where you look; a trigger press beside one closes it. When you
+  look away from the panel or at its edge, the panel comes to you so the menu shows whole.
 - With the panel hidden or only the chat shown, the windows you open, alerts from the grid
   (a refused teleport, an ejection) and questions from objects (an attach request) still
   come up in front of you, square on to your eyes, and the keyboard works in them. Alerts
@@ -199,6 +201,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
+| 0.6.15 | Fast flying and fast zoom camera moves no longer black out the view; a right-click on the world brings the panel to where you look so the pie menu is not cut off |
 | 0.6.14 | The log tells more about why your own avatar can vanish after a teleport, leaving only its name tag |
 | 0.6.13 | New name: CosyVR Viewer. Settings, logs and VR controller models now live in `%APPDATA%\CosyVR_x64` |
 | 0.6.12 | Word suggestions learn only from your private messages, remember typing between logins, and can be forgotten from the settings |

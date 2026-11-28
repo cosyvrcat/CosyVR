@@ -186,7 +186,7 @@ private:
     bool mTalkDown = false;     // B held: push to talk
     bool mRunning = false;      // the left stick is pushed all the way: running
     LLFrameTimer mRunTimer;     // since it was pushed all the way
-    bool mMenuPlaced = false;   // the context menu the right grip opened on the hidden panel was put where the eyes look
+    bool mMenuPlaced = true;    // the context menu the right grip opened on the world was put where the eyes look, or needs not be
     bool mTriggerClosedMenu = false; // the trigger press only closed an open menu; its release goes nowhere either
     // With only the chat or the popped windows shown, a window's title bar dragged by the
     // trigger carries the panel round the eyes (see startTitleDrag()): offsets of the window
@@ -270,8 +270,9 @@ private:
     F32 mVignette = 0.f;
     F32 mVignetteHeld = 0.f, mVignetteHeldFor = 0.f; // see holdPeak()
     bool mMotionValid = false, mMotionFirstPerson = false;
-    LLVector3 mMotionOrigin;
+    LLVector3 mMotionOrigin, mMotionAvatar;
     F32 mMotionYaw = 0.f;
+    F32 mMotionSpeed = 0.f; // the avatar's, m/s, see isJump()
     LLFrameTimer mMotionTimer;
 };
 

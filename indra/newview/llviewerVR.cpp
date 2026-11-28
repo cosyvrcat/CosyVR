@@ -408,6 +408,7 @@ namespace
     const F32 ZOOM_BACK = 2.2f, ZOOM_UP = 0.6f; // metres the camera steps back and up from the eyes as the zoom starts
     const F32 ZOOM_FREE_DISTANCE = 10.f; // metres along the laser for the focus when it hits no object
     const F32 GRAB_HOLD = 0.4f;         // seconds the left grip is held before it takes the panel: a brush must not move it
+    const S32 PIE_POPPED_RADIUS = 178;  // UI units: piemenu.cpp's radius 96, popped up 1.7 times, its shading ring 1.09 times that
 
     // Laser steadying, see LLViewerVR::steady(): cutoff frequencies in Hz, and how much a
     // swing of one radian per second raises the cutoff.
@@ -433,9 +434,17 @@ namespace
     // Rising and sinking count for this much of their speed: flying up or down closed the
     // vignette almost over the whole view.
     const F32 VIGNETTE_VERTICAL = 0.35f;
-    // In one frame: the view was sent somewhere (a teleport, a region crossing), not moved.
+    // In one frame: the avatar was sent somewhere (a teleport, a region crossing), not moved.
     const F32 VIGNETTE_JUMP = 1.5f;      // metres
     const F32 VIGNETTE_TURN_JUMP = 1.f;  // radians; snap turns are told apart by mSnapped
+
+    // Whether the avatar's step of `step` metres in `dt` seconds was a jump rather than
+    // motion going on at last frame's `speed` (m/s). A fixed distance alone took fast flying
+    // at a low frame rate for a jump in every frame, and the blinks kept the view black.
+    bool isJump(F32 step, F32 speed, F32 dt)
+    {
+        return step > VIGNETTE_JUMP + 2.f * speed * dt;
+    }
 
     // How far the vignette closes in while the view moves at `level_speed` and
     // `vertical_speed` (m/s) and turns at `turn_rate` (rad/s): fully from walking pace, or
@@ -493,6 +502,10 @@ namespace
         llassert_always(fabsf(headingChange(-179.f * DEG_TO_RAD, 179.f * DEG_TO_RAD) + 2.f * DEG_TO_RAD) < 1e-4f);
         llassert_always(SMOOTH_TURN_FASTEST * 0.1f < VIGNETTE_TURN_JUMP); // the fastest smooth turn at 10 fps is no jump
         llassert_always(20.f / 15.f < VIGNETTE_JUMP);                     // nor is flying at 20 m/s at 15 fps
+        llassert_always(isJump(150.f, 0.f, 0.03f));                       // a teleport
+        llassert_always(!isJump(2.5f, 2.2f / 0.03f, 0.03f));              // flying fast at 30 fps
+        llassert_always(!isJump(4.f, 2.f / 0.03f, 0.06f));                // the same through a slow frame
+        llassert_always(isJump(150.f, 2.2f / 0.03f, 0.03f));              // a teleport while flying fast
     }
 
     // CosyVRLaserColor: the laser's colour by the name the settings window stores; red otherwise.
@@ -1334,16 +1347,21 @@ void LLViewerVR::drawLaser(const LLVector3& start, const LLVector3& dir, F32 len
 void LLViewerVR::updateVignette(F32 yaw)
 {
     const F32 dt = mMotionTimer.getElapsedTimeAndResetF32();
+    const LLVector3 avatar = gAgent.getPositionAgent();
     F32 target = 0.f;
     if (mMotionValid && dt > 0.f)
     {
         const LLVector3 delta = mBaseOrigin - mMotionOrigin;
-        const F32 moved = delta.length();
+        // Jumps are judged on the avatar, not the view: the zoom camera alone moves the view
+        // metres in a frame when its focus is far.
+        const F32 stepped = (avatar - mMotionAvatar).length();
         const F32 turned = headingChange(mMotionYaw, yaw);
-        if (mFirstPerson != mMotionFirstPerson || moved > VIGNETTE_JUMP || fabsf(turned) > VIGNETTE_TURN_JUMP)
+        const bool jumped = isJump(stepped, mMotionSpeed, dt);
+        mMotionSpeed = stepped / dt; // even over a jump, so fast motion blinks once at most
+        if (mFirstPerson != mMotionFirstPerson || jumped || fabsf(turned) > VIGNETTE_TURN_JUMP)
         {
             blink(); // a teleport, a region crossing, the zoom starting or ending: no motion, a jump
-            LL_INFOS("VR") << "Blink over a jump: " << moved << " m, " << turned << " rad, eyes view " << mMotionFirstPerson
+            LL_INFOS("VR") << "Blink over a jump: " << stepped << " m, " << turned << " rad, eyes view " << mMotionFirstPerson
                            << " to " << mFirstPerson << LL_ENDL;
         }
         else
@@ -1358,6 +1376,7 @@ void LLViewerVR::updateVignette(F32 yaw)
     mMotionValid = true;
     mMotionFirstPerson = mFirstPerson;
     mMotionOrigin = mBaseOrigin;
+    mMotionAvatar = avatar;
     mMotionYaw = yaw;
     const F32 step = llmin(dt, 0.1f) / (target > mVignette ? VIGNETTE_IN : VIGNETTE_OUT);
     mVignette = target > mVignette ? llmin(target, mVignette + step) : llmax(target, mVignette - step);
@@ -3370,7 +3389,7 @@ void LLViewerVR::applyInput()
             mGripOnKeyboard = on_keyboard; // nothing to click there
             mGripOnPanel = on_panel;
             mMenuOnly = !mPanelVisible; // the context menu opens on the panel, alone if it was hidden
-            mMenuPlaced = false;
+            mMenuPlaced = true;         // the world's menu below may need placing
             if (on_panel)
             {
                 buzz(0, PRESS_STRENGTH, PRESS_TIME);
@@ -3389,21 +3408,36 @@ void LLViewerVR::applyInput()
         {
             // The pick follows the laser whatever the point; the point is where the menu
             // opens: where the eyes look on the panel, or its middle, not where the laser
-            // last left the panel, out of sight.
+            // last left the panel, out of sight. It is kept in from the edges by the pie's
+            // popped-up size (see drawChatOnly()), which Firestorm does not keep in, and the
+            // pie was cut off at the panel's edge.
             S32 x = gViewerWindow->getWindowWidthRaw() / 2, y = gViewerWindow->getWindowHeightRaw() / 2;
-            gazePoint(x, y);
+            const bool seen = gazePoint(x, y);
             const LLVector2 scale = gViewerWindow->getDisplayScale();
             x = ll_round(x / scale.mV[VX]);
             y = ll_round(y / scale.mV[VY]);
-            input.grip ? tool->handleRightMouseDown(x, y, mask) : tool->handleRightMouseUp(x, y, mask);
+            const LLRect menus = LLMenuGL::sMenuContainer->getMenuRect();
+            const S32 in_x = llclamp(x, menus.mLeft + PIE_POPPED_RADIUS, menus.mRight - PIE_POPPED_RADIUS);
+            const S32 in_y = llclamp(y, menus.mBottom + PIE_POPPED_RADIUS, menus.mTop - PIE_POPPED_RADIUS);
+            if (input.grip)
+            {
+                mMenuPlaced = mPanelVisible && seen && in_x == x && in_y == y;
+            }
+            input.grip ? tool->handleRightMouseDown(in_x, in_y, mask) : tool->handleRightMouseUp(in_x, in_y, mask);
         }
     }
-    // The menu the right grip opened on the hidden panel: the panel comes to where the eyes
-    // look, with the menu in the middle of the view. It may open a moment after the press.
-    if (mMenuOnly && !mMenuPlaced && !mPanelVisible && gMenuHolder->hasVisibleMenu())
+    // The menu the right grip opened on the world, on a hidden panel, off where the eyes look
+    // on the panel, or moved in from its edge: the panel comes to where the eyes look, with
+    // the menu in the middle of the view. It may open a moment after the press; a release
+    // with none open leaves the panel's own menus opened later where they are.
+    if (!mMenuPlaced && gMenuHolder->hasVisibleMenu())
     {
         mMenuPlaced = true;
         placePanel(gMenuHolder->getVisibleMenu());
+    }
+    else if (!mMenuPlaced && !mGripDown)
+    {
+        mMenuPlaced = true;
     }
 
     // A light tick as a laser moves onto a key, a wrist menu item, or a button or menu item
