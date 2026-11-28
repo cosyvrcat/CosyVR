@@ -385,33 +385,7 @@ void LLProgressView::draw()
         LLPanel::draw();
         drawLogos(alpha);
 
-        // faded out completely - remove panel and reveal world
-        if (mFadeToWorldTimer.getElapsedTimeF32() > FADE_TO_WORLD_TIME )
-        {
-            mFadeToWorldTimer.stop();
-
-            LLViewerMedia::getInstance()->setOnlyAudibleMediaTextureID(LLUUID::null);
-
-            // Fade is complete, release focus
-            gFocusMgr.releaseFocusIfNeeded( this );
-
-            // turn off panel that hosts intro so we see the world
-            setVisible(false);
-
-            // stop observing events since we no longer care
-            mMediaCtrl->remObserver( this );
-
-            // hide the intro
-            mMediaCtrl->setVisible( false );
-
-            // navigate away from intro page to something innocuous since 'unload' is broken right now
-            //mMediaCtrl->navigateTo( "about:blank" );
-
-            // FIXME: this causes a crash that i haven't been able to fix
-            mMediaCtrl->unloadMediaSource();
-
-            releaseTextures();
-        }
+        endFadeToWorld();
         return;
     }
 
@@ -419,6 +393,39 @@ void LLProgressView::draw()
     // draw children
     LLPanel::draw();
     drawLogos(1.0f);
+}
+
+// CosyVR: out of draw() too, since VR does not draw this view with its panel hidden or
+// showing the chat alone; left visible after a teleport, it took every click.
+void LLProgressView::endFadeToWorld()
+{
+    // faded out completely - remove panel and reveal world
+    if (mFadeToWorldTimer.getStarted() && mFadeToWorldTimer.getElapsedTimeF32() > FADE_TO_WORLD_TIME)
+    {
+        mFadeToWorldTimer.stop();
+
+        LLViewerMedia::getInstance()->setOnlyAudibleMediaTextureID(LLUUID::null);
+
+        // Fade is complete, release focus
+        gFocusMgr.releaseFocusIfNeeded( this );
+
+        // turn off panel that hosts intro so we see the world
+        setVisible(false);
+
+        // stop observing events since we no longer care
+        mMediaCtrl->remObserver( this );
+
+        // hide the intro
+        mMediaCtrl->setVisible( false );
+
+        // navigate away from intro page to something innocuous since 'unload' is broken right now
+        //mMediaCtrl->navigateTo( "about:blank" );
+
+        // FIXME: this causes a crash that i haven't been able to fix
+        mMediaCtrl->unloadMediaSource();
+
+        releaseTextures();
+    }
 }
 
 void LLProgressView::setText(const std::string& text)

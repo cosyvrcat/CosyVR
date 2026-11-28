@@ -72,6 +72,7 @@ public:
     void revealIntroPanel();
 
     void fade(bool in);     // ## Zi: Fade teleport screens
+    void endFadeToWorld();  // hides the view once faded out (CosyVR)
 
     void setStartupComplete();
 

@@ -75,7 +75,7 @@ This repository holds **source code only**. No builds are published here.
   double-click works, and the laser colour and opacity can be set.
 - Haptic ticks as the laser crosses keys and buttons, and a firmer pulse on press.
 - A wrist menu: lift your left controller and look at it for quick buttons (panel, chat, settings, photo,
-  recentre, fly / land / stand up).
+  recentre, fly / land / stand up). Panel, chat and settings each close again on a second press.
 - A chat-only mode that shows just the conversation window where it was on the full panel,
   together with any open script dialogs. Drag a window by its title bar to move it anywhere
   around you. A glowing dot shows unread messages (private chats only by default).
@@ -201,6 +201,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
+| 0.6.16 | Windows and dialogs shown with the chat alone or the panel hidden can be clicked right after a teleport; the wrist menu's settings button closes the settings on a second press; the keyboard comes up further right |
 | 0.6.15 | Fast flying and fast zoom camera moves no longer black out the view; a right-click on the world brings the panel to where you look so the pie menu is not cut off |
 | 0.6.14 | The log tells more about why your own avatar can vanish after a teleport, leaving only its name tag |
 | 0.6.13 | New name: CosyVR Viewer. Settings, logs and VR controller models now live in `%APPDATA%\CosyVR_x64` |

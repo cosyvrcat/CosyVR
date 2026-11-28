@@ -38,6 +38,7 @@
 #include "lltoastnotifypanel.h"
 #include "lltoastscriptquestion.h"
 #include "llpanelgenerictip.h"
+#include "llprogressview.h"
 #include "llscriptfloater.h"
 #include "lltoolpie.h"
 #include "llviewerobjectlist.h"
@@ -244,11 +245,11 @@ namespace
     const F32 KEYBOARD_BELOW = 40.f * DEG_TO_RAD;
     // From there it goes this many of its own heights up its slope (Sinan: at 2 it covered the
     // chat and the arms left the armrests, at 1 it sat half a height low) and this many of its
-    // widths to the right (Sinan: it sat a little to the left), stays as far from the eyes as
+    // widths to the right (Sinan: it sat a little to the left, and at a quarter still did), stays as far from the eyes as
     // it was last dropped (CosyVRKeyboardReach; a fixed step nearer on top of that brought it
     // back nearer than dropped), turned to face them, and leans back only this far from
     // upright (Sinan: some 75 degrees off the floor).
-    const F32 KEYBOARD_RAISE = 1.5f, KEYBOARD_RIGHT = 0.25f;
+    const F32 KEYBOARD_RAISE = 1.5f, KEYBOARD_RIGHT = 0.5f;
     const F32 KEYBOARD_LEAN = 15.f * DEG_TO_RAD;
 
     // A notice that shows over a hidden panel or the chat alone, asked for or not: an alert or
@@ -1891,7 +1892,12 @@ void LLViewerVR::pressWrist()
             placePanel(chatFloater());
         }
         break;
-    case 2:
+    case 2: // the settings, or none, as the two above
+        if (LLFloater* settings = LLFloaterReg::findInstance("cosyvr_settings"); settings && settings->isShown())
+        {
+            settings->closeFloater();
+            break;
+        }
         showSettings();
         if (!mChatOnly)
         {
@@ -2998,6 +3004,13 @@ void LLViewerVR::applyInput()
         // Hides or shows what is worn on the head; see the hook in updateAttachmentVisibility().
         mAttachmentsFirstPerson = mFirstPerson;
         gAgentAvatarp->updateAttachmentVisibility(gAgentCamera.getCameraMode());
+    }
+    // The teleport screen hides itself once faded out, in its draw(), and only the whole
+    // panel draws it: with the chat alone or the panel hidden it stayed, unseen, and took
+    // every click after a teleport (the arrival's dialog and the chat stood dead).
+    if ((mChatOnly || !mPanelVisible) && gViewerWindow->getProgressView())
+    {
+        gViewerWindow->getProgressView()->endFadeToWorld();
     }
 
     // The menu button steps through the whole panel, the chat alone, and nothing.
