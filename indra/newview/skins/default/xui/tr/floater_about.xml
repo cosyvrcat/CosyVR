@@ -49,7 +49,9 @@ Ses Sunucusu Sürümü: [VOICE_VERSION]
 		</panel>
 		<panel label="Katkıda Bulunanlar" name="credits_panel">
 			<text name="linden_intro">
-				Second Life, Linden&apos;lar tarafından geliştirilmiştir,
+				CosyVR ve Firestorm, Linden Lab&apos;in Second Life görüntüleyicisinin kaynak kodunu açma kararı olmadan mümkün olmazdı.
+
+Second Life, Linden&apos;lar tarafından geliştirilmiştir,
 açık kaynak kod katkısında bulunanlar:
 			</text>
 			<text_editor name="contrib_names">
