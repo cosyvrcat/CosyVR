@@ -908,6 +908,14 @@ void FSPanelLogin::loadLoginPage()
         });
         login_page = LLURI(force_login_url);
     }
+    // CosyVR: Second Life's login screen is our own page, which goes nowhere on the network.
+    // Firestorm's (phoenixviewer.com) ran Google Analytics with the viewer's version and OS in
+    // its address, and showed Firestorm's news and version as if they were CosyVR's.
+    else if (LLGridManager::getInstance()->isInSecondLife() || login_page.authority().empty())
+    {
+        sInstance->getChild<LLMediaCtrl>("login_html")->navigateToLocalPage("cosyvr", "login.html");
+        return;
+    }
 
     // Language
     params["lang"] = LLUI::getLanguage();
