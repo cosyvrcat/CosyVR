@@ -26,7 +26,7 @@
       <text
         follows="top|left|right"
         font="SansSerif"
-        height="120"
+        height="140"
         layout="topleft"
         left="11"
         name="support_intro"
@@ -42,7 +42,7 @@ Privacy policy: https://github.com/cosyvrcat/CosyVR/blob/cosyvr/PRIVACY.md
         parse_urls="true"
         follows="top|left"
         font="SansSerif"
-        height="378"
+        height="358"
         bg_readonly_color="Transparent"
         left="5"
         max_length="65536"
