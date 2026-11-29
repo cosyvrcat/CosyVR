@@ -139,3 +139,8 @@ firestorm.code-workspace
 .github/release.yaml
 
 checks.json
+
+# CosyVR: Meta's controller art and the models converted from it never go in this repository (Meta's terms)
+*.fbx
+oculus-controller-art*/
+vr_controllers/

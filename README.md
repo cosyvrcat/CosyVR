@@ -19,7 +19,7 @@ This repository holds **source code only**. No builds are published here.
 ## Highlights
 
 - **Native OpenXR.** No SteamVR or OpenVR layer is needed. CosyVR Viewer runs on any OpenXR runtime
-  with OpenGL support. It is developed on Meta Quest 3 through Virtual Desktop.
+  with OpenGL support. It is tested with Meta Quest 3 through Virtual Desktop.
 - **Your avatar's eyes.** You get a first-person view at the avatar's eye height, with head
   tracking and the horizon kept level. An optional mode uses your own body height instead.
 - **The whole viewer, in VR.** The full Firestorm interface appears on a curved panel that
@@ -169,7 +169,7 @@ The controller models belong to Meta and are not part of this repository. To see
    CosyVR Viewer picks them up the next time VR starts.
 
 Meta allows the art to be used to show the matching controller in a VR application. See
-the attribution file in the package.
+the attribution file in the package; the same terms are in the viewer's `licenses.txt`.
 
 ## Building
 
@@ -196,7 +196,7 @@ The VR code lives in `indra/newview`:
 
 ## Status
 
-CosyVR Viewer is under active development and tested on a Meta Quest 3. Every version is tested in
+CosyVR Viewer is under active development and tested with Meta Quest 3. Every version is tested in
 the headset before the next one builds on it.
 
 | Version | What it added |
