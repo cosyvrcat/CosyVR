@@ -26,7 +26,7 @@
       <text
         follows="top|left|right"
         font="SansSerif"
-        height="30"
+        height="120"
         layout="topleft"
         left="11"
         name="support_intro"
@@ -35,12 +35,14 @@
         wrap="true">
 CosyVR Viewer is based on Firestorm Viewer and is not affiliated with the Firestorm Project.
 Do not ask Firestorm support for help with CosyVR Viewer. Firestorm: https://www.firestormviewer.org
+This software is not provided or supported by Linden Lab, the makers of Second Life.
+Privacy policy: https://github.com/cosyvrcat/CosyVR/blob/cosyvr/PRIVACY.md
       </text>
       <text_editor
         parse_urls="true"
         follows="top|left"
         font="SansSerif"
-        height="468"
+        height="378"
         bg_readonly_color="Transparent"
         left="5"
         max_length="65536"
