@@ -8,7 +8,9 @@
   html, body { height: 100%; margin: 0; }
   body {
     display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, #2b2533 0%, #141218 70%);
+    /* The edge is the login panel's grey (bg_opaque_color 0.16): pages are drawn at most 2048 px
+       wide (llpluginclassmedia.cpp), so on a wider window the panel shows at both sides. */
+    background: radial-gradient(ellipse at center, #3a3442 0%, #292929 70%);
     color: #e8e2ef; font-family: Verdana, Helvetica, Arial, sans-serif; text-align: center;
   }
   h1 { font-size: 44px; font-weight: normal; letter-spacing: 2px; margin: 0 0 12px; }
