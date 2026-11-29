@@ -233,7 +233,7 @@
            is_running_parameters="snapshot"
            />
   <command name="flickr"
-           available_in_toybox="true"
+           available_in_toybox="false"
            icon="Command_Flickr_Icon"
            label_ref="Command_Flickr_Label"
            tooltip_ref="Command_Flickr_Tooltip"
@@ -243,7 +243,7 @@
            is_running_parameters="flickr"
            />
   <command name="primfeed"
-           available_in_toybox="true"
+           available_in_toybox="false"
            icon="Command_Primfeed_Icon"
            label_ref="Command_Primfeed_Label"
            tooltip_ref="Command_Primfeed_Tooltip"
@@ -623,7 +623,7 @@
            execute_parameters="stop"
            />
   <command name="discord"
-           available_in_toybox="true"
+           available_in_toybox="false"
            icon="Command_Discord_Icon"
            label_ref="Command_Discord_Label"
            tooltip_ref="Command_Discord_Tooltip"

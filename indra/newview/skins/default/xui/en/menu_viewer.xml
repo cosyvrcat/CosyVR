@@ -922,21 +922,24 @@
         <menu_item_separator/>
       <menu_item_call
         label="Flickr..."
-        name="Flickr">
+        name="Flickr"
+        visible="false">
         <menu_item_call.on_click
           function="Floater.Toggle"
           parameter="flickr"/>
       </menu_item_call>
       <menu_item_call
         label="Primfeed..."
-        name="Primfeed">
+        name="Primfeed"
+        visible="false">
         <menu_item_call.on_click
           function="Floater.Toggle"
           parameter="primfeed"/>
       </menu_item_call>
       <menu_item_call
         label="Discord..."
-        name="Discord">
+        name="Discord"
+        visible="false">
         <menu_item_call.on_click
           function="Floater.Toggle"
           parameter="fs_discord"/>
@@ -2653,7 +2656,8 @@
        <menu_item_separator/>
     	<menu_item_call
              label="Firestorm Blog"
-             name="Firestorm Blog">
+             name="Firestorm Blog"
+             visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="firestorm_blog_url"
@@ -2661,7 +2665,8 @@
        </menu_item_call>
     	<menu_item_call
              label="Firestorm Primfeed"
-             name="Firestorm Primfeed">
+             name="Firestorm Primfeed"
+             visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="firestorm_primfeed_url"
@@ -2669,7 +2674,8 @@
        </menu_item_call>
     	<menu_item_call
              label="Firestorm Flickr"
-             name="Firestorm Flickr">
+             name="Firestorm Flickr"
+             visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="firestorm_flickr_url"
@@ -2677,7 +2683,8 @@
        </menu_item_call>
     	<menu_item_call
              label="Firestorm YouTube"
-             name="Firestorm YouTube">
+             name="Firestorm YouTube"
+             visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="firestorm_youtube_url"
@@ -2685,7 +2692,8 @@
        </menu_item_call>
     	<menu_item_call
              label="Firestorm Twitter"
-             name="Firestorm Twitter">
+             name="Firestorm Twitter"
+             visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="firestorm_twitter_url"
@@ -2693,7 +2701,8 @@
        </menu_item_call>
     	<menu_item_call
              label="Firestorm Plurk"
-             name="Firestorm Plurk">
+             name="Firestorm Plurk"
+             visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="firestorm_plurk_url"
@@ -2748,18 +2757,17 @@
 	   
         <menu_item_call
          label="Join Firestorm Support Group"
-         name="firestorm_support_group">
+         name="firestorm_support_group"
+         visible="false">
             <menu_item_call.on_click
              function="Advanced.WebBrowserTest"
              parameter="https://wiki.firestormviewer.org/firestorm_support_groups_join" />
-            <menu_item_call.on_visible
-             function="GridCheck"
-             parameter="secondlife" />
         </menu_item_call>
 
         <menu_item_call
          label="Firestorm Classes Schedule"
-         name="Firestorm Classes Schedule">
+         name="Firestorm Classes Schedule"
+         visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="wiki_classes_url"
@@ -2768,7 +2776,8 @@
 
         <menu_item_call
          label="Firestorm Events Calendar"
-         name="Firestorm Events Calendar">
+         name="Firestorm Events Calendar"
+         visible="false">
              <menu_item_call.on_click
              function="PromptShowURL"
              name="events_calendar_url"
@@ -5918,13 +5927,15 @@
       </menu_item_call>
       <menu_item_call
        label="Primfeed Auth Test"
-       name="primfeed_auth_test">
+       name="primfeed_auth_test"
+       visible="false">
         <menu_item_call.on_click
          function="Advanced.PrimfeedAuth" />
       </menu_item_call>
       <menu_item_call
        label="Primfeed Auth Reset"
-       name="primfeed_auth_clear">
+       name="primfeed_auth_clear"
+       visible="false">
         <menu_item_call.on_click
          function="Advanced.PrimfeedAuthReset" />
       </menu_item_call>

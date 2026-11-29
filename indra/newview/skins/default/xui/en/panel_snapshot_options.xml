@@ -93,7 +93,8 @@
    user_resize="false"
    top_pad="0"
    height="22"
-   name="lp_flickr">
+   name="lp_flickr"
+   visible="false">
   <button
    follows="left|top"
    font="SansSerif"
@@ -117,7 +118,8 @@
    user_resize="false"
    top_pad="0"
    height="22"
-   name="lp_primfeed">
+   name="lp_primfeed"
+   visible="false">
   <button
    follows="left|top"
    font="SansSerif"

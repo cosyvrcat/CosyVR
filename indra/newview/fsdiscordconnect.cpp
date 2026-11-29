@@ -264,8 +264,9 @@ FSDiscordConnect::~FSDiscordConnect()
 
 void FSDiscordConnect::connectToDiscord()
 {
-    LLCoros::instance().launch("FSDiscordConnect::discordConnectCoro",
-        std::bind(&FSDiscordConnect::discordConnectCoro, this));
+    // CosyVR: off, even for an account that turned it on before. DISCORD_API_KEY is Firestorm's
+    // Discord application: CosyVR users would show as playing Firestorm. Back only with our own.
+    setConnectionState(FSDiscordConnect::DISCORD_NOT_CONNECTED);
 }
 
 void FSDiscordConnect::disconnectFromDiscord()
