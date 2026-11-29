@@ -299,6 +299,13 @@ void FSData::startDownload()
     mFSdataDefaultsFilename = gDirUtilp->getExpandedFilename(LL_PATH_USER_SETTINGS, llformat("fsdata_defaults.%s.xml", LLVersionInfo::getInstance()->getShortVersion().c_str()));
     mClientTagsFilename = gDirUtilp->getExpandedFilename(LL_PATH_USER_SETTINGS, "client_list_v2.xml");
 
+    // CosyVR: nothing comes from Firestorm's server (phoenixviewer.com). Its data.xml can block a
+    // login by channel and version, set the message of the day and settings defaults; it is
+    // Firestorm's control of Firestorm. The empty data still loads the client tags as set.
+    processData(LLSD());
+    mFSDataDone = true;
+    return;
+
     {
         // Stat the file to see if it exists and when it was last modified.
         time_t last_modified = 0;
@@ -354,6 +361,11 @@ void FSData::startDownload()
 // call this _after_ the login screen to pick up grid data.
 void FSData::downloadAgents()
 {
+    // CosyVR: Firestorm's team flags (agents.xml) and asset blocks (assets.xml) are not ours to
+    // fetch; see startDownload().
+    mAgentsDone = true;
+    return;
+
 #ifdef OPENSIM
     std::string filename_prefix = LLGridManager::getInstance()->getGridId();
 #else
