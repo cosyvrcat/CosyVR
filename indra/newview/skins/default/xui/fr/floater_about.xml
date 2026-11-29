@@ -6,7 +6,7 @@
 		</panel>
 		<panel label="Auteurs Linden Lab" name="credits_panel">
 			<text name="linden_intro">
- Firestorm n'existerait pas sans la décision de Linden Lab de rendre son code source disponible.
+ CosyVR et Firestorm n'existeraient pas sans la décision de Linden Lab de rendre son code source disponible.
  Second Life est conçu par les Linden, 
  avec les contributions open source provenant de :
 			</text>

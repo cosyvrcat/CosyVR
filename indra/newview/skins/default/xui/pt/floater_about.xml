@@ -46,7 +46,7 @@ Versão do servidor de voz: [VOICE_VERSION]
 		</panel>
 		<panel label="Créditos" name="credits_panel">
 			<text name="linden_intro">
-				Firestorm não seria possível sem a decisão da Linden Lab de disponibilizar o código-fonte do visualizador do Second Life.
+				CosyVR e Firestorm não seriam possíveis sem a decisão da Linden Lab de disponibilizar o código-fonte do visualizador do Second Life.
 
 O Second Life é oferecido pela Linden Lab,
 com contribuições de código aberto de:

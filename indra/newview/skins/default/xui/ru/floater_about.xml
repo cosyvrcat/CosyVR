@@ -6,7 +6,7 @@
 		</panel>
 		<panel label="Благодарности" name="credits_panel">
 			<text name="linden_intro">
-				Создание Firestorma не было бы возможно без решения Linden Lab об обнародовании кода оригинального клиента Second Life.
+				Создание CosyVR и Firestorm не было бы возможно без решения Linden Lab об обнародовании кода оригинального клиента Second Life.
 
 Linden это:
 			</text>

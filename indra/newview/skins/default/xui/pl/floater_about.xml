@@ -6,7 +6,7 @@
 		</panel>
 		<panel label="Podziękowania" name="credits_panel">
 			<text name="linden_intro">
-				Stworzenie Firestorma nie byłoby możliwe bez decyzji Linden Lab o upublicznieniu kodu oryginalnego klienta Second Life.
+				Stworzenie CosyVR i Firestorma nie byłoby możliwe bez decyzji Linden Lab o upublicznieniu kodu oryginalnego klienta Second Life.
 Wkład open source od:
 			</text>
 		</panel>

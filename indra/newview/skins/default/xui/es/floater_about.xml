@@ -48,7 +48,7 @@ Calidad de dibujo (Render quality): [RENDERQUALITY]
 		</panel>
 		<panel label="Créditos de Linden Lab" name="credits_panel">
         		<text name="linden_intro">
-				Firestorm no sería posible sin la decisión de Linden Lab de liberar el código fuente de su Visor para Second Life.
+				CosyVR y Firestorm no serían posibles sin la decisión de Linden Lab de liberar el código fuente de su Visor para Second Life.
 
 Los Linden son,
 con contribuciones de código de:

@@ -50,7 +50,7 @@ Versione Server voce: [VOICE_VERSION]
 		</panel>
 		<panel label="Ringraziamenti" name="credits_panel">
 			<text name="linden_intro">
-			Firestorm would not be possible without the decision from Linden Lab to make their Second Life viewer source code available.
+			CosyVR and Firestorm would not be possible without the decision from Linden Lab to make their Second Life viewer source code available.
 			
 Second Life vi è offerto dai Linden,
 con contributi open source da:

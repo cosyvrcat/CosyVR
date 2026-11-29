@@ -6,7 +6,7 @@
 		</panel>
 		<panel label="Linden Labクレジット" name="credits_panel">
 			<text name="linden_intro">
-Firestormは、Linden LabがSecond Lifeビューアのソースコードを公開するという決定がなければ実現できませんでした。
+CosyVRとFirestormは、Linden LabがSecond Lifeビューアのソースコードを公開するという決定がなければ実現できませんでした。
 
 Second LifeはLindenによって提供されており、
 以下のオープンソースの貢献により実現しています：
