@@ -216,7 +216,7 @@ Wersja serwera głosu (Voice Server): [VOICE_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		Przeglądarka używana przez Ciebie nie ma już dostępu do Second Life. Proszę przejść na poniższą stronę i pobrać nową:
-https://www.firestormviewer.org/choose-your-platform/
+https://github.com/cosyvrcat/CosyVR/releases
 
 Więcej informacji w naszym FAQ:
 http://secondlife.com/viewer-access-faq
@@ -856,7 +856,7 @@ są dozwolone.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 		Błąd podczas przesyłania. Odwiedź
-https://www.firestormviewer.org/support aby uzyskać pomoc.
+https://github.com/cosyvrcat/CosyVR/issues aby uzyskać pomoc.
 	</string>
 	<string name="SettingValidationError">
 		Walidacja nie powiodła się - importowanie ustawień [NAME]
@@ -3141,7 +3141,7 @@ Jeżeli nadal otrzymujesz ten komunikat, uruchom swój komputer ponownie.
 Czy chcesz wysłać raport na temat zawieszenia?
 	</string>
 	<string name="MBFreezeDetected">
-		Wygląda na to, że [APP_NAME] zawiesił się. Jeśli ten problem występuje regularnie, skontaktuj się ze wsparciem technicznym pod adresem https://www.firestormviewer.org/support.
+		Wygląda na to, że [APP_NAME] zawiesił się. Jeśli ten problem występuje regularnie, skontaktuj się ze wsparciem technicznym pod adresem https://github.com/cosyvrcat/CosyVR/issues.
 	</string>
 	<string name="MBAlert">
 		Powiadomienie

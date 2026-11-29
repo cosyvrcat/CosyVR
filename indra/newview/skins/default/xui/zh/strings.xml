@@ -237,7 +237,7 @@ Voice Server Version: [VOICE_VERSION]
 		退出
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+		https://join.secondlife.com/
 	</string>
 	<string name="AgniGridLabel">
 		第二人生主網路 (Agni)
@@ -246,11 +246,11 @@ Voice Server Version: [VOICE_VERSION]
 		第二人生測試網路 (Aditi)
 	</string>
 	<string name="ViewerDownloadURL">
-		https://www.firestormviewer.org/choose-your-platform/
+		https://github.com/cosyvrcat/CosyVR/releases
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 目前版本檢視器已無法繼續登入第二人生, 請前往以下網站下載最新版本檢視器:
-https://www.firestormviewer.org/choose-your-platform/
+https://github.com/cosyvrcat/CosyVR/releases
 
 更多相關資訊, 請檢視下面的常見問題解答:
 http://secondlife.com/viewer-access-faq
@@ -915,7 +915,7 @@ support@secondlife.com.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 
-上傳請求錯誤。請存取：https://www.firestormviewer.org/support 尋求幫助。
+上傳請求錯誤。請存取：https://github.com/cosyvrcat/CosyVR/issues 尋求幫助。
 	</string>
 	<!-- Settings errors -->
 	<string name="SettingValidationError">

@@ -3140,15 +3140,15 @@ bool LLAppViewer::initConfiguration()
         if (gDirUtilp->fileExists(settings_file_list))
         {
             LL_ERRS() << "Cannot load default configuration file settings_files.xml. "
-                << "Please reinstall viewer from https://www.firestormviewer.org/choose-your-platform/ "
-                << "and contact https://www.firestormviewer.org/support if issue persists after reinstall."
+                << "Please reinstall viewer from https://github.com/cosyvrcat/CosyVR/releases "
+                << "and contact https://github.com/cosyvrcat/CosyVR/issues if issue persists after reinstall."
                 << LL_ENDL;
         }
         else
         {
             LL_ERRS() << "Default configuration file settings_files.xml not found. "
-                << "Please reinstall viewer from https://www.firestormviewer.org/choose-your-platform/ "
-                << "and contact https://www.firestormviewer.org/support if issue persists after reinstall."
+                << "Please reinstall viewer from https://github.com/cosyvrcat/CosyVR/releases "
+                << "and contact https://github.com/cosyvrcat/CosyVR/issues if issue persists after reinstall."
                 << LL_ENDL;
         }
     }
@@ -5974,8 +5974,8 @@ void LLAppViewer::badNetworkHandler()
         "Try uninstalling and reinstalling to see if this resolves \n"
         "the issue. \n"
         " \n"
-        "If the problem continues, see the Tech Support FAQ at: \n"
-        "www.firestormviewer.org/support";
+        "If the problem continues, report it at: \n"
+        "https://github.com/cosyvrcat/CosyVR/issues";
     forceDisconnect(message.str());
 
     LLApp::instance()->writeMiniDump();
