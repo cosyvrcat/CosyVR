@@ -772,7 +772,8 @@ with the same filename but different name
   <texture name="SliderThumb_Disabled" file_name="widgets/SliderThumb_Disabled.png" />
   <texture name="SliderThumb_Press" file_name="widgets/SliderThumb_Press.png" />
 
-  <texture name="SL_Logo" file_name="firestorm_icon.png" preload="true" />
+  <!-- CosyVR: UI images get no mipmaps, so each logo use has its own image at its drawn size: chat 18, notifications 25, login 128 px. -->
+  <texture name="SL_Logo" file_name="cosyvr_icon_18.png" preload="true" />
   <texture name="OBJECT_Icon" file_name="icons/object_icon.png" preload="true" />
   <texture name="Unknown_Icon" file_name="icons/unknown_icon.png" preload="true" />
 
@@ -1122,7 +1123,7 @@ with the same filename but different name
   <texture name="Default_Outfit_Photo" file_name="icons/Default_Outfit_Photo.png" preload="true"/>
   <texture name="Notification_Condense" file_name="icons/Icon_Notification_Condense.png" preload="true"/>
   <texture name="Notification_Expand" file_name="icons/Icon_Notification_Expand.png" preload="true"/>
-  <texture name="System_Notification" file_name="firestorm_icon.png" preload="true"/>
+  <texture name="System_Notification" file_name="cosyvr_icon_25.png" preload="true"/>
   <texture name="Icon_Attachment_Small" file_name="icons/Icon_Attachment_Small.png"	preload="true"/>
   <texture name="Icon_Attachment_Large" file_name="icons/Icon_Attachment_Large.png"	preload="true"/>
 
