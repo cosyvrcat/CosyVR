@@ -240,16 +240,16 @@ namespace
     }
 
     // The on-screen keyboard comes up low in front, where seated hands type without lifting
-    // the arms: straight ahead of the face (its heading only), this far below the eyes'
-    // level, square on to the eyes, so it leans back like a laptop's keyboard.
+    // the arms: under the middle of the window being typed in (its heading only; the head's
+    // heading put it off to one side or the other, Sinan), this far below the eyes' level,
+    // square on to the eyes, so it leans back like a laptop's keyboard.
     const F32 KEYBOARD_BELOW = 40.f * DEG_TO_RAD;
     // From there it goes this many of its own heights up its slope (Sinan: at 2 it covered the
-    // chat and the arms left the armrests, at 1 it sat half a height low) and this many of its
-    // widths to the right (Sinan: it sat a little to the left, and at a quarter still did), stays as far from the eyes as
+    // chat and the arms left the armrests, at 1 it sat half a height low), stays as far from the eyes as
     // it was last dropped (CosyVRKeyboardReach; a fixed step nearer on top of that brought it
     // back nearer than dropped), turned to face them, and leans back only this far from
     // upright (Sinan: some 75 degrees off the floor).
-    const F32 KEYBOARD_RAISE = 1.5f, KEYBOARD_RIGHT = 0.5f;
+    const F32 KEYBOARD_RAISE = 1.5f;
     const F32 KEYBOARD_LEAN = 15.f * DEG_TO_RAD;
 
     // A notice that shows over a hidden panel or the chat alone, asked for or not: an alert or
@@ -608,7 +608,7 @@ void LLViewerVR::updateEnabled()
             LLNotificationsUtil::add("GenericAlert", LLSD().with("MESSAGE", "VR could not be started: " + error));
             return;
         }
-        mPanelVisible = mChatOnly = mUnread = false; // VR starts with the panel hidden; the menu button shows it
+        mPanelVisible = mChatOnly = mUnread = mKeyboardMoved = false; // VR starts with the panel hidden; the menu button shows it
         // The sizes and distances the panel and keyboard were last given.
         mPanelWidth = llclamp(gSavedSettings.getF32("CosyVRPanelWidth"), PANEL_NARROW, PANEL_WIDE);
         mPanelDistance = llclamp(gSavedSettings.getF32("CosyVRPanelDistance"), PANEL_NEAR, PANEL_FAR);
@@ -688,7 +688,7 @@ void LLViewerVR::beginEye()
             {
                 placePanel(nullptr);
             }
-            mKeyboardShown = false;
+            mKeyboardShown = mKeyboardMoved = false;
         }
 
         // The agent camera has just positioned the viewer camera. Use it as the origin of the
@@ -2551,10 +2551,21 @@ void LLViewerVR::noteChat(const LLChat& chat)
 
 void LLViewerVR::noteMessage(const LLUUID& from)
 {
-    if (mBackend.isInitialized() && !mPanelVisible && from.notNull() && from != gAgentID)
+    if (mBackend.isInitialized() && !chatInSight() && from.notNull() && from != gAgentID)
     {
         mUnread = true;
     }
+}
+
+// The panel is shown (whole, or the chat alone), or a conversation window is shown on the
+// hidden one (from the pie menu, say): its messages are seen as they come, no dot for them.
+bool LLViewerVR::chatInSight() const
+{
+    return mPanelVisible || std::any_of(mPopped.begin(), mPopped.end(), [](const LLHandle<LLFloater>& h)
+    {
+        LLFloater* floater = h.get();
+        return floater && floater->isShown() && isChatFloater(floater);
+    });
 }
 
 // Entering "chat only" with no conversation window open would leave nothing: open one.
@@ -2787,8 +2798,9 @@ void LLViewerVR::saveScreenshot(ShotLayer eye_image, ShotLayer panel, ShotLayer 
     });
 }
 
-// Shows the on-screen keyboard while a text field has the keyboard focus. It first appears
-// below and ahead of the head; after that it stays where it was put.
+// Shows the on-screen keyboard while a text field has the keyboard focus. It appears below
+// the window being typed in; once moved by hand it comes back where it was put, until VR ends
+// or recentres.
 void LLViewerVR::updateKeyboard()
 {
     // Only once a text field was pressed (mKeyboardWanted): a press anywhere on a conversation
@@ -2806,30 +2818,30 @@ void LLViewerVR::updateKeyboard()
         mDragHand = mRepeatHand = -1;
         return;
     }
-    if (!mKeyboardShown)
+    if (!mKeyboardShown && !mKeyboardMoved)
     {
-        // Each time it comes up: low in front, see KEYBOARD_BELOW. Facing straight down, the
-        // head's up axis gives the heading.
-        const float FORWARD[3] = { 0.f, 0.f, -1.f }, UP[3] = { 0.f, 1.f, 0.f };
-        float eyes[3], look[3], up[3], ahead[3];
-        rotate(mEyes[0].rot, FORWARD, look);
-        rotate(mEyes[0].rot, UP, up);
-        const bool level = look[0] * look[0] + look[2] * look[2] > 0.1f;
-        direction(headingOf(level ? look : up), -KEYBOARD_BELOW, ahead);
+        // Each time it comes up, until moved: low in front of the window, see KEYBOARD_BELOW.
+        // A field outside any window (the chat bar) stands for its window.
+        const float UP[3] = { 0.f, 1.f, 0.f };
+        const LLView* window = gFloaterView->getParentFloater(focus);
+        F32 dx = 0.f, dy = 0.f;
+        windowOffset(window ? window : focus, dx, dy);
+        float eyes[3], to_window[3], ahead[3];
+        panelPoint(mPanelCentre, mPanelRot, panelRadius(), dx, dy, to_window);
         for (S32 i = 0; i < 3; ++i)
         {
             eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
+            to_window[i] -= eyes[i];
         }
+        direction(headingOf(to_window), -KEYBOARD_BELOW, ahead);
         placeAlong(eyes, ahead, mKeyboardAhead, 0.f, 0.f, mKeyboardCentre, mKeyboardRot);
-        const float RIGHT[3] = { 1.f, 0.f, 0.f };
-        float slope[3], right[3];
+        float slope[3];
         rotate(mKeyboardRot, UP, slope);
-        rotate(mKeyboardRot, RIGHT, right);
         const F32 height = mKeyboardWidth * LLVRKeyboard::HEIGHT / LLVRKeyboard::WIDTH;
         LLVector3 from_eyes;
         for (S32 i = 0; i < 3; ++i)
         {
-            mKeyboardCentre[i] += slope[i] * KEYBOARD_RAISE * height + right[i] * KEYBOARD_RIGHT * mKeyboardWidth;
+            mKeyboardCentre[i] += slope[i] * KEYBOARD_RAISE * height;
             from_eyes.mV[i] = mKeyboardCentre[i] - eyes[i];
         }
         from_eyes.normalize();
@@ -2963,6 +2975,7 @@ void LLViewerVR::releaseKeyboard(S32 hand)
     if (mDragHand == hand)
     {
         mDragHand = -1;
+        mKeyboardMoved = true; // it comes back here, see updateKeyboard()
         // The next time it comes up, and the next session: this size, this far ahead.
         const LLVector3 from_eyes(mKeyboardCentre[0] - (mEyes[0].pos[0] + mEyes[1].pos[0]) / 2.f,
                                   mKeyboardCentre[1] - (mEyes[0].pos[1] + mEyes[1].pos[1]) / 2.f,
@@ -3111,7 +3124,7 @@ void LLViewerVR::applyInput()
         mPanelVisible = true; // updatePointer() then carries it on the laser
         mChatOnly = false;
     }
-    if (mPanelVisible)
+    if (chatInSight())
     {
         mUnread = false;
     }

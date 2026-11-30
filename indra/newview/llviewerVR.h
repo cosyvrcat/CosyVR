@@ -98,6 +98,7 @@ private:
     bool startTitleDrag(LLView* title);
     bool gazePoint(S32& x, S32& y) const;
     void noteMessage(const LLUUID& from);
+    bool chatInSight() const;
     void drawLaser(const LLVector3& start, const LLVector3& dir, F32 length);
     void updateVignette(F32 yaw);
     void drawVignette();
@@ -162,7 +163,7 @@ private:
     std::vector<const LLFloater*> mShownBefore; // last frame's open windows, only compared
     const void* mFocusBefore = nullptr;         // and the keyboard focus
     LLFrameTimer mPressTimer;                   // since the last press, but on the keyboard
-    bool mUnread = false;       // a message came in while the panel was hidden
+    bool mUnread = false;       // a message came in with no conversation window in sight, see chatInSight()
     boost::signals2::connection mIMConnection;
     bool mLaserValid = false;   // right hand is tracked: the laser is drawn and steers world picks
     bool mPanelHit = false;     // the laser points at the UI panel
@@ -240,6 +241,7 @@ private:
     // keyboard focus. Hands are 0 right, 1 left.
     LLVRKeyboard mKeyboard;
     bool mKeyboardShown = false;
+    bool mKeyboardMoved = false;  // dragged since VR started or recentred: it comes back where it was put
     bool mKeyboardWanted = false; // a text field was pressed, see updateKeyboard()
     F32 mKeyboardAhead = 0.5f; // metres from the eyes where it appears
     float mKeyboardCentre[3] = { 0.f, -0.3f, -0.5f };
