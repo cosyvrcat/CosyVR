@@ -2200,6 +2200,20 @@ void LLViewerVR::updatePopped()
             LLScriptFloater* dialog = dynamic_cast<LLScriptFloater*>(floater);
             if ((notice || (asked && (!dialog || fromTouched(dialog)))) && opened && !isPopped(floater) && !(mChatOnly && isChatFloater(floater)))
             {
+                // On a hidden panel, beside the window shown already, not over it (Sinan: a
+                // profile opened from a conversation covered it). With the chat, arrangePopped().
+                const LLFloater* before = mChatOnly || notice ? nullptr : poppedAnchor();
+                if (before && !dynamic_cast<const LLNotificationsUI::LLToast*>(before)
+                    && floater->calcScreenRect().overlaps(before->calcScreenRect()))
+                {
+                    const LLRect b = before->calcScreenRect(), view = gFloaterView->calcScreenRect();
+                    const S32 width = floater->getRect().getWidth(), GAP = 4;
+                    const S32 left = b.mRight + GAP + width <= view.mRight ? b.mRight + GAP : b.mLeft - GAP - width;
+                    S32 x = 0, y = 0;
+                    gFloaterView->screenPointToLocal(left, b.mTop - floater->getRect().getHeight(), &x, &y);
+                    floater->setOrigin(x, y);
+                    gFloaterView->adjustToFitScreen(floater, false);
+                }
                 mPopped.push_back(floater->getHandle());
                 // Where the user looks, not at the window's corner of the panel. With the chat,
                 // and a notice on a hidden panel, round the window already in front: see
@@ -2568,20 +2582,16 @@ bool LLViewerVR::chatInSight() const
     });
 }
 
-// Entering "chat only" with no conversation window open would leave nothing: open one.
+// Entering "chat only": the conversations window, with the IMs, comes up if it is not shown.
+// Any conversation window open used to do, and a nearby chat torn off to a corner kept the
+// IMs away (Sinan).
 void LLViewerVR::showChat()
 {
-    for (const char* name : CHAT_FLOATERS)
+    const LLFloater* conversations = LLFloaterReg::findInstance("fs_im_container");
+    if (!conversations || !conversations->isShown())
     {
-        for (const LLFloater* floater : LLFloaterReg::getFloaterList(name))
-        {
-            if (floater->isShown())
-            {
-                return;
-            }
-        }
+        LLFloaterReg::showInstance("fs_im_container");
     }
-    LLFloaterReg::showInstance("fs_im_container");
 }
 
 // Puts the panel square on to the line of sight, at its distance from the eyes, with the
@@ -2634,11 +2644,21 @@ void LLViewerVR::windowOffset(const LLView* around, F32& dx, F32& dy) const
 // The trigger pressed on the title bar of a window shown on its own (chat only, or a popped
 // window): instead of moving the window across the panel, where it went out of the image's
 // bottom and seemed to shrink, the panel goes round the eyes with the laser, the window
-// staying square on to them at its distance. See updatePointer().
+// staying square on to them at its distance. See updatePointer(). Not with other windows
+// shown on a hidden panel: they all went along as one (Sinan: a profile and the conversation
+// it was opened from), so the window moves across the panel, as on the whole panel.
 bool LLViewerVR::startTitleDrag(LLView* title)
 {
     const LLView* window = title ? title->getParent() : nullptr;
     if (!window || !mSteady.valid)
+    {
+        return false;
+    }
+    if (!mChatOnly && std::any_of(mPopped.begin(), mPopped.end(), [&](const LLHandle<LLFloater>& h)
+    {
+        const LLFloater* floater = h.get();
+        return floater && floater != window && floater->isShown() && !dynamic_cast<const LLNotificationsUI::LLToast*>(floater);
+    }))
     {
         return false;
     }
