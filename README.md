@@ -142,7 +142,7 @@ button stays on the left.
 | Menu button | Cycle: full panel, chat only, hidden |
 | Lift the left controller and look at it | Wrist menu |
 
-To switch VR on or off, use **World > VR Headset** or **Ctrl+Alt+F7**. All options are in
+To switch VR on or off, use **CosyVR > VR Headset** or **Ctrl+Alt+F7**. All options are in
 **CosyVR > CosyVR Settings**.
 
 ## Requirements
