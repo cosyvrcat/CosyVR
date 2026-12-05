@@ -443,44 +443,8 @@ Call CheckWindowsVersion					# Don't install On unsupported systems
 	# 	StrCpy $SKIP_AUTORUN "true"
 	# </FS:PP>
 
-    ${GetOptions} $COMMANDLINE "/LANGID=" $0	# /LANGID=1033 implies US English
-
-# If no language (error), then proceed
-    IfErrors lbl_configure_default_lang
-# No error means we got a language, so use it
-    StrCpy $LANGUAGE $0
-    Goto lbl_return
-
-lbl_configure_default_lang:
-# If we currently have a version of SL installed, default to the language of that install
-# Otherwise don't change $LANGUAGE and it will default to the OS UI language.
-    ReadRegStr $0 SHELL_CONTEXT "${INSTNAME_KEY}" "InstallerLanguage"
-    IfErrors +2 0	# If error skip the copy instruction 
-	StrCpy $LANGUAGE $0
-
-# For silent installs, no language prompt, use default
-    # <FS:Ansariel> Disable autorun
-    #IfSilent 0 +3
-    #StrCpy $SKIP_AUTORUN "true"
-    #Goto lbl_return
-    IfSilent lbl_return
-    # </FS:Ansariel>
-    StrCmp $SKIP_DIALOGS "true" lbl_return
-
-	Push ""
-# Use separate file so labels can be UTF-16 but we can still merge changes into this ASCII file. JC
-    !include "%%SOURCE%%\installers\windows\language_menu.nsi"
-    
-	Push A	# A means auto count languages for the auto count to work the first empty push (Push "") must remain
-	LangDLL::LangDialog $(InstallerLanguageTitle) $(SelectInstallerLanguage)
-	Pop $0
-	StrCmp $0 "cancel" 0 +2
-		Abort
-    StrCpy $LANGUAGE $0
-
-# Save language in registry
-	WriteRegStr SHELL_CONTEXT "${INSTNAME_KEY}" "InstallerLanguage" $LANGUAGE
-lbl_return:
+# CosyVR: English only, for a global audience; the language is chosen later in the viewer's Preferences
+    StrCpy $LANGUAGE ${LANG_ENGLISH}
     Pop $0
     Return
 
@@ -508,11 +472,7 @@ skipread:
 
 %%ENGAGEREGISTRY%%
 
-# Read language from registry and set for uninstaller. Key will be removed on successful uninstall
-	ReadRegStr $0 SHELL_CONTEXT "${INSTNAME_KEY}" "InstallerLanguage"
-    IfErrors lbl_end
-	StrCpy $LANGUAGE $0
-lbl_end:
+    StrCpy $LANGUAGE ${LANG_ENGLISH} # CosyVR: English only, like the installer
 
 ##  MessageBox MB_OK "After restoring:$\n$$INSTDIR = '$INSTDIR'$\n$$MultiUser.InstallMode = '$MultiUser.InstallMode'$\n$$LANGUAGE = '$LANGUAGE'"
 
@@ -608,8 +568,8 @@ INSTALL_FILES_CANCEL:
 
 INSTALL_FILES_DONE:
 
-# Pass the installer's language to the client to use as a default
-StrCpy $SHORTCUT_LANG_PARAM "--set InstallLanguage $(LanguageCode)"
+# CosyVR: no --set InstallLanguage. The installer is English only, and "System default" in
+# Preferences must still follow the OS language.
 
 # Shortcuts in start menu
 # <FS:Ansariel> Optional start menu entry

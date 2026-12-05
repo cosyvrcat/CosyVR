@@ -1104,9 +1104,12 @@ class Windows_x86_64_Manifest(ViewerManifest):
     def nsis_package_finish(self):
         """Package the viewer using NSIS installer (legacy)"""
         # a standard map of strings for replacing in the templates
+        # CosyVR: the installer and Add/Remove Programs show CosyVR's version, which release.sh passes;
+        # the viewer itself keeps reporting the Firestorm version its code is based on.
+        cosyvr_version = os.environ.get('COSYVR_VERSION')
         substitution_strings = {
-            'version' : '.'.join(self.args['version']),
-            'version_short' : '.'.join(self.args['version'][:-1]),
+            'version' : cosyvr_version or '.'.join(self.args['version']),
+            'version_short' : cosyvr_version or '.'.join(self.args['version'][:-1]),
             'version_dashes' : '-'.join(self.args['version']),
             'version_registry' : '%s(64)' % '.'.join(self.args['version']),
             'final_exe' : self.final_exe(),
