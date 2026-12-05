@@ -1547,6 +1547,9 @@ void LLVOAvatar::onShift(const LLVector4a& shift_vector)
     const LLVector3& shift = reinterpret_cast<const LLVector3&>(shift_vector);
     mLastAnimExtents[0] += shift;
     mLastAnimExtents[1] += shift;
+    // CosyVR: the base must move with the extents, or the next update in updateSpatialExtents() adds the
+    // region shift a second time; after a teleport the own avatar was then culled hundreds of km away.
+    mLastAnimBasePos += shift;
 }
 
 void LLVOAvatar::updateSpatialExtents(LLVector4a& newMin, LLVector4a &newMax)
@@ -3196,7 +3199,9 @@ void LLVOAvatar::idleUpdate(LLAgent &agent, const F64 &time)
     static S32 upd_freq = refreshPeriod; // initialise to a reasonable default of 1 batch
     static S32 lastRecalibrationFrame{ 0 };
 
-    const S32 thisFrame = LLDrawable::getCurrentFrame();
+    // CosyVR: not LLDrawable::getCurrentFrame(), which VR advances once per eye: with an even step half
+    // the avatars never matched the modulo below, so their extents were never recalculated in VR.
+    const S32 thisFrame = (S32)LLFrameTimer::getFrameCount();
     if (thisFrame - lastRecalibrationFrame >= upd_freq)
     {
         // Only update at the start of a cycle. .
