@@ -2810,7 +2810,7 @@ void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer ke
     const std::string path = screenshotFolder() + "\\" + stamp;
     make_ui_sound("UISndSnapshot");
 
-    mShotSaving = std::async(std::launch::async, [eye, path, raw = LLPointer<LLImageRaw>(image), panel = std::move(panel), keyboard = std::move(keyboard)]()
+    mShotSaving = std::async(std::launch::async, [eye, path, raw = LLPointer<LLImageRaw>(image), panel = std::move(panel), keyboard = std::move(keyboard)]() mutable // writes into raw
     {
         const F32 tan_width = eye.tan_fov[1] - eye.tan_fov[0], tan_height = eye.tan_fov[2] - eye.tan_fov[3];
         const S32 width = raw->getWidth(), height = raw->getHeight();
