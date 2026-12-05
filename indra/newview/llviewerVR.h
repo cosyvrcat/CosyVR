@@ -27,6 +27,7 @@
 
 class LLChat;
 class LLColor4;
+class LLImageRaw;
 class LLFloater;
 class LLView;
 
@@ -141,7 +142,8 @@ private:
     void logZoom() const;
     void drawKeyboard(ShotLayer* shot);
     void showSettings();
-    void saveScreenshot(ShotLayer eye_image, ShotLayer panel, ShotLayer keyboard);
+    void takeScreenshot();
+    void saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard);
     void drawMessageDot(F32 aside, const LLColor4& colour);
     void applyInput();
     static void onIdle(void* self);
@@ -257,6 +259,9 @@ private:
     F32 mRepeatNext = 0.f;
 
     bool mShotPending = false, mShotDown = false;
+    bool mShotWanted = false;    // this frame's panel and keyboard are kept, the eye is rendered at the next idle
+    bool mShotRendering = false; // display() is rendering that eye, see takeScreenshot()
+    ShotLayer mShotPanel, mShotKeyboard;
     std::future<std::pair<bool, std::string>> mShotSaving; // written on a worker thread: saved, and where
 
     bool mFirstPerson = false;            // this frame is seen from the avatar's eyes

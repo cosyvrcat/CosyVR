@@ -82,6 +82,9 @@ public:
     // Whether endUI() can bend a layer round the eyes (XR_KHR_composition_layer_cylinder).
     bool canCurve() const;
 
+    // Width in pixels of the image the runtime recommends for one eye, 0 before init().
+    int eyeImageWidth(int eye) const;
+
     // Copies a rectangle of the window's back buffer into the image for one eye.
     bool submitEye(int eye, int x, int y, int width, int height);
 

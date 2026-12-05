@@ -665,10 +665,17 @@ void LLViewerVR::shutdown()
         applyInput(); // lets go of any button or stick still held, shows the own avatar again
     }
     gIdleCallbacks.deleteFunction(onIdle, this);
+    mShotWanted = false; // its eye and layers belong to this session
 }
 
 void LLViewerVR::beginEye()
 {
+    if (mShotRendering)
+    {
+        mEye = 1; // the right eye as the last frame placed it, nothing begun at the runtime
+        setEyeCamera();
+        return;
+    }
     if (!mSecondPass)
     {
         mEye = -1;
@@ -830,7 +837,10 @@ bool LLViewerVR::endEye()
         return false;
     }
 
-    drawVignette(); // under the lasers: what is pointed at stays seen
+    if (!mShotRendering) // comfort effects, drawn in window pixels: a screenshot gets neither
+    {
+        drawVignette(); // under the lasers: what is pointed at stays seen
+    }
     drawControllers();
     if (mLaserValid)
     {
@@ -850,6 +860,11 @@ bool LLViewerVR::endEye()
     {
         drawMessageDot(0.04f, LLColor4(0.3f, 1.f, 0.4f)); // the microphone is on
     }
+    if (mShotRendering)
+    {
+        mEye = -1; // the screenshot's eye stays in its own image, see takeScreenshot()
+        return false;
+    }
     drawBlink();
     const LLRect view = gViewerWindow->getWorldViewRectRaw();
     mBackend.submitEye(mEye, view.mLeft, view.mBottom, view.getWidth(), view.getHeight());
@@ -862,40 +877,32 @@ bool LLViewerVR::endEye()
     }
 
     mEye = -1;
-    // A screenshot is what the right eye sees: its image, still in the window, with the
-    // panel and keyboard as they are drawn now laid over it (see saveScreenshot()).
-    std::unique_ptr<ShotLayer> shot_eye, shot_panel, shot_keyboard;
+    // A screenshot is what the right eye sees, with the panel and keyboard as they are drawn
+    // now laid over it. The eye is rendered again for it at the next idle (takeScreenshot()):
+    // this frame's image has the window's size, squeezed into the eye's shape.
+    ShotLayer* shot_panel = nullptr;
+    ShotLayer* shot_keyboard = nullptr;
     if (mShotPending)
     {
         mShotPending = false;
-        shot_eye = std::make_unique<ShotLayer>();
-        shot_eye->width = view.getWidth();
-        shot_eye->height = view.getHeight();
-        shot_eye->rgba.resize((size_t)shot_eye->width * shot_eye->height * 4);
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-        glReadBuffer(GL_BACK);
-        glPixelStorei(GL_PACK_ALIGNMENT, 1);
-        glReadPixels(view.mLeft, view.mBottom, shot_eye->width, shot_eye->height, GL_RGBA, GL_UNSIGNED_BYTE, shot_eye->rgba.data());
-        shot_panel = std::make_unique<ShotLayer>();
-        shot_keyboard = std::make_unique<ShotLayer>();
+        mShotWanted = true;
+        mShotPanel = mShotKeyboard = ShotLayer();
+        shot_panel = &mShotPanel;
+        shot_keyboard = &mShotKeyboard;
     }
     if (panelShown())
     {
-        drawPanel(shot_panel.get());
+        drawPanel(shot_panel);
     }
     if (mKeyboardShown)
     {
-        drawKeyboard(shot_keyboard.get());
+        drawKeyboard(shot_keyboard);
     }
     if (mWristShown)
     {
         drawWrist();
     }
     mBackend.endFrame();
-    if (shot_eye)
-    {
-        saveScreenshot(std::move(*shot_eye), std::move(*shot_panel), std::move(*shot_keyboard));
-    }
 
     // Put the camera back so the rest of the frame sees what the agent camera intended.
     LLViewerCamera& camera = LLViewerCamera::instance();
@@ -2704,6 +2711,10 @@ bool LLViewerVR::gazePoint(S32& x, S32& y) const
 void LLViewerVR::onIdle(void* self)
 {
     LLViewerVR* vr = static_cast<LLViewerVR*>(self);
+    if (vr->mShotWanted)
+    {
+        vr->takeScreenshot(); // first, while the eyes, camera and layers are still the last frame's
+    }
     vr->applyGraphics(vr->mBackend.isInitialized());
     vr->applyInput();
     if (vr->mShotSaving.valid() && vr->mShotSaving.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
@@ -2715,6 +2726,34 @@ void LLViewerVR::onIdle(void* self)
         LLStringUtil::format(message, args);
         LLNotificationsUtil::add("SystemMessageTip", LLSD().with("MESSAGE", message));
     }
+}
+
+// Renders the right eye again as the last frame placed it, at the size of the eye's own image
+// in the headset: frames are drawn at the window's size, which left the picture about half the
+// headset's resolution upwards. display() draws it as one eye of its own (see beginEye() and
+// endEye()); the headset misses a frame or two meanwhile.
+void LLViewerVR::takeScreenshot()
+{
+    mShotWanted = false;
+    const LLVREye& eye = mEyes[1];
+    const F32 tan_width = eye.tan_fov[1] - eye.tan_fov[0], tan_height = eye.tan_fov[2] - eye.tan_fov[3];
+    const S32 width = mBackend.eyeImageWidth(1) & ~3; // rows of whole 4 byte words for glReadPixels
+    const S32 height = tan_width > 0.f ? ll_round(width * tan_height / tan_width) : 0;
+    if (width <= 0 || height <= 0)
+    {
+        return;
+    }
+    LLPointer<LLImageRaw> image = new LLImageRaw(width, height, 3);
+    LLViewerCamera& camera = LLViewerCamera::instance();
+    const LLVector3 origin = camera.getOrigin(), at = camera.getAtAxis(), left = camera.getLeftAxis(), up = camera.getUpAxis();
+    mShotRendering = true;
+    gViewerWindow->simpleSnapshot(image, width, height, 1, true);
+    mShotRendering = false;
+    mEye = -1;
+    camera.setOrigin(origin);
+    camera.setAxes(at, left, up);
+    gViewerWindow->setup3DRender();
+    saveScreenshot(image, std::move(mShotPanel), std::move(mShotKeyboard));
 }
 
 void LLViewerVR::requestScreenshot()
@@ -2758,9 +2797,9 @@ namespace
 }
 
 // Worker thread: lays the panel and the keyboard over the eye's image, as the headset's
-// compositor does, and saves the result. The eye image has the window's shape; the
-// screenshot gets the eye's own (the ratio of its field of view) at the window's width.
-void LLViewerVR::saveScreenshot(ShotLayer eye_image, ShotLayer panel, ShotLayer keyboard)
+// compositor does, and saves the result. The image is the right eye's own (see
+// takeScreenshot()), so each of its pixels is a ray through that eye's field of view.
+void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard)
 {
     const LLVREye eye = mEyes[1];
     char stamp[32];
@@ -2771,37 +2810,58 @@ void LLViewerVR::saveScreenshot(ShotLayer eye_image, ShotLayer panel, ShotLayer 
     const std::string path = screenshotFolder() + "\\" + stamp;
     make_ui_sound("UISndSnapshot");
 
-    mShotSaving = std::async(std::launch::async, [eye, path, eye_image = std::move(eye_image), panel = std::move(panel), keyboard = std::move(keyboard)]()
+    mShotSaving = std::async(std::launch::async, [eye, path, raw = LLPointer<LLImageRaw>(image), panel = std::move(panel), keyboard = std::move(keyboard)]()
     {
         const F32 tan_width = eye.tan_fov[1] - eye.tan_fov[0], tan_height = eye.tan_fov[2] - eye.tan_fov[3];
-        const S32 width = eye_image.width, height = llmax(1, ll_round(width * tan_height / tan_width));
-        LLPointer<LLImageRaw> raw = new LLImageRaw(width, height, 3);
+        const S32 width = raw->getWidth(), height = raw->getHeight();
         U8* out = raw->getData();
+        auto hit = [&](const ShotLayer& layer, F32 u, F32 v, S32& px, S32& py)
+        {
+            // The ray through this point of the image, in tracking space.
+            const float local[3] = { eye.tan_fov[0] + u * tan_width, eye.tan_fov[3] + v * tan_height, -1.f };
+            float dir[3];
+            rotate(eye.rot, local, dir);
+            F32 along = 0.f;
+            return layer.radius > 0.f
+                ? hitCylinder(layer.centre, layer.rot, layer.width_m, layer.height_m, layer.radius, layer.width, layer.height, eye.pos, dir, px, py, along)
+                : hitQuad(layer.centre, layer.rot, layer.width_m, layer.height_m, layer.width, layer.height, eye.pos, dir, px, py, along);
+        };
+        // A pixel on a layer averages SAMPLES x SAMPLES rays: a picture pixel spans about two of the
+        // panel's, and one ray each left its text broken.
+        constexpr S32 SAMPLES = 3;
         for (S32 y = 0; y < height; ++y)
         {
             for (S32 x = 0; x < width; ++x)
             {
-                const F32 u = (x + 0.5f) / width, v = (y + 0.5f) / height;
                 U8* pixel = out + ((size_t)y * width + x) * 3;
-                const U8* source = &eye_image.rgba[(llmin((S32)(v * eye_image.height), eye_image.height - 1) * (size_t)eye_image.width
-                                                   + llmin((S32)(u * eye_image.width), eye_image.width - 1)) * 4];
-                std::copy(source, source + 3, pixel);
-
-                // The ray through this pixel, in tracking space.
-                const float local[3] = { eye.tan_fov[0] + u * tan_width, eye.tan_fov[3] + v * tan_height, -1.f };
-                float dir[3];
-                rotate(eye.rot, local, dir);
                 for (const ShotLayer* layer : { &panel, &keyboard })
                 {
                     S32 px = 0, py = 0;
-                    F32 along = 0.f;
-                    if (!layer->rgba.empty()
-                        && (layer->radius > 0.f
-                            ? hitCylinder(layer->centre, layer->rot, layer->width_m, layer->height_m, layer->radius, layer->width, layer->height, eye.pos, dir, px, py, along)
-                            : hitQuad(layer->centre, layer->rot, layer->width_m, layer->height_m, layer->width, layer->height, eye.pos, dir, px, py, along)))
+                    if (layer->rgba.empty() || !hit(*layer, (x + 0.5f) / width, (y + 0.5f) / height, px, py))
                     {
-                        over(pixel, &layer->rgba[((size_t)py * layer->width + px) * 4]);
+                        continue;
                     }
+                    U32 sum[4] = {};
+                    for (S32 sy = 0; sy < SAMPLES; ++sy)
+                    {
+                        for (S32 sx = 0; sx < SAMPLES; ++sx)
+                        {
+                            if (hit(*layer, (x + (sx + 0.5f) / SAMPLES) / width, (y + (sy + 0.5f) / SAMPLES) / height, px, py))
+                            {
+                                const U8* texel = &layer->rgba[((size_t)py * layer->width + px) * 4];
+                                for (S32 c = 0; c < 4; ++c)
+                                {
+                                    sum[c] += texel[c];
+                                }
+                            }
+                        }
+                    }
+                    U8 average[4];
+                    for (S32 c = 0; c < 4; ++c)
+                    {
+                        average[c] = (U8)((sum[c] + SAMPLES * SAMPLES / 2) / (SAMPLES * SAMPLES));
+                    }
+                    over(pixel, average);
                 }
             }
         }

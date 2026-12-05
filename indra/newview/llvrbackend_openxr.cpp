@@ -903,6 +903,11 @@ bool LLVRBackend::canCurve() const
     return sCanCurve;
 }
 
+int LLVRBackend::eyeImageWidth(int eye) const
+{
+    return isInitialized() && eye >= 0 && eye < 2 ? (int)sTargets[eye].width : 0;
+}
+
 bool LLVRBackend::beginUI(int layer, int width, int height)
 {
     if (!sFrameBegun || sUIBegun >= 0 || layer < 0 || layer >= UI_LAYERS || width <= 0 || height <= 0)
