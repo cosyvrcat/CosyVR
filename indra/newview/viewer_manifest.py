@@ -968,20 +968,8 @@ class Windows_x86_64_Manifest(ViewerManifest):
         return result
         # </FS:Ansariel>
     def dl_url_from_channel(self):
-        if self.channel_type() == 'release':
-            return 'https://www.firestormviewer.org/choose-your-platform'
-        elif self.channel_type() == 'beta':
-            return 'https://www.firestormviewer.org/early-access-beta-downloads'
-        elif self.channel_type() == 'alpha':
-            return 'https://www.firestormviewer.org/early-access-alpha-downloads'
-        elif self.channel_type() == 'manual':
-            return 'https://www.firestormviewer.org/early-access-manual-downloads'
-        elif self.channel_type() == 'profiling':
-            return 'https://www.firestormviewer.org/profiling-downloads'
-        elif self.channel_type() == 'nightly':
-            return 'https://www.firestormviewer.org/firestorm-nightly-build-downloads'
-        else:
-            return '<NO-URL>'
+        # CosyVR: one build and no download site of its own yet; only an AVX2 build's installer shows this
+        return 'https://github.com/cosyvrcat/CosyVR'
         
 
     def package_finish(self):
@@ -1213,7 +1201,7 @@ class Windows_x86_64_Manifest(ViewerManifest):
                     nsis_path = possible_path
                     break
 
-        self.run_command([possible_path, '/V2', self.dst_path_of(tempfile)])
+        self.run_command([nsis_path, '/V2', self.dst_path_of(tempfile)]) # CosyVR: the path found, not the last one tried
 
         self.fs_sign_win_installer(substitution_strings) # <FS:ND/> Sign files, step two. Sign installer.
         self.fs_save_windows_symbols()
