@@ -5789,7 +5789,7 @@ Certains programmes antivirus peuvent bloquer par erreur des parties de [APP_NAM
 
 Pour obtenir des instructions détaillées sur la manière de mettre [APP_NAME] sur liste blanche - y compris une liste de fichiers et de dossiers à exclure - veuillez consulter notre guide :
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 Un ou plusieurs processus du client s'exécutent actuellement en tant qu'administrateur. Cela peut entraîner un certain nombre de problèmes et empêcher le bon fonctionnement des fichiers multimédias et des pages Web au sein de celui-ci.

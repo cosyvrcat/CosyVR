@@ -6014,7 +6014,7 @@ Einige Antivirus-Programme können fälschlicherweise Teile von [APP_NAME] block
 
 Detaillierte Instruktionen zum whitelisten von [APP_NAME] - inklusive einer Liste von Dateien und Verzeichnissen - finden Sie in unserem Ratgeber:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		Einer oder mehrere Viewer-Prozesse werden aktuell als Administrator ausgeführt. Dieses ist dafür bekannt Probleme zu verursachen, wie z.B. dass Medien und Webseiten nicht korrekt angezeigt werden.

@@ -5647,7 +5647,7 @@ Niektóre programy antywirusowe mogą błędnie blokować części [APP_NAME]a, 
 
 Aby uzyskać szczegółowe instrukcje dotyczące umieszczania [APP_NAME]a na białej liście - w tym listę plików i folderów do wykluczenia - zapoznaj się z naszym przewodnikiem:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		Jeden lub więcej procesów przeglądarki działa obecnie z uprawnieniami administratora. Jest to znana przyczyna wielu problemów oraz zakłóceń w działaniu multimediów i stron internetowych.

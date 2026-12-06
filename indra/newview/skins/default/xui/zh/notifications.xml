@@ -5900,7 +5900,7 @@ gzip級別6壓縮的測試結果，對[FILE]檔案大小[SIZE] KB：
 
 有關如何將 [APP_NAME] 加入防毒軟體白名單的詳細說明，包括需要排除的檔案與資料夾清單，請參閱我們的指南：
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		目前有一個或多個檢視器程序正在以管理員身分執行。已知這可能會導致一些問題，例如媒體和網頁無法正常顯示。

@@ -4,14 +4,14 @@
 Aby poprawić stabilność i wydajność zdecydowanie zalecamy, aby wszyscy użytkownicy upewnili się, że dodali do wykluczeń (tzw. białej listy) ważne foldery i programy używane przez przeglądarkę.
 
 Więcej szczegółowych informacji znajdziesz na stronie
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</text>
 	<text name="whitelist_folder_instruction">
 		Aby uprościć zadanie, w polu poniżej znajdują się foldery używane przez przeglądarkę.
-Dodaj je do wykluczeń antywirusa, jak pokazano na stronie wiki powyżej.
+Dodaj je do wykluczeń antywirusa, jak pokazano na stronie powyżej.
 	</text>
 	<text name="whitelist_exe_instruction">
 		Poniższe pole zawiera nazwy i ścieżki plików wykonywalnych przeglądarki.
-Dodaj je do wykluczeń antywirusa, jak pokazano na stronie wiki powyżej.
+Dodaj je do wykluczeń antywirusa, jak pokazano na stronie powyżej.
 	</text>
 </floater>

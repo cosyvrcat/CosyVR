@@ -18,7 +18,7 @@ Anti-virus and Anti-malware are an essential part of safe Internet use, but they
 To reduce interference and improve stability and performance, we strongly advise that all users ensure that there are exclusions (known as Whitelisting) for important folders and programs that the viewer uses. 
 
 For more detailed information, visit
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
      
      </text>
      <text
@@ -32,7 +32,7 @@ https://wiki.firestormviewer.org/antivirus_whitelisting
           width="689"
           wrap="true">
 To help simplify the task the box below shows the folders the viewer is using. 
-Please add these to your AV folder exclusions as shown on the above wiki page.
+Please add these to your AV folder exclusions as shown on the above page.
      </text>
      <text_editor
           parse_urls="true"
@@ -57,7 +57,7 @@ Please add these to your AV folder exclusions as shown on the above wiki page.
           width="689"
           wrap="true">
 The following box shows the names and full paths of the viewer executables.
-Add the full paths to your AV executable exclusions as shown in the above wiki.
+Add the full paths to your AV executable exclusions as shown on the above page.
      </text>
      <text_editor
           parse_urls="true"

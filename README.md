@@ -172,6 +172,21 @@ does not. If you build the viewer yourself, add them like this to see them in VR
 Meta allows the art to be used to show the matching controller in a VR application. See
 the attribution file in the package; the same terms are in the viewer's `licenses.txt`.
 
+## Antivirus
+
+Some antivirus programs check every file the viewer reads and writes. This can slow it
+down or block parts of it, such as voice or web pages. If that happens, add CosyVR Viewer
+to your antivirus program's exclusions (also called the whitelist):
+
+- Folders: the install folder (`C:\Program Files\CosyVR` by default),
+  `%APPDATA%\CosyVR_x64` (settings and logs) and `%LOCALAPPDATA%\CosyVROS_x64` (cache).
+- Programs, all in the install folder: `CosyVR.exe`, `SLPlugin.exe`, `SLVoice.exe` and
+  `llplugin\dullahan_host.exe`.
+
+**Help > Whitelist adviser** in the viewer shows the exact folders and paths of your own
+installation. Each antivirus program adds exclusions in its own way; in Microsoft Defender
+it is Windows Security > Virus & threat protection > Manage settings > Exclusions.
+
 ## Building
 
 CosyVR Viewer builds exactly like Firestorm. The steps are in [doc/building_windows.md](doc/building_windows.md).

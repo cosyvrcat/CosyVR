@@ -5766,7 +5766,7 @@ Firestorm Viewer、Phoenix Firestorm Viewer Project Inc.、またはそのチー
 
 [APP_NAME]をホワイトリストに登録する方法 (除外するファイルとフォルダのリストを含む) の詳細については、次のガイドをご覧ください。
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 	<!-- <FS:TJ> Detect and notify if the viewer is trying to run as admin on Windows -->
 	<notification name="ViewerProcessRunningAsAdmin">

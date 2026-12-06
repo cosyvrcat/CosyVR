@@ -5670,7 +5670,7 @@ https://wiki.firestormviewer.org/fs_voice
 
 Для получения подробных инструкций о том, как внести [APP_NAME] в белый список, включая список файлов и папок, которые необходимо исключить, ознакомьтесь с нашим руководством:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 
 	<notification label="Подтвердить перезапись позы" name="ConfirmPoserOverwrite">

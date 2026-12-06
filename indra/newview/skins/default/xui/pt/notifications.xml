@@ -5929,7 +5929,7 @@ Alguns programas antivírus podem bloquear incorretamente partes de [APP_NAME], 
 
 Instruções detalhadas para colocar [APP_NAME] na lista de permissões - incluindo uma lista de arquivos e diretórios - podem ser encontradas em nosso guia:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+https://github.com/cosyvrcat/CosyVR#antivirus
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		Um ou mais processos do viewer estão sendo executados como administrador. Isso costuma causar diversos problemas e impedir que mídias e páginas web funcionem dentro do viewer.
