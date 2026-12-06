@@ -155,6 +155,7 @@
 #include "sanitycheck.h"
 #include "llleap.h"
 #include "stringize.h"
+#include "cosyvrversion.h"
 #include "llcoros.h"
 #include "llexception.h"
 #include "cef/dullahan_version.h"
@@ -3678,7 +3679,9 @@ bool LLAppViewer::initConfiguration()
     //
     // Set the name of the window
     //
-    gWindowTitle = LLVersionInfo::getInstance()->getChannelAndVersion();    // <FS:CR>
+    // CosyVR: "CosyVR 0.6.19 (Firestorm 7.3.0)"; the grid still gets Firestorm's version (LLVersionInfo).
+    gWindowTitle = stringize(LLVersionInfo::instance().getChannel(), " ", COSYVR_VERSION, " (Firestorm ",
+                             LLVersionInfo::instance().getShortVersion(), ")");
 #if LL_DEBUG
     gWindowTitle += std::string(" [DEBUG]");
 #endif
@@ -4146,6 +4149,7 @@ LLSD LLAppViewer::getViewerInfo() const
     info["VIEWER_VERSION"] = llsd::array(versionInfo.getMajor(), versionInfo.getMinor(),
                                          versionInfo.getPatch(), stringize(versionInfo.getBuild()));
     info["VIEWER_VERSION_STR"] = versionInfo.getVersion();
+    info["COSYVR_VERSION"] = COSYVR_VERSION; // CosyVR: AboutHeader
     info["VIEWER_VERSION_LL"] = versionInfo.getLLViewerVersion(); // <FS:PP>
     info["BUILD_DATE"] = __DATE__;
     info["BUILD_TIME"] = __TIME__;
