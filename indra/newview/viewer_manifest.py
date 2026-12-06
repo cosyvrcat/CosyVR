@@ -129,6 +129,12 @@ class ViewerManifest(LLManifest,FSViewerManifest):
                 # CosyVR: the on-screen keyboard's word lists
                 self.path("cosyvr_words")
 
+                # CosyVR: Meta's controller models (LAUNCH.md K7). Not in the repository: before a release
+                # scripts/cosyvr/convert_controller_models.py writes them into app_settings/vr_controllers.
+                # A release (COSYVR_VERSION set) fails without them; other packages leave them out.
+                if os.environ.get('COSYVR_VERSION') or os.path.isdir(os.path.join(self.get_src_prefix(), "vr_controllers")):
+                    self.path("vr_controllers")
+
                 # ... and the included spell checking dictionaries
                 # <FS:LO> Copy dictionaries to a place where the viewer can find them if ran from visual studio
                 # ... and the included spell checking dictionaries

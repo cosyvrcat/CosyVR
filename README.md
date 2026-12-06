@@ -156,7 +156,8 @@ To switch VR on or off, use **CosyVR > VR Headset** or **Ctrl+Alt+F7**. All opti
 
 ## Controller models
 
-The controller models belong to Meta and are not part of this repository. To see them in VR:
+The controller models belong to Meta. The installer includes them, but this repository
+does not. If you build the viewer yourself, add them like this to see them in VR:
 
 1. Download **Meta Quest Hardware Art** from
    [Meta's developer site](https://developers.meta.com/vr/downloads/package/oculus-controller-art/)

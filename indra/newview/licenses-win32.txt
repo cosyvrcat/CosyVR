@@ -1118,10 +1118,10 @@ put a link on their web site to the GLOD web site when possible.
 Meta Quest Hardware Art License
 ===============================
 
-CosyVR Viewer can show Meta's controller models from the Meta Quest Hardware Art package
-(oculus-controller-art v1.8). The models are not included with the viewer: each user
-downloads the package from Meta and converts it on their own computer. Meta's terms for
-the art, as given in the package's "Oculus lineart attribution.txt":
+CosyVR Viewer shows Meta's Touch Plus controller models, converted from the Meta Quest
+Hardware Art package (oculus-controller-art v1.8), to show the controllers in VR. The
+models are installed with the viewer but are not part of its source code. Meta's terms
+for the art, as given in the package's "Oculus lineart attribution.txt":
 
 You may use these images solely for referring to the corresponding product in your video game or VR experience (including manuals for users). Otherwise, you may not use these images, or any Oculus trademarks, logos or other intellectual property, including but not limited to use on merchandise or other product such as clothing, hats, or mugs. Do not use the Oculus images in a way that implies a partnership, sponsorship or endorsement; or features Oculus on materials associated with pornography, illegal activities, or other materials that violate Oculus Terms.
 

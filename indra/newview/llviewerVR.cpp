@@ -97,7 +97,13 @@ namespace
     {
         ControllerModel* model = new ControllerModel;
         const std::string name = CONTROLLER_SIDES[side];
-        const std::string path = gDirUtilp->getExpandedFilename(LL_PATH_USER_SETTINGS, "vr_controllers", name + ".mesh");
+        // The installer ships the models in app_settings (LAUNCH.md K7); a user's own conversion wins.
+        std::string dir = gDirUtilp->getExpandedFilename(LL_PATH_USER_SETTINGS, "vr_controllers");
+        if (!gDirUtilp->fileExists(gDirUtilp->add(dir, name + ".mesh")))
+        {
+            dir = gDirUtilp->getExpandedFilename(LL_PATH_APP_SETTINGS, "vr_controllers");
+        }
+        const std::string path = gDirUtilp->add(dir, name + ".mesh");
         llifstream file(path.c_str());
         if (!file.is_open())
         {
@@ -133,7 +139,7 @@ namespace
         }
         LLPointer<LLImagePNG> png = new LLImagePNG;
         LLPointer<LLImageRaw> raw = new LLImageRaw;
-        if (png->load(gDirUtilp->getExpandedFilename(LL_PATH_USER_SETTINGS, "vr_controllers", name + ".png")) && png->decode(raw, 0.f))
+        if (png->load(gDirUtilp->add(dir, name + ".png")) && png->decode(raw, 0.f))
         {
             if (raw->getWidth() > 1024 || raw->getHeight() > 1024)
             {
