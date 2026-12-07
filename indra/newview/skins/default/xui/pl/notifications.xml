@@ -679,7 +679,7 @@ Obiekt może znajdować się zbyt daleko albo został usunięty.
 		Nie można zapisać pliku [[FILE]]
 	</notification>
 	<notification name="UnsupportedHardware">
-		Niestety Twój komputer nie spełnia minimalnych wymogów sprzętowych dla poprawnego działania [APP_NAME]. Możesz odczuwać bardzo niską wydajność operacyjną. Niestety, portal pomocy [SUPPORT_SITE] nie jest w stanie zapewnić wsparcia technicznego dla Twojego systemu.
+		Niestety Twój komputer nie spełnia minimalnych wymogów sprzętowych dla poprawnego działania [APP_NAME]. Możesz odczuwać bardzo niską wydajność operacyjną. Niestety, [SUPPORT_SITE] nie jest w stanie zapewnić wsparcia technicznego dla Twojego systemu.
 
 [MINSPECS]
 
@@ -1014,7 +1014,7 @@ Nowe zapytanie: [FINALQUERY]
 	</notification>
 	<notification name="invalid_region_handoff">
 		Niestety, pojawił się błąd podczas próby przedostania się na drugi region. Proponujemy wylogowanie się i spróbowanie przedostania się na drugi region ponownie.
-Jeżeli nadal otrzymujesz tę wiadomość proponujemy odwiedzić stronę [SUPPORT_SITE].
+Jeżeli nadal otrzymujesz tę wiadomość proponujemy odwiedzić [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Przepraszamy, teleportacja jest chwilowo niedostępna. Spróbuj jeszcze raz. Jeśli nadal nie możesz się teleportować wyloguj się i ponownie zaloguj.
@@ -1554,7 +1554,7 @@ Jeżeli używasz [CURRENT_GRID] po raz pierwszy to musisz stworzyć konto żeby 
 	<notification name="LoginPacketNeverReceived">
 		Problemy z połączeniem. Problem może być spowodowany Twoim połączeniem z Internetem albo może istnieć po stronie [CURRENT_GRID].
 
-Możesz sprawdzić swoje połączenie z Internetem i spróbować ponownie za kilka minut, połączyć się ze stroną pomocy technicznej ([SUPPORT_SITE]) lub wybrać Teleportuj, by teleportować się do swojego miejsca startu.
+Możesz sprawdzić swoje połączenie z Internetem i spróbować ponownie za kilka minut, przejść na [SUPPORT_SITE] lub wybrać Teleportuj, by teleportować się do swojego miejsca startu.
 		<form name="form">
 			<button name="Help" text="Pomoc"/>
 			<button name="Teleport" text="Teleportuj"/>
@@ -1563,7 +1563,7 @@ Możesz sprawdzić swoje połączenie z Internetem i spróbować ponownie za kil
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Problemy z połączeniem. Problem może być spowodowany Twoim połączeniem z Internetem albo może istnieć po stronie [CURRENT_GRID].
 
-Możesz sprawdzić swoje połączenie z Internetem i spróbować ponownie za kilka minut lub połączyć się ze stroną pomocy technicznej [SUPPORT_SITE].
+Możesz sprawdzić swoje połączenie z Internetem i spróbować ponownie za kilka minut lub przejść na [SUPPORT_SITE].
 		<form name="form">
 			<button name="Help" text="Pomoc"/>
 		</form>

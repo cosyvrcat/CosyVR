@@ -671,7 +671,7 @@
 
 Найти более подробную информацию на [_URL]?
 		<url name="url">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://github.com/cosyvrcat/CosyVR#requirements
 		</url>
 		<usetemplate ignoretext="Оборудование моего компьютера не поддерживается" name="okcancelignore" notext="Нет" yestext="Да"/>
 	</notification>
@@ -969,7 +969,7 @@
 	</notification>
 	<notification name="invalid_region_handoff">
 		При пересечении границы региона возникла проблема. Возможно, для пересечения границы придется повторить вход в программу.
-Если данное сообщение повторится, посетите сайт [SUPPORT_SITE].
+Если данное сообщение повторится, посетите [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Телепортация сейчас заблокирована. Повторите попытку позже.  Если все равно не удается телепортироваться, выйдите из программы и войдите снова, чтобы устранить проблему.
@@ -1780,7 +1780,7 @@
 		<usetemplate canceltext="Не сейчас" name="yesnocancelbuttons" notext="Пропустить" yestext="Установить"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Извините, ошибка входа по неустановленной причине. Если данное сообщение повторится, посетите веб-сайт [SUPPORT_SITE].
+		Извините, ошибка входа по неустановленной причине. Если данное сообщение повторится, посетите [SUPPORT_SITE].
 		<usetemplate name="okbutton" yestext="Выйти"/>
 	</notification>
 	<notification name="DeedObjectToGroup">

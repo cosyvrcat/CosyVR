@@ -17,7 +17,7 @@
 		Second Life Ağı
 	</string>
 	<string name="SUPPORT_SITE">
-		Firestorm Destek Portalı
+		CosyVR Discord sunucusu
 	</string>
 	<string name="StartupDetectingHardware">
 		Donanım saptanıyor...
@@ -2971,7 +2971,7 @@ Lütfen bilgisayarınızın ekran ayarlarına gidin ve renk modunu 32 bit olarak
 		[APP_NAME] çalışamıyor çünkü 8 bit bir alfa kanalı alamıyor.  Bunun nedeni genellikle video kartı sürücü sorunlarıdır.
 Lütfen en yeni video sürücülerinin yüklü olduğuna emin olun.
 Ayrıca Denetim Masaları &gt; Ekran &gt; Ayarlar içerisinde ekranınız için Gerçek Renk (32 bit) ayarı yapıldığına emin olun.
-Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
+Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] üzerinden bize ulaşın.
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Piksel formatı ayarlanamıyor
@@ -2985,7 +2985,7 @@ Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
 	<string name="MBVideoDrvErr">
 		[APP_NAME] çalışamıyor çünkü video kartı sürücüleriniz düzgün yüklenemedi, süresi geçmiş durumda veya desteklenmeyen donanımlar için geliştirilmiş. Lütfen en yeni video kartı sürücülerine sahip olduğunuza emin olun; en yeni sürücüler mevcutsa da bunları tekrar yüklemeyi deneyin.
 
-Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
+Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] üzerinden bize ulaşın.
 	</string>
 	<string name="5 O'Clock Shadow">
 		Bir Günlük Sakal

@@ -17,7 +17,7 @@
 		第二人生
 	</string>
 	<string name="SUPPORT_SITE">
-		Firestorm支援網站
+		CosyVR Discord 伺服器
 	</string>
 	<!-- Will be set in fsgridhandler.cpp / llviewernetwork.cpp -->
 	<string name="VIEWER_GENERATION">

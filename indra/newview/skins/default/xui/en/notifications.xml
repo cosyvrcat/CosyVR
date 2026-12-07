@@ -2007,7 +2007,7 @@ Visit [_URL] for more information?
     <tag>confirm</tag>
     <url option="0" name="url">
 
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://github.com/cosyvrcat/CosyVR#requirements
     </url>
     <usetemplate
      ignoretext="My computer hardware is not supported"
@@ -4139,7 +4139,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 You can either check your Internet connection and try again in a few minutes, click Help to view the [SUPPORT_SITE], or click Teleport to attempt to teleport home.
     <url option="1" name="url">
 
-			https://github.com/cosyvrcat/CosyVR/issues
+			https://discord.gg/jeeJfp7Rkk
     </url>
     <form name="form">
       <button
@@ -4167,7 +4167,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 
 You can either check your Internet connection and try again in a few minutes or click Help to view the [SUPPORT_SITE].
     <url option="1" name="url">
-			https://github.com/cosyvrcat/CosyVR/issues
+			https://discord.gg/jeeJfp7Rkk
     </url>
     <form name="form">
       <button

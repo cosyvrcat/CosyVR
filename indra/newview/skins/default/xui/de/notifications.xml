@@ -771,7 +771,7 @@ Das Objekt ist möglicherweise außer Reichweite oder wurde gelöscht.
 
 Weitere Informationen finden Sie auf [_URL].
 		<url name="url" option="0">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://github.com/cosyvrcat/CosyVR#requirements
 		</url>
 		<usetemplate ignoretext="Meine Hardware wird nicht unterstützt" name="okcancelignore" notext="Nein" yestext="Ja"/>
 	</notification>
@@ -1083,7 +1083,7 @@ Es wurde keine Suche durchgeführt.
 	</notification>
 	<notification name="invalid_region_handoff">
 		Bei der Bearbeitung Ihres Regionswechsels ist ein Problem aufgetreten. Sie müssen eventuell neu anmelden, um die Region wechseln zu können.
-Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte an [SUPPORT_SITE].
+Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte auf dem [SUPPORT_SITE] an uns.
 	</notification>
 	<notification name="blocked_tport">
 		Teleportieren ist zurzeit leider nicht möglich. Versuchen Sie es später noch einmal.
@@ -1624,7 +1624,7 @@ Falls Sie [CURRENT_GRID] zum ersten Mal verwenden, müssen Sie zuerst ein Konto 
 	<notification name="LoginPacketNeverReceived">
 		Es gibt Probleme mit der Verbindung. Möglicherweise besteht ein Problem mit Ihrer Internetverbindung oder dem [CURRENT_GRID].
 
-Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zu [SUPPORT_SITE] zu gelangen, oder klicken Sie auf Teleportieren, um nach Hause zu teleportieren.
+Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zum [SUPPORT_SITE] zu gelangen, oder klicken Sie auf Teleportieren, um nach Hause zu teleportieren.
 		<url name="url">
 			https://github.com/cosyvrcat/CosyVR/issues
 		</url>
@@ -1637,7 +1637,7 @@ Falls Sie [CURRENT_GRID] zum ersten Mal verwenden, müssen Sie zuerst ein Konto 
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Es gibt Probleme mit der Verbindung. Möglicherweise besteht ein Problem mit Ihrer Internetverbindung oder dem [CURRENT_GRID].
 
-Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zu [SUPPORT_SITE] zu gelangen.
+Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zum [SUPPORT_SITE] zu gelangen.
 		<url name="url">
 			https://github.com/cosyvrcat/CosyVR/issues
 		</url>
@@ -1888,7 +1888,7 @@ Fortfahren?
 		<usetemplate canceltext="Nicht jetzt" name="yesnocancelbuttons" notext="Überspringen" yestext="Installieren"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Die Anmeldung ist aus nicht bekannten Gründen leider fehlgeschlagen. Falls diese Meldung weiterhin angezeigt wird, besuchen Sie bitte die [SUPPORT_SITE].
+		Die Anmeldung ist aus nicht bekannten Gründen leider fehlgeschlagen. Falls diese Meldung weiterhin angezeigt wird, besuchen Sie bitte den [SUPPORT_SITE].
 		<usetemplate name="okbutton" yestext="Beenden"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
@@ -4283,12 +4283,12 @@ Möchten Sie fortfahren?
 	<global name="UnsupportedShaderRequirements">
 		Ihr Computer entspricht nicht den Hardwareanforderungen von [APP_NAME]. [APP_NAME] setzt OpenGL 2.0-Shader-Unterstützung oder höher voraus. Falls Ihre Grafikkarte diese Funktion unterstützt, installieren Sie die neuesten Treiber sowie die aktuellen Service Packs und Patches für Ihr Betriebssystem.
 
-Sollte das Problem fortbestehen, finden Sie weitere Hilfestellung unter [SUPPORT_SITE].
+Sollte das Problem fortbestehen, finden Sie weitere Hilfestellung auf dem [SUPPORT_SITE].
 	</global>
 	<global name="UnsupportedGLRequirements">
 		Ihr Computer entspricht nicht den Hardwareanforderungen von [APP_NAME]. [APP_NAME] setzt eine OpenGL-Grafikkarte mit Multitextur-Unterstützung voraus. Falls Ihre Grafikkarte diese Funktion unterstützt, installieren Sie die neuesten Treiber sowie die aktuellen Service Packs und Patches für Ihr Betriebssystem.
 
-Sollte das Problem fortbestehen, finden Sie weitere Hilfestellung unter [SUPPORT_SITE].
+Sollte das Problem fortbestehen, finden Sie weitere Hilfestellung auf dem [SUPPORT_SITE].
 	</global>
 	<global name="UnsupportedCPUAmount">
 		796

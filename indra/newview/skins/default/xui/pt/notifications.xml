@@ -738,7 +738,7 @@ O objeto pode estar fora do alcance ou excluído.
 
 Para obter mais informações, visite [_URL].
 		<url name="url" option="0">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://github.com/cosyvrcat/CosyVR#requirements
 		</url>
 		<usetemplate ignoretext="Meu hardware não é compatível" name="okcancelignore" notext="Não" yestext="Sim"/>
 	</notification>
@@ -1050,7 +1050,7 @@ Nenhuma pesquisa foi realizada.
 	</notification>
 	<notification name="invalid_region_handoff">
 		Ocorreu um problema ao processar a alteração da sua região. Pode ser necessário fazer login novamente para mudar de região.
-Se você continuar vendo esta mensagem, entre em contato com [SUPPORT_SITE].
+Se você continuar vendo esta mensagem, fale conosco no [SUPPORT_SITE].
 	</notification>
 	<notification name="blocked_tport">
 		Infelizmente, o teletransporte atualmente não é possível. Tente novamente mais tarde.
@@ -1587,7 +1587,7 @@ Se esta for a primeira vez que você usa [CURRENT_GRID], você deve primeiro cri
 	<notification name="LoginPacketNeverReceived">
 		Existem problemas com a conexão. Pode haver um problema com sua conexão com a Internet ou com o [CURRENT_GRID].
 
-Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para ir para [SUPPORT_SITE] ou clique em Teletransportar para se teletransportar para casa.
+Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para ir para o [SUPPORT_SITE] ou clique em Teletransportar para se teletransportar para casa.
 		<url name="url">
 			https://github.com/cosyvrcat/CosyVR/issues
 		</url>
@@ -1600,7 +1600,7 @@ Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para 
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Existem problemas com a conexão. Pode haver um problema com sua conexão com a Internet ou com o [CURRENT_GRID].
 
-Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para acessar [SUPPORT_SITE].
+Verifique sua conexão com a Internet e tente novamente ou clique em Ajuda para acessar o [SUPPORT_SITE].
 		<url name="url">
 			https://github.com/cosyvrcat/CosyVR/issues
 		</url>
@@ -1850,7 +1850,7 @@ Continuar?
 		<usetemplate canceltext="Agora não" name="yesnocancelbuttons" notext="Pular" yestext="Instalar"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Infelizmente, o registro falhou por motivos desconhecidos. Se você continuar vendo esta mensagem, visite [SUPPORT_SITE].
+		Infelizmente, o registro falhou por motivos desconhecidos. Se você continuar vendo esta mensagem, visite o [SUPPORT_SITE].
 		<usetemplate name="okbutton" yestext="Fechar"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
@@ -4218,12 +4218,12 @@ Você gostaria de continuar?
 	<global name="UnsupportedShaderRequirements">
 		Seu computador não atende aos requisitos de hardware de [APP_NAME]. [APP_NAME] requer suporte de shader OpenGL 2.0 ou superior. Se a sua placa gráfica suportar esse recurso, instale os drivers, service packs e patches mais recentes para o seu sistema operacional.
 
-Se o problema persistir, consulte [SUPPORT_SITE] para obter mais assistência.
+Se o problema persistir, consulte o [SUPPORT_SITE] para obter mais assistência.
 	</global>
 	<global name="UnsupportedGLRequirements">
 		Seu computador não atende aos requisitos de hardware de [APP_NAME]. [APP_NAME] requer uma placa gráfica OpenGL com suporte a múltiplas texturas. Se a sua placa gráfica suportar esse recurso, instale os drivers, service packs e patches mais recentes para o seu sistema operacional.
 
-Se o problema persistir, consulte [SUPPORT_SITE] para obter mais assistência.
+Se o problema persistir, consulte o [SUPPORT_SITE] para obter mais assistência.
 	</global>
 	<global name="UnsupportedCPUAmount">
 		796

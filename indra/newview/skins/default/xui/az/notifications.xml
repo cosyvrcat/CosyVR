@@ -657,7 +657,7 @@ Obyekt əhatə dairəsindən kənarda ola və ya silinə bilər.
 
 Ətraflı məlumat üçün [_URL] saytına daxil olmaq istərdinizmi?
 		<url name="url">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://github.com/cosyvrcat/CosyVR#requirements
 		</url>
 		<usetemplate ignoretext="Mənim kompüter avadanlığım dəstəklənmir" name="okcancelignore" notext="Xeyr" yestext="Bəli"/>
 	</notification>
@@ -955,7 +955,7 @@ Axtarıldı: [FINALQUERY]
 	</notification>
 	<notification name="invalid_region_handoff">
 		Regionun sərhədindən keçməkdə problem yaranıb. Sərhədi keçmək üçün proqrama yenidən daxil olmanız lazım ola bilər.
-Bu mesaj təkrarlanırsa, [SUPPORT_SITE] saytına daxil olun.
+Bu mesaj təkrarlanırsa, [SUPPORT_SITE] vasitəsilə bizimlə əlaqə saxlayın.
 	</notification>
 	<notification name="blocked_tport">
 		Teleportasiya hal hazırda bloklanıb. Zəhmət olmasa bir az sonra yenə cəhd edin.  Hələ də teleport edə bilmirsinizsə, problemi həll etmək üçün proqramdan çıxın və yenidən daxil olun.
@@ -1475,7 +1475,7 @@ Siz [APP_NAME] tətbiqindən normal istifadə edə bilərsiniz, digər istifadə
 	<notification name="LoginPacketNeverReceived">
 		Bağlantı ilə problemi var idi. İnternet bağlantınızla bağlı problem ola bilər və ya [CURRENT_GRID] müvəqqəti olaraq əlçatan deyil.
 
-Siz internet bağlantınızı yoxlaya və bir neçə dəqiqədən sonra yenidən qoşulmağa cəhd edə bilərsiniz, [SUPPORT_SITE] səhifəsinə getmək üçün «Kömək» düyməsini və ya ev məkanınıza teleportasiya etmək üçün «Teleport» düyməsini basa bilərsiniz.
+Siz internet bağlantınızı yoxlaya və bir neçə dəqiqədən sonra yenidən qoşulmağa cəhd edə bilərsiniz, [SUPPORT_SITE] vasitəsilə kömək almaq üçün «Kömək» düyməsini və ya ev məkanınıza teleportasiya etmək üçün «Teleport» düyməsini basa bilərsiniz.
 		<url name="url">
 			http://secondlife.com/support/
 		</url>
@@ -1488,7 +1488,7 @@ Siz internet bağlantınızı yoxlaya və bir neçə dəqiqədən sonra yenidən
 	<notification name="LoginPacketNeverReceivedNoTP">
 		Bağlantı ilə problemi var idi. İnternet bağlantınızla bağlı problem ola bilər və ya [CURRENT_GRID] müvəqqəti olaraq əlçatan deyil.
 
-Siz internet bağlantınızı yoxlaya və bir neçə dəqiqədən sonra yenidən qoşulmağa cəhd edə bilərsiniz və [SUPPORT_SITE] səhifəsinə getmək üçün «Kömək» düyməsini basa bilərsiniz.
+Siz internet bağlantınızı yoxlaya və bir neçə dəqiqədən sonra yenidən qoşulmağa cəhd edə bilərsiniz və [SUPPORT_SITE] vasitəsilə kömək almaq üçün «Kömək» düyməsini basa bilərsiniz.
 		<form name="form">
 			<button name="OK" text="OK"/>
 			<button name="Help" text="Kömək"/>
@@ -1688,7 +1688,7 @@ Davam edilsin?
 		<usetemplate canceltext="İndi yox" name="yesnocancelbuttons" notext="Burax" yestext="Quraşdır"/>
 	</notification>
 	<notification name="LoginFailedUnknown">
-		Üzr istəyirik, naməlum səbəbdən daxil olmaq alınmadı. Bu mesaj davam edərsə, [SUPPORT_SITE] veb saytına daxil olun.
+		Üzr istəyirik, naməlum səbəbdən daxil olmaq alınmadı. Bu mesaj davam edərsə, [SUPPORT_SITE] vasitəsilə bizimlə əlaqə saxlayın.
 		<usetemplate name="okbutton" yestext="Çıxış"/>
 	</notification>
 	<notification name="DeedObjectToGroup">
@@ -3959,7 +3959,7 @@ Davam edilsin?
 		- Kompüterinizin sistem yaddaşı minimum tələblərə cavab vermir.
 	</global>
 	<global name="LLLeapUpdaterFailure">
-		[UPDATER_APP] yeniləyici xidmətini işə salmaq alınmadı. İzləyicinin düzgün quraşdırıldığını və işləmək üçün lazımi icazələrə malik olduğunu yoxlayın. Problemlərlə üzləşməyə davam etsəniz, [SUPPORT_SITE] saytına daxil olun.
+		[UPDATER_APP] yeniləyici xidmətini işə salmaq alınmadı. İzləyicinin düzgün quraşdırıldığını və işləmək üçün lazımi icazələrə malik olduğunu yoxlayın. Problemlərlə üzləşməyə davam etsəniz, [SUPPORT_SITE] vasitəsilə bizimlə əlaqə saxlayın.
 	</global>
 	<global name="Siz yalnız öz torpağınızda və ya qitə Infohub-da &quot;Ev&quot; məkanınızı təyin edə bilərsiniz.">
 		Torpaq sahəsiniz varsa, onu evinizə çevirə bilərsiniz.

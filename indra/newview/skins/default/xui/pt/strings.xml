@@ -4,7 +4,7 @@
 		Grid do Second Life:
 	</string>
 	<string name="SUPPORT_SITE">
-		Portal de suporte do Firestorm
+		servidor do CosyVR no Discord
 	</string>
 	<string name="StartupLoading">
 		Carregando [APP_NAME]...
@@ -3105,7 +3105,7 @@ Executando em uma janela.
 	</string>
 	<string name="MBVideoDrvErr">
 		[APP_NAME] não pode ser executado porque os drivers da sua placa de vídeo estão instalados incorretamente, desatualizados, ou porque o hardware não é compatível. Verifique se você instalou os drivers mais recentes da placa de vídeo. Se já estiverem instalados, reinstale-os.
-Se esta mensagem continuar aparecendo, entre em contato com [SUPPORT_SITE].
+Se esta mensagem continuar aparecendo, fale conosco no [SUPPORT_SITE].
 	</string>
 	<string name="MBOutOfMemoryTitle">Memória insuficiente</string>
 	<string name="MBOutOfMemoryErr">
@@ -3114,7 +3114,7 @@ Se houver pouca memória disponível no seu computador, feche outros aplicativos
 	</string>
 	<string name="MBMissingFile">
 		[APP_NAME] não conseguiu encontrar ou acessar alguns arquivos necessários e precisa ser encerrado.
-Reinstale o Viewer de [DOWNLOAD_URL] e entre em contato com [SUPPORT_SITE] se o problema continuar após a reinstalação.
+Reinstale o Viewer de [DOWNLOAD_URL] e fale conosco no [SUPPORT_SITE] se o problema continuar após a reinstalação.
 	</string>
 	<string name="5 O'Clock Shadow">
 		Barba por fazer

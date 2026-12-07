@@ -10,7 +10,7 @@
 	<string name="APP_NAME">CosyVR</string>
 	<string name="CAPITALIZED_APP_NAME">COSYVR</string>
 	<string name="SECOND_LIFE_GRID">Second Life Grid</string>
-	<string name="SUPPORT_SITE">Firestorm Support Portal</string>
+	<string name="SUPPORT_SITE">CosyVR Discord server</string>
 	<string name="DOWNLOAD_URL">https://github.com/cosyvrcat/CosyVR#download</string>
 	<string name="CURRENT_GRID"/> <!-- Will be set in fsgridhandler.cpp / llviewernetwork.cpp -->
 	<string name="VIEWER_GENERATION">Viewer [VERSION]</string>
@@ -1564,7 +1564,7 @@ Running in window.
 	<string name="MBVideoDrvErr">
 		[APP_NAME] is unable to run because your video card drivers did not install properly, are out of date, or are for unsupported hardware. Please make sure you have the latest video card drivers and even if you do have the latest, try reinstalling them.
 
-If you continue to receive this message, contact the [SUPPORT_SITE].
+If you continue to receive this message, contact us on the [SUPPORT_SITE].
 	</string>
     <string name="MBOutOfMemoryTitle">Out Of Memory</string>
     <string name="MBOutOfMemoryErr">
@@ -1575,7 +1575,7 @@ If your computer's RAM is low, quit any heavy applications before runing [APP_NA
     <string name="MBMissingFile">
         [APP_NAME] couldn't access or find some of the files it needs and will be closed.
 
-Please reinstall viewer from [DOWNLOAD_URL] and contact [SUPPORT_SITE] if issue persists after reinstall.
+Please reinstall viewer from [DOWNLOAD_URL] and contact us on the [SUPPORT_SITE] if issue persists after reinstall.
     </string>
 
     <!-- Avatar Shape Information -->

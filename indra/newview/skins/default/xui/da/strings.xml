@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <strings>
 	<string name="SUPPORT_SITE">
-		Firestorm Support Portal
+		CosyVR Discord-serveren
 	</string>
 	<string name="StartupDetectingHardware">
 		Detekterer hardware...
@@ -2177,7 +2177,7 @@ Gå venligst til din computers skærmopsætning og sæt "color mode" til 32-bit.
 		[APP_NAME] kan ikke køre, da den ikke kan finde en "8 bit alpha channel".  Normalt skyldes dette et problem med en video driver.
 Venligst undersøg om du har de nyeste drivere til dit videokort installeret.
 Din skærm skal også være sat op til at køre "True Color (32-bit)"  i din displayopsætning.
-Hvis du bliver ved med at modtage denne besked, kontakt [SUPPORT_SITE].
+Hvis du bliver ved med at modtage denne besked, kontakt os på [SUPPORT_SITE].
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Kan ikke sætte "pixel format"
@@ -2191,7 +2191,7 @@ Hvis du bliver ved med at modtage denne besked, kontakt [SUPPORT_SITE].
 	<string name="MBVideoDrvErr">
 		[APP_NAME] kan ikke afvikles da driverne til dit videokort ikke blev installeret korrekt, er forældede, eller du benytter hardware der ikke er supporteret. Undersøg venligst om du har installeret de nyeste drivere til dit grafikkort, og selv om du har de nyeste, prøv at geninstallere dem.
 
-Hvis du bliver ved med at modtage denne besked, kontakt venligst [SUPPORT_SITE].
+Hvis du bliver ved med at modtage denne besked, kontakt os venligst på [SUPPORT_SITE].
 	</string>
 	<string name="5 O'Clock Shadow">
 		Skægstubbe

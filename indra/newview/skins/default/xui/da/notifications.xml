@@ -479,7 +479,7 @@ Hvis det er første gang du bruger [CURRENT_GRID], skal du først oprette en kon
 	<notification name="LoginPacketNeverReceived">
 		Der er problemer med at koble på.  Der kan være et problem med din Internet forbindelse eller [CURRENT_GRID].
 
-Du kan enten checke din Internet forbindelse og prøve igen om lidt, klikke på Hjælp for at se [SUPPORT_SITE] siden, eller klikke på Teleport for at forsøge at teleportere hjem.
+Du kan enten checke din Internet forbindelse og prøve igen om lidt, klikke på Hjælp for at gå til [SUPPORT_SITE], eller klikke på Teleport for at forsøge at teleportere hjem.
 	</notification>
 	<notification name="CantTeleportToGrid">
 		Kunne ikke teleportere til [SLURL] da den er på et andet net ([GRID]) end det nuværende net ([CURRENT_GRID]).  Luk venligst din klient og prøv igen.

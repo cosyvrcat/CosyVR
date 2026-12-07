@@ -638,11 +638,11 @@ El objeto debe de haber sido borrado o estar fuera de alcance (&apos;out of rang
 		No se ha podido escribir el archivo [[FILE]]
 	</notification>
 	<notification name="UnsupportedHardware">
-		Debes saber que tu ordenador no cumple los requisitos mínimos para la utilización de [APP_NAME]. Puede que experimentes un rendimiento muy bajo. Desafortunadamente, [SUPPORT_SITE] no puede dar asistencia técnica a sistemas con una configuración no admitida.
+		Debes saber que tu ordenador no cumple los requisitos mínimos para la utilización de [APP_NAME]. Puede que experimentes un rendimiento muy bajo. Desafortunadamente, el [SUPPORT_SITE] no puede dar asistencia técnica a sistemas con una configuración no admitida.
 
 ¿Ir a [_URL] para más información?
 		<url name="url" option="0">
-			https://wiki.firestormviewer.org/fs_system_requirements
+			https://github.com/cosyvrcat/CosyVR#requirements
 		</url>
 		<usetemplate ignoretext="El hardware de mi ordenador no está admitido" name="okcancelignore" notext="No" yestext="Sí"/>
 	</notification>
@@ -1453,7 +1453,7 @@ Si es la primera vez que usas [CURRENT_GRID], debes crear una cuenta para poder 
 	<notification name="LoginPacketNeverReceived">
 		Tenemos problemas de conexión. Puede deberse a un problema de tu conexión a Internet o de [CURRENT_GRID].
 
-Puedes revisar tu conexión a Internet y volver a intentarlo en unos minutos, pulsar Ayuda para conectarte a [SUPPORT_SITE], o pulsar Teleporte para intentar teleportarte a tu Base.
+Puedes revisar tu conexión a Internet y volver a intentarlo en unos minutos, pulsar Ayuda para ir al [SUPPORT_SITE], o pulsar Teleporte para intentar teleportarte a tu Base.
 		<url name="url">
 			https://github.com/cosyvrcat/CosyVR/issues
 		</url>
@@ -3857,7 +3857,7 @@ Algunos linksets seleccionados no pueden configurarse como '[REQUESTED_TYPE]' po
 	<global name="UnsupportedGLRequirements">
 		Parece que no tienes el hardware apropiado para [APP_NAME]. [APP_NAME] requiere una tarjeta gráfica OpenGL que admita texturas múltiples (&apos;multitexture support&apos;). Si la tienes, comprueba que tienes los últimos controladores para tu tarjeta gráfica, así como los últimos parches y &apos;service packs&apos; para tu sistema operativo.
 
-Si los problemas persisten, por favor, acude a [SUPPORT_SITE].
+Si los problemas persisten, por favor, acude al [SUPPORT_SITE].
 	</global>
 	<global name="UnsupportedCPUAmount">
 		796

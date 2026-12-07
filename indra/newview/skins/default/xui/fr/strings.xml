@@ -8,7 +8,7 @@
 		Grille de Second Life
 	</string>
 	<string name="SUPPORT_SITE">
-		Portail Assistance Firestorm
+		serveur Discord de CosyVR
 	</string>
 	<string name="StartupLoading">
 		Chargement de [APP_NAME]...
@@ -3252,7 +3252,7 @@ Accédez aux paramètres d&apos;affichage de votre ordinateur et réglez le mode
 		[APP_NAME] ne peut pas s&apos;exécuter, car il n&apos;y pas de canal alpha 8 bits accessible.  En général, ceci vient de problèmes avec le pilote de la carte vidéo.
 Assurez-vous d&apos;avoir installé le pilote de carte vidéo le plus récent possible.
 Assurez-vous aussi que votre écran est réglé sur True Color (32 bits) sous Panneau de configuration &gt; Affichage &gt; Paramètres.
-Si ce message persiste, veuillez aller sur la page [SUPPORT_SITE].
+Si ce message persiste, veuillez aller sur le [SUPPORT_SITE].
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Impossible de trouver le format pixel approprié
@@ -3266,7 +3266,7 @@ Si ce message persiste, veuillez aller sur la page [SUPPORT_SITE].
 	<string name="MBVideoDrvErr">
 		[APP_NAME] ne peut pas s&apos;exécuter car les pilotes de votre carte vidéo n&apos;ont pas été installés correctement, ne sont pas à jour, ou sont pour du matériel non pris en charge. Assurez-vous d&apos;avoir des pilotes de cartes vidéos récents, et même si vous avez les plus récents, réinstallez-les.
 
-Si ce message persiste, veuillez aller sur la page [SUPPORT_SITE].
+Si ce message persiste, veuillez aller sur le [SUPPORT_SITE].
 	</string>
 	<string name="MBOutOfMemoryTitle">
 		Out Of Memory
@@ -3279,7 +3279,7 @@ Si la mémoire vive de votre ordinateur est faible, quittez les applications lou
 	<string name="MBMissingFile">
 		[APP_NAME] n'a pas pu accéder ou trouver certains des fichiers dont il a besoin et sera fermé.
 
-Veuillez réinstaller la le clientuse à partir de [DOWNLOAD_URL] et contacter [SUPPORT_SITE] si le problème persiste après la réinstallation.
+Veuillez réinstaller la le clientuse à partir de [DOWNLOAD_URL] et nous contacter sur le [SUPPORT_SITE] si le problème persiste après la réinstallation.
 	</string>
 	<string name="5 O'Clock Shadow">
 		Ombre de 5 heures

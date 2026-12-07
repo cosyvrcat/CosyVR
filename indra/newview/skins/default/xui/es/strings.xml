@@ -13,7 +13,7 @@
 		Red de Second Life
 	</string>
 	<string name="SUPPORT_SITE">
-		Portal de Soporte de Firestorm
+		servidor de Discord de CosyVR
 	</string>
 	<string name="StartupDetectingHardware">
 		Identificando el hardware...
@@ -2969,7 +2969,7 @@ Por favor, en las configuraciones de tu ordenador ajusta el modo de color a 32-b
 		[APP_NAME] no puede ejecutarse porque no puede obtener un canal alpha de 8 bit. Generalmente, se debe a alguna cuestión de los drivers de la tarjeta de vídeo.
 Por favor, comprueba que tienes instalados los últimos drivers para tu tarjeta de vídeo.
 Comprueba también que tu monitor esta configurado para Color Verdadero (32-bit) en Panel de Control &gt; Apariencia y temas &gt; Pantalla.
-Si sigues recibiendo este mensaje, contacta con [SUPPORT_SITE].
+Si sigues recibiendo este mensaje, contacta con nosotros en el [SUPPORT_SITE].
 	</string>
 	<string name="MBPixelFmtSetErr">
 		No se puede configurar el formato de píxel
@@ -2983,7 +2983,7 @@ Si sigues recibiendo este mensaje, contacta con [SUPPORT_SITE].
 	<string name="MBVideoDrvErr">
 		[APP_NAME] no puede ejecutarse porque los drivers de tu tarjeta de vídeo o no están bien instalados, o no están actualizados, o son para hardware no admitido. Por favor, comprueba que tienes los drivers más actuales para tu tarjeta de vídeo, y, aunque los tengas, intenta reinstalarlos.
  
-Si sigues recibiendo este mensaje, contacta con [SUPPORT_SITE].
+Si sigues recibiendo este mensaje, contacta con nosotros en el [SUPPORT_SITE].
 	</string>
 	<string name="5 O'Clock Shadow">
 		Barba del día

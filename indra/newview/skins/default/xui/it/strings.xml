@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <strings>
 	<string name="SUPPORT_SITE">
-		Portale di supporto di Firestorm
+		server Discord di CosyVR
 	</string>
 	<string name="StartupDetectingHardware">
 		Ricerca hardware...
@@ -3133,7 +3133,7 @@ Vai alle impostazioni dello schermo del tuo computer e imposta il colore in moda
 		[APP_NAME] non funziona poichè è impossibile trovare un canale alpha a 8 bit.  Questo problema normalmente deriva dai driver della scheda video.
 Assicurati di avere installato i driver della scheda video più recenti.
 Assicurati anche che il monitor sia impostato a True Color (32 bit) nel Pannello di controllo &gt; Schermo &gt; Impostazioni.
-Se il messaggio persiste, contattare [SUPPORT_SITE].
+Se il messaggio persiste, contattarci sul [SUPPORT_SITE].
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Impossibile impostare il formato pixel
@@ -3147,7 +3147,7 @@ Se il messaggio persiste, contattare [SUPPORT_SITE].
 	<string name="MBVideoDrvErr">
 		[APP_NAME] Non riesce ad avviarsi perchè i driver della scheda video non sono stati installati correttamente, non sono aggiornati, o sono per un hardware non supportato. Assicurati di avere i driver della scheda video più recenti e anche se li hai installati, prova a installarli di nuovo.
 
-Se il messaggio persiste, contattare [SUPPORT_SITE].
+Se il messaggio persiste, contattarci sul [SUPPORT_SITE].
 	</string>
 	<string name="MBOutOfMemoryTitle">
 		Fuori memoria
@@ -3160,7 +3160,7 @@ Se il tuo computer ha poca RAM, chiudi tutte le applicazioni pesanti prima di es
 	<string name="MBMissingFile">
 		[APP_NAME] non è riuscita ad accedere ad alcuni file necessari e verrà pertanto chiusa.
 
-Reinstallare il browser da [DOWNLOAD_URL] e contattare [SUPPORT_SITE] se il problema persiste dopo la reinstallazione.
+Reinstallare il browser da [DOWNLOAD_URL] e contattarci sul [SUPPORT_SITE] se il problema persiste dopo la reinstallazione.
 	</string>
 	<string name="5 O'Clock Shadow">
 		Barba leggera

@@ -8,7 +8,7 @@
 		Second Life şəbəkəsi
 	</string>
 	<string name="SUPPORT_SITE">
-		Firestorm texniki dəstək portalı
+		CosyVR Discord serveri
 	</string>
 	<string name="StartupDetectingHardware">
 		Avadanlıq təyin olunur...
@@ -3152,7 +3152,7 @@ Ekran seçimlərində 32 bit rəng rejiminə qoyun.
 		8 bitlik alfa kanalına giriş olmadığı üçün [APP_NAME] tətbiqini başlatmaq mümkün deyil.  Bu problem adətən qrafik kartı drayveri ilə bağlı problemdən qaynaqlanır.
 Yeni video kart drayverlərini quraşdırın.
 Həmçinin monitorunuzu 32-bit True Color (İdarəetmə Paneli &gt; Ekran &gt; Seçimlər) təyin edin.
-Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
+Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] vasitəsilə bizimlə əlaqə saxlayın.
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Piksel formatını təyin etmək mümkün deyil
@@ -3165,7 +3165,7 @@ Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
 	</string>
 	<string name="MBVideoDrvErr">
 		[APP_NAME] tətbiqini işə salmaq mümkün deyil, çünki qrafik kartı drayverləri səhv quraşdırılıb, köhnəlmiş və ya dəstəklənməyən aparat üçün. Ən son video kart drayverlərini quraşdırın və ya yenidən quraşdırın.
-Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
+Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] vasitəsilə bizimlə əlaqə saxlayın.
 	</string>
 	<string name="5 O&apos;Clock Shadow">
 		Maye

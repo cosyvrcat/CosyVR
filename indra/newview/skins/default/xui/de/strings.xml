@@ -8,7 +8,7 @@
 		Second Life-Grid:
 	</string>
 	<string name="SUPPORT_SITE">
-		Firestorm Support-Portal
+		CosyVR-Discord-Server
 	</string>
 	<string name="StartupLoading">
 		[APP_NAME] wird geladen...
@@ -3303,7 +3303,7 @@ Klicken Sie öffnen Sie auf Ihrem Computer die Einstellungen für die Anzeige un
 		[APP_NAME] kann nicht ausgeführt werden, da kein 8-Bit-Alpha-Kanal verfügbar ist.  Dies geschieht normalerweise bei Problemen mit dem Treiber der Video-Karte.
 Bitte vergewissern Sie sich, dass Sie die aktuellsten Treiber für Ihre Videokarte installiert haben.
 Vergewissern Sie sich außerdem, dass Ihr Bildschirm auf True Color (32-Bit) eingestellt ist (Systemsteuerung &gt; Anzeige &gt; Einstellungen).
-Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte an [SUPPORT_SITE].
+Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte auf dem [SUPPORT_SITE] an uns.
 	</string>
 	<string name="MBPixelFmtSetErr">
 		Pixel-Format kann nicht eingestellt werden.
@@ -3317,7 +3317,7 @@ Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte an [SUPPORT_
 	<string name="MBVideoDrvErr">
 		[APP_NAME] kann nicht ausgeführt werden, da die Treiber Ihrer Videokarte entweder nicht richtig installiert oder veraltet sind, oder die entsprechende Hardware nicht unterstützt wird. Bitte vergewissern Sie sich, dass Sie die aktuellsten Treiber für die Videokarte installiert haben. Falls Sie die aktuellsten Treiber bereits installiert haben, installieren Sie diese bitte erneut.
 
-Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte an [SUPPORT_SITE].
+Falls diese Meldung weiterhin angezeigt wird, wenden Sie sich bitte auf dem [SUPPORT_SITE] an uns.
 	</string>
 	<string name="MBOutOfMemoryTitle">Kein Arbeitsspeicher verfügbar</string>
 	<string name="MBOutOfMemoryErr">
@@ -3328,7 +3328,7 @@ Falls wenig Arbeitsspeicher auf Ihrem Computers verfügbar ist, beenden Sie ande
 	<string name="MBMissingFile">
 		[APP_NAME] konnte einige der benötigten Dateien nicht finden oder auf sie zugreifen und muss daher beendet werden.
 
-Bitte installieren Sie den Viewer von [DOWNLOAD_URL] erneut und wenden Sie sich an [SUPPORT_SITE] falls das Problem nach einer Neuinstallation weiterhin besteht.
+Bitte installieren Sie den Viewer von [DOWNLOAD_URL] erneut und wenden Sie sich auf dem [SUPPORT_SITE] an uns, falls das Problem nach einer Neuinstallation weiterhin besteht.
 	</string>
 	<string name="5 O'Clock Shadow">
 		Bartschatten
