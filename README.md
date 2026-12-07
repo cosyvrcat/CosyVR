@@ -145,6 +145,16 @@ button stays on the left.
 To switch VR on or off, use **CosyVR > VR Headset** or **Ctrl+Alt+F7**. All options are in
 **CosyVR > CosyVR Settings**.
 
+## Download
+
+Bought CosyVR Viewer? Join the [CosyVR Discord server](https://discord.gg/jeeJfp7Rkk), then
+run `/download` in #downloads for your personal link.
+
+Not yet? Get it on the
+[Second Life Marketplace](https://marketplace.secondlife.com/p/CosyVR-Viewer/28988148).
+
+Or build it yourself from source (see [Building](#building)).
+
 ## Requirements
 
 - Windows 10 or 11, 64-bit.
