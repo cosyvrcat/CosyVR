@@ -216,7 +216,7 @@ Versão do servidor de voz: [VOICE_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		O viewer que você está usando não pode mais acessar o Second Life. Acesse a página abaixo para baixar um novo viewer:
-https://github.com/cosyvrcat/CosyVR/releases
+https://github.com/cosyvrcat/CosyVR#download
 Para mais informações, veja o FAQ abaixo:
 http://secondlife.com/viewer-access-faq
 	</string>

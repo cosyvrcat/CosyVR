@@ -82,7 +82,7 @@ Détails de l&apos;erreur : La notification, appelée &apos;[_NAME]&apos;, est i
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="BadInstallation">
-		Une erreur est survenue lors de la mise à jour de [APP_NAME].  Veuillez [https://github.com/cosyvrcat/CosyVR/releases télécharger la dernière version] du client.
+		Une erreur est survenue lors de la mise à jour de [APP_NAME].  Veuillez [https://github.com/cosyvrcat/CosyVR#download télécharger la dernière version] du client.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="FoundLegacyNsisInstallation">
@@ -5355,8 +5355,7 @@ Simulateur précédent : [OLDVERSION]
 [EWHAT]
 	</notification>
 	<notification name="NoHavok">
-		Certaines fonctions comme [FEATURE] ne sont pas incluses dans cette version de [APP_NAME]. Si vous souhaitez utiliser [FEATURE], veuillez télécharger une version de [APP_NAME] prenant en charge Havok depuis
-[DOWNLOAD_URL]
+		La fonction « [FEATURE] » n’est pas disponible dans cette version de [APP_NAME].
 	<form name="form">
 		<ignore name="ignore" text="No Havok Warning"/>
 	</form>

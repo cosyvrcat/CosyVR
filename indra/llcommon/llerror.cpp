@@ -1688,7 +1688,7 @@ namespace LLError
         // Files Are missing, likely can't localize.
         const std::string error_string =
             "CosyVR Viewer couldn't access some of the files it needs and will be closed."
-            "\n\nPlease reinstall viewer from https://github.com/cosyvrcat/CosyVR/releases and "
+            "\n\nPlease reinstall viewer from https://github.com/cosyvrcat/CosyVR#download and "
             "contact https://github.com/cosyvrcat/CosyVR/issues if issue persists after reinstall.";
         sHandler("Missing Files", error_string, ERROR_MISSING_FILES);
     }

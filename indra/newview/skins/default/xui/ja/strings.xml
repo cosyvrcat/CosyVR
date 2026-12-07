@@ -205,7 +205,7 @@ LibVLCのバージョン：[LIBVLC_VERSION]
 	<string name="AditiGridLabelShort">Aditi（ベータ）</string>
 	<string name="LoginFailedViewerNotPermitted">
 		お使いの古いビューアでは、[CURRENT_GRID]にアクセスできません。以下のページから新しいビューアをダウンロードしてください：
-https://github.com/cosyvrcat/CosyVR/releases
+https://github.com/cosyvrcat/CosyVR#download
 
 詳細については、ＦＡＱを参照してください：
 https://secondlife.com/viewer-access-faq

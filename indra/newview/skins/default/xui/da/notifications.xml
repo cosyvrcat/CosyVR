@@ -68,7 +68,7 @@ Fejl detaljer: Beskeden kaldet &apos;[_NAME]&apos; blev ikke fundet i notificati
 		<usetemplate name="okcancelbuttons" notext="Annullér" yestext="Ja"/>
 	</notification>
 	<notification name="BadInstallation">
-		Der opstod en fejl ved opdatering af [APP_NAME].  Please [https://github.com/cosyvrcat/CosyVR/releases download the latest version] of the Viewer.
+		Der opstod en fejl ved opdatering af [APP_NAME].  Please [https://github.com/cosyvrcat/CosyVR#download download the latest version] of the Viewer.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="LoginFailedNoNetwork">
@@ -1907,4 +1907,10 @@ The region '[REGION]' could not be found. Please check the name and try again.
   </notification>
 <!-- Firestorm Region Group Titles -->
 
+	<notification name="NoHavok">
+		Funktionen "[FEATURE]" er ikke tilgængelig i denne version af [APP_NAME].
+		<form name="form">
+			<ignore name="ignore" text="Advarsel om manglende Havok"/>
+		</form>
+	</notification>
 </notifications>

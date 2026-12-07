@@ -216,7 +216,7 @@ Wersja serwera głosu (Voice Server): [VOICE_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		Przeglądarka używana przez Ciebie nie ma już dostępu do Second Life. Proszę przejść na poniższą stronę i pobrać nową:
-https://github.com/cosyvrcat/CosyVR/releases
+https://github.com/cosyvrcat/CosyVR#download
 
 Więcej informacji w naszym FAQ:
 http://secondlife.com/viewer-access-faq

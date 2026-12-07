@@ -12,6 +12,6 @@
 #ifndef COSYVR_VERSION_H
 #define COSYVR_VERSION_H
 
-#define COSYVR_VERSION "0.6.20"
+#define COSYVR_VERSION "0.6.21"
 
 #endif

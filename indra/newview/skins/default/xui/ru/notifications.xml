@@ -37,7 +37,7 @@
 		[MESSAGE]
 	</notification>
 	<notification name="BadInstallation">
-		Произошла ошибка при обновлении [APP_NAME]. [https://github.com/cosyvrcat/CosyVR/releases Загрузите последнюю версию] клиента.
+		Произошла ошибка при обновлении [APP_NAME]. [https://github.com/cosyvrcat/CosyVR#download Загрузите последнюю версию] клиента.
 	</notification>
 	<notification name="LoginFailedNoNetwork">
 		Не удалось подключиться к [CURRENT_GRID].
@@ -5175,8 +5175,7 @@ https://wiki.firestormviewer.org/fs_voice
 [EWHAT]
 	</notification>
 	<notification name="NoHavok">
-		Некоторые функции, такие как [FEATURE] не включены в [APP_NAME] с OpenSimulator. Если вы хотели бы использовать [FEATURE], пожалуйста, скачайте [APP_NAME] для Second Life.
-[DOWNLOAD_URL]
+		Функция «[FEATURE]» недоступна в этой версии [APP_NAME].
 		<form name="form">
 			<ignore name="ignore" text="Предупреждение Havok"/>
 		</form>
