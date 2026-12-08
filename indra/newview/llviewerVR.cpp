@@ -29,6 +29,7 @@
 #include "llkeyboard.h"
 #include "llmenugl.h"
 #include "llnotificationsutil.h"
+#include "llpopupview.h"
 #include "llrootview.h"
 #include "llrender.h"
 #include "llrender2dutils.h"
@@ -740,13 +741,23 @@ void LLViewerVR::beginEye()
             {
                 head.mV[VZ] += 0.1f;
             }
+            // CosyVREyeHeightMode 1: the eyes at the user's own height above the avatar's feet,
+            // so the world has the size the body knows, however tall the avatar is.
+            static LLCachedControl<S32> eye_mode(gSavedSettings, "CosyVREyeHeightMode", 0);
+            static LLCachedControl<F32> body_height(gSavedSettings, "CosyVRBodyHeight", 1.7f);
+            const F32 own_height = llclamp((F32)body_height, 1.f, 2.3f);
             LLViewerObject* seat = (LLViewerObject*)gAgentAvatarp->getParent();
             if (gAgentAvatarp->isSitting() && seat)
             {
                 gAgentAvatarp->updateHeadOffset();
                 head.mV[VX] = gAgentAvatarp->mHeadOffset.mV[VX];
                 head.mV[VY] = gAgentAvatarp->mHeadOffset.mV[VY];
-                head.mV[VZ] = gAgentAvatarp->mHeadOffset.mV[VZ] + 0.1f;
+                // Seated, the seat holds the pelvis up, not the legs: mode 1 scales only the eyes'
+                // height above the pelvis, by the user's height over the avatar's (it was left out
+                // here, and the height slider did nothing on a seat, v0.6.21).
+                const F32 avatar_height = gAgentAvatarp->mBodySize.mV[VZ]; // feet to the top of the head
+                const F32 scale = eye_mode == 1 && avatar_height > 0.5f ? own_height / avatar_height : 1.f;
+                head.mV[VZ] = gAgentAvatarp->mHeadOffset.mV[VZ] * scale + 0.1f;
                 mBaseOrigin = (gAgentAvatarp->getPosition() + head * gAgentAvatarp->getRotation()) * seat->getRenderMatrix();
                 if (!((LLViewerObject*)gAgentAvatarp->getRoot())->flagCameraDecoupled())
                 {
@@ -761,14 +772,10 @@ void LLViewerVR::beginEye()
                     head.mV[VZ] -= fixup;
                 }
                 mBaseOrigin = gAgentAvatarp->getRenderPosition() + head * gAgentAvatarp->getRenderRotation();
-                // CosyVREyeHeightMode 1: the eyes at the user's own height above the avatar's feet,
-                // so the world has the size the body knows, however tall the avatar is.
-                static LLCachedControl<S32> eye_mode(gSavedSettings, "CosyVREyeHeightMode", 0);
-                static LLCachedControl<F32> body_height(gSavedSettings, "CosyVRBodyHeight", 1.7f);
                 if (eye_mode == 1)
                 {
                     const F32 feet = gAgentAvatarp->getRenderPosition().mV[VZ] - gAgentAvatarp->getPelvisToFoot();
-                    mBaseOrigin.mV[VZ] = feet + llclamp((F32)body_height, 1.f, 2.3f) - EYES_BELOW_TOP;
+                    mBaseOrigin.mV[VZ] = feet + own_height - EYES_BELOW_TOP;
                 }
             }
             const LLVector3 at = LLVector3::x_axis * heading;
@@ -2131,6 +2138,27 @@ void LLViewerVR::drawChatOnly()
     {
         views.push_back(top);
     }
+    // A combo box draws its open list a second time on top, through the popup layer; drawn
+    // only within its window, the controls below the box showed through the list (v0.6.21).
+    static LLHandle<LLView> popup_holder;
+    if (popup_holder.isDead())
+    {
+        if (LLPopupView* holder = gViewerWindow->getRootView()->findChild<LLPopupView>("popup_holder"))
+        {
+            popup_holder = holder->getHandle();
+        }
+    }
+    if (LLPopupView* holder = static_cast<LLPopupView*>(popup_holder.get()))
+    {
+        for (const LLHandle<LLView>& handle : holder->getCurrentPopups())
+        {
+            LLView* popup = handle.get();
+            if (popup && popup->getVisible() && std::find(views.begin(), views.end(), gFloaterView->getParentFloater(popup)) != views.end())
+            {
+                views.push_back(popup);
+            }
+        }
+    }
 
     const LLVector2 scale = gViewerWindow->getDisplayScale();
     mPanelKeep.clear();
@@ -2145,7 +2173,7 @@ void LLViewerVR::drawChatOnly()
     for (LLView* view : views)
     {
         const LLRect r = view->calcScreenRect(); // UI units
-        LLRect keep = r;
+        LLRect keep = view->calcScreenBoundingRect(); // a combo box's includes its open list
         if (dynamic_cast<PieMenu*>(view))
         {
             // A pie pops up at 1.7 times its radius, its shading ring 1.09 times that
@@ -3222,8 +3250,19 @@ void LLViewerVR::applyInput()
     updatePopped();
 
     // Left stick walks and strafes, like the arrow keys, and pushed all the way runs. Walking
-    // brings a zoomed camera back to the avatar.
-    const bool walk = fabsf(input.move[1]) > WALK_ON, strafe = fabsf(input.move[0]) > WALK_ON;
+    // brings a zoomed camera back to the avatar. With CosyVR's own zoom, that push only brings
+    // it back; the avatar walks once the stick has been let go.
+    const bool pushed = fabsf(input.move[1]) > WALK_ON || fabsf(input.move[0]) > WALK_ON;
+    if (pushed && mOwnZoom && !gAgentCamera.getFocusOnAvatar())
+    {
+        mZoomLeaving = true;
+        gAgentCamera.resetView(true, false, false);
+    }
+    else if (!pushed)
+    {
+        mZoomLeaving = false;
+    }
+    const bool walk = !mZoomLeaving && fabsf(input.move[1]) > WALK_ON, strafe = !mZoomLeaving && fabsf(input.move[0]) > WALK_ON;
     const bool all_the_way = (walk || strafe) && sqrtf(input.move[0] * input.move[0] + input.move[1] * input.move[1]) > RUN_ON
                              && !gAgent.getFlying();
     if (!all_the_way)

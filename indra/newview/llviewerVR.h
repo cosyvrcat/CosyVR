@@ -201,6 +201,7 @@ private:
     LLFrameTimer mRecenterTimer; // X held for this long
     bool mRecentered = false;    // and that recentred, once per hold
     bool mOwnZoom = false;       // the zoom camera is CosyVR's own, not a script's (see beginEye())
+    bool mZoomLeaving = false;   // the left stick's push ended that zoom: no walking until it is let go
     F32 mBlink = 0.f;            // how dark the view is, 1 black: fading back in after a jump
     bool mGraphicsApplied = false; // the lighter VR graphics are in effect, see applyGraphics()
     // What the lasers were on last frame, for the tick as they move onto a key or a control.
