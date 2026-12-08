@@ -328,6 +328,9 @@ namespace
     // The left stick walks pushed past WALK_ON, and runs held all the way for RUN_HOLD seconds:
     // at 0.9 without a wait a slight push already ran.
     const F32 WALK_ON = 0.4f, RUN_ON = 0.95f, RUN_HOLD = 0.3f;
+    // A stick let go springs back past the middle for a moment; after the push that ended the
+    // zoom, walking waits until the stick has rested this long (seconds).
+    const F32 ZOOM_LEAVE_REST = 0.2f;
     const F32 RECENTER_HOLD = 0.8f;  // seconds X is held to recentre
     const F32 BLINK_TIME = 0.2f;     // seconds the view takes to come back from black after a jump
     const F32 TICK_STRENGTH = 0.12f, TICK_TIME = 0.012f;   // vibration as a laser moves onto a key or a button
@@ -3258,7 +3261,11 @@ void LLViewerVR::applyInput()
         mZoomLeaving = true;
         gAgentCamera.resetView(true, false, false);
     }
-    else if (!pushed)
+    if (pushed)
+    {
+        mZoomLeaveTimer.reset();
+    }
+    else if (mZoomLeaveTimer.getElapsedTimeF32() > ZOOM_LEAVE_REST)
     {
         mZoomLeaving = false;
     }
@@ -3353,6 +3360,9 @@ void LLViewerVR::applyInput()
     const F32 x = input.turn[0], y = input.turn[1];
     const bool zooming = input.zoom && !mZoomOnKeyboard && mZoomStarted && !gAgentCamera.getFocusOnAvatar();
     const bool stick_free = !mGrabbing && !zooming && mDragHand < 0;
+    // CosyVR's own zoom camera, let go: it stays put while the avatar turns under it, so a
+    // snap turn needs no blink; and the right stick does not end it (jump and crouch would).
+    const bool zoom_view = mOwnZoom && !gAgentCamera.getFocusOnAvatar();
     if (zooming && !mZoomLogged && mZoomTimer.getElapsedTimeF32() > ZOOM_HOLD + 1.f)
     {
         mZoomLogged = true;
@@ -3406,9 +3416,13 @@ void LLViewerVR::applyInput()
         mTurned = true;
         gAgent.yaw(x > 0.f ? -snapTurn() : snapTurn());
         mSnapped = true;
-        blink();
+        if (!zoom_view)
+        {
+            blink();
+        }
     }
-    const bool vertical = stick_free && fabsf(y) > STICK_ON && fabsf(y) > fabsf(x);
+    // gAgent.moveUp() brings the camera back to the avatar.
+    const bool vertical = stick_free && !zoom_view && fabsf(y) > STICK_ON && fabsf(y) > fabsf(x);
     if (vertical)
     {
         gAgent.moveUp(y > 0.f ? 1 : -1);
