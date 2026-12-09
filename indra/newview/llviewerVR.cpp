@@ -28,6 +28,7 @@
 #include "llglstates.h"
 #include "llkeyboard.h"
 #include "llmenugl.h"
+#include "llnotifications.h"
 #include "llnotificationsutil.h"
 #include "llpopupview.h"
 #include "llrootview.h"
@@ -328,14 +329,12 @@ namespace
     // The left stick walks pushed past WALK_ON, and runs held all the way for RUN_HOLD seconds:
     // at 0.9 without a wait a slight push already ran.
     const F32 WALK_ON = 0.4f, RUN_ON = 0.95f, RUN_HOLD = 0.3f;
-    // A stick let go springs back past the middle for a moment; after the push that ended the
-    // zoom, walking waits until the stick has rested this long (seconds).
-    const F32 ZOOM_LEAVE_REST = 0.2f;
     const F32 RECENTER_HOLD = 0.8f;  // seconds X is held to recentre
     const F32 BLINK_TIME = 0.2f;     // seconds the view takes to come back from black after a jump
     const F32 TICK_STRENGTH = 0.12f, TICK_TIME = 0.012f;   // vibration as a laser moves onto a key or a button
     const F32 PRESS_STRENGTH = 0.35f, PRESS_TIME = 0.025f; // and as one is pressed
     const F32 EYES_BELOW_TOP = 0.11f; // metres from the eyes to the top of the head: height = eye height + this
+    const F32 SEATED_HEIGHT_GAIN = 1.5f; // how much more the height slider moves the eyes on a seat than the body's proportion would
     // Teleport arc: thrown from the hand along the laser, falling like a ball, in steps.
     // Some 27 metres on level ground (2.5 times the first arc's): many places send a short
     // teleport to their landing point.
@@ -636,6 +635,21 @@ void LLViewerVR::updateEnabled()
                 noteMessage(msg["from_id"].asUUID());
             }
         });
+        // An offer from someone (a teleport, a friendship, an item) goes into the conversation
+        // with them as a panel, which LLIMModel adds silently: no dot for it before v0.6.21.
+        if (LLNotificationChannelPtr offers = LLNotifications::instance().getChannel("Offer"))
+        {
+            mOfferConnection = offers->connectChanged([this](const LLSD& change)
+            {
+                LLNotificationPtr offer = change["sigtype"].asString() == "add" ? LLNotifications::instance().find(change["id"].asUUID())
+                                                                                : LLNotificationPtr();
+                if (offer && offer->canLogToIM() && offer->hasFormElements()) // as LLOfferHandler puts it into the conversation
+                {
+                    noteMessage(offer->getPayload()["from_id"].asUUID());
+                }
+                return false;
+            });
+        }
         // The headset paces the frames; waiting for the monitor's vsync as well would cap and
         // judder VR at the monitor's refresh rate.
         gViewerWindow->getWindow()->toggleVSync(false);
@@ -668,6 +682,7 @@ void LLViewerVR::shutdown()
     mKeyboardHit[0] = mKeyboardHit[1] = LLVRKeyboard::Hit();
     mDragHand = mRepeatHand = -1;
     mIMConnection.disconnect();
+    mOfferConnection.disconnect();
     if (was_running && gViewerWindow)
     {
         gViewerWindow->getWindow()->toggleVSync(gSavedSettings.getBOOL("RenderVSyncEnable"));
@@ -757,9 +772,11 @@ void LLViewerVR::beginEye()
                 head.mV[VY] = gAgentAvatarp->mHeadOffset.mV[VY];
                 // Seated, the seat holds the pelvis up, not the legs: mode 1 scales only the eyes'
                 // height above the pelvis, by the user's height over the avatar's (it was left out
-                // here, and the height slider did nothing on a seat, v0.6.21).
+                // here, and the height slider did nothing on a seat, v0.6.21). Sinan found that
+                // range too narrow to bring the eyes down on a seat: SEATED_HEIGHT_GAIN widens it.
                 const F32 avatar_height = gAgentAvatarp->mBodySize.mV[VZ]; // feet to the top of the head
-                const F32 scale = eye_mode == 1 && avatar_height > 0.5f ? own_height / avatar_height : 1.f;
+                const F32 scale = eye_mode == 1 && avatar_height > 0.5f
+                    ? llmax(0.f, 1.f + SEATED_HEIGHT_GAIN * (own_height / avatar_height - 1.f)) : 1.f;
                 head.mV[VZ] = gAgentAvatarp->mHeadOffset.mV[VZ] * scale + 0.1f;
                 mBaseOrigin = (gAgentAvatarp->getPosition() + head * gAgentAvatarp->getRotation()) * seat->getRenderMatrix();
                 if (!((LLViewerObject*)gAgentAvatarp->getRoot())->flagCameraDecoupled())
@@ -3259,13 +3276,14 @@ void LLViewerVR::applyInput()
     if (pushed && mOwnZoom && !gAgentCamera.getFocusOnAvatar())
     {
         mZoomLeaving = true;
+        // Without reset_axes: in third person, focusing back on the avatar turns it to where the
+        // camera looks, and its turn-in-place animation moved the eyes a few cm (v0.6.21). The
+        // rest of what that reset does, by hand: the focus back to the head, the look-at cleared.
+        gAgentCamera.setFocusGlobal(LLVector3d::zero);
+        gAgentCamera.setFocusOnAvatar(true, false, false);
         gAgentCamera.resetView(true, false, false);
     }
-    if (pushed)
-    {
-        mZoomLeaveTimer.reset();
-    }
-    else if (mZoomLeaveTimer.getElapsedTimeF32() > ZOOM_LEAVE_REST)
+    else if (!pushed)
     {
         mZoomLeaving = false;
     }

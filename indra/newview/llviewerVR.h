@@ -167,6 +167,7 @@ private:
     LLFrameTimer mPressTimer;                   // since the last press, but on the keyboard
     bool mUnread = false;       // a message came in with no conversation window in sight, see chatInSight()
     boost::signals2::connection mIMConnection;
+    boost::signals2::connection mOfferConnection; // offers from people, see updateEnabled()
     bool mLaserValid = false;   // right hand is tracked: the laser is drawn and steers world picks
     bool mPanelHit = false;     // the laser points at the UI panel
     LLVector3 mLaserStart, mLaserDir; // agent coordinates
@@ -202,7 +203,6 @@ private:
     bool mRecentered = false;    // and that recentred, once per hold
     bool mOwnZoom = false;       // the zoom camera is CosyVR's own, not a script's (see beginEye())
     bool mZoomLeaving = false;   // the left stick's push ended that zoom: no walking until it is let go
-    LLFrameTimer mZoomLeaveTimer; // since the left stick was last pushed
     F32 mBlink = 0.f;            // how dark the view is, 1 black: fading back in after a jump
     bool mGraphicsApplied = false; // the lighter VR graphics are in effect, see applyGraphics()
     // What the lasers were on last frame, for the tick as they move onto a key or a control.
