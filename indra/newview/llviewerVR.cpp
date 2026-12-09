@@ -334,7 +334,9 @@ namespace
     const F32 TICK_STRENGTH = 0.12f, TICK_TIME = 0.012f;   // vibration as a laser moves onto a key or a button
     const F32 PRESS_STRENGTH = 0.35f, PRESS_TIME = 0.025f; // and as one is pressed
     const F32 EYES_BELOW_TOP = 0.11f; // metres from the eyes to the top of the head: height = eye height + this
-    const F32 SEATED_HEIGHT_GAIN = 1.5f; // how much more the height slider moves the eyes on a seat than the body's proportion would
+    // On a seat the height slider moves the eyes by this share of the user's height minus the
+    // avatar's: the range Sinan found right (9.12, 1.5 times the upper body's proportion).
+    const F32 SEATED_HEIGHT_SHARE = 0.5f;
     // Teleport arc: thrown from the hand along the laser, falling like a ball, in steps.
     // Some 27 metres on level ground (2.5 times the first arc's): many places send a short
     // teleport to their landing point.
@@ -770,15 +772,18 @@ void LLViewerVR::beginEye()
                 gAgentAvatarp->updateHeadOffset();
                 head.mV[VX] = gAgentAvatarp->mHeadOffset.mV[VX];
                 head.mV[VY] = gAgentAvatarp->mHeadOffset.mV[VY];
-                // Seated, the seat holds the pelvis up, not the legs: mode 1 scales only the eyes'
-                // height above the pelvis, by the user's height over the avatar's (it was left out
-                // here, and the height slider did nothing on a seat, v0.6.21). Sinan found that
-                // range too narrow to bring the eyes down on a seat: SEATED_HEIGHT_GAIN widens it.
-                const F32 avatar_height = gAgentAvatarp->mBodySize.mV[VZ]; // feet to the top of the head
-                const F32 scale = eye_mode == 1 && avatar_height > 0.5f
-                    ? llmax(0.f, 1.f + SEATED_HEIGHT_GAIN * (own_height / avatar_height - 1.f)) : 1.f;
-                head.mV[VZ] = gAgentAvatarp->mHeadOffset.mV[VZ] * scale + 0.1f;
+                head.mV[VZ] = gAgentAvatarp->mHeadOffset.mV[VZ] + 0.1f;
                 mBaseOrigin = (gAgentAvatarp->getPosition() + head * gAgentAvatarp->getRotation()) * seat->getRenderMatrix();
+                // Mode 1 on a seat (left out until v0.6.21: the height slider did nothing there).
+                // The seat holds the pelvis up, not the legs, so the eyes move by a share of the
+                // height difference, straight up or down. Not by scaling mHeadOffset: that is the
+                // eyes' height above the avatar's root, which a seat's pose can put below the
+                // eyes; on such a seat the slider worked backwards and barely (Sinan, 10.12).
+                const F32 avatar_height = gAgentAvatarp->mBodySize.mV[VZ]; // feet to the top of the head
+                if (eye_mode == 1 && avatar_height > 0.5f)
+                {
+                    mBaseOrigin.mV[VZ] += SEATED_HEIGHT_SHARE * (own_height - avatar_height);
+                }
                 if (!((LLViewerObject*)gAgentAvatarp->getRoot())->flagCameraDecoupled())
                 {
                     heading *= seat->getRenderRotation();
