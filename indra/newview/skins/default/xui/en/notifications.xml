@@ -13914,7 +13914,7 @@ Error in the regular expression:
     icon="alertmodal.tga"
 	name="NoHavok"
 	type="alertmodal">
-	"[FEATURE]" is not available in this version of [APP_NAME].
+	This version of [APP_NAME] does not include "[FEATURE]".
 	<form name="form">
 		<ignore name="ignore"
 		text="No Havok Warning"/>

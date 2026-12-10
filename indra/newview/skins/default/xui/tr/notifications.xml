@@ -4556,7 +4556,7 @@ Atama kaydedilmeden önce ad doğrulanacaktır.
 <!-- Firestorm Region Group Titles -->
 
 	<notification name="NoHavok">
-		"[FEATURE]" özelliği [APP_NAME] uygulamasının bu sürümünde bulunmuyor.
+		[APP_NAME] uygulamasının bu sürümünde "[FEATURE]" özelliği bulunmuyor.
 		<form name="form">
 			<ignore name="ignore" text="Havok yok uyarısı"/>
 		</form>

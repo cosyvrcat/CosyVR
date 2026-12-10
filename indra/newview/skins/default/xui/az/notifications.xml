@@ -4953,7 +4953,7 @@ Cari simulyator: [NEWVERSION]
 [EWHAT]
 	</notification>
 	<notification name="NoHavok">
-		"[FEATURE]" funksiyası [APP_NAME] tətbiqinin bu versiyasında mövcud deyil.
+		[APP_NAME] tətbiqinin bu versiyasında "[FEATURE]" funksiyası mövcud deyil.
 		<form name="form">
 			<ignore name="ignore" text="Havok xəbərdarlığı"/>
 		</form>
