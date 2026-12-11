@@ -10,7 +10,8 @@ controllers, and the full viewer interface floats in front of you on a panel you
 > [!IMPORTANT]
 > CosyVR Viewer is an independent, experimental project. It is **not affiliated with, endorsed by or
 > supported by the Firestorm Project or Linden Lab**. Please do not ask Firestorm support for
-> help with CosyVR Viewer.
+> help with CosyVR Viewer; ask on the [CosyVR Discord server](https://discord.gg/jeeJfp7Rkk)
+> instead.
 
 This repository holds **source code only**. No builds are published here.
 
@@ -78,7 +79,8 @@ This repository holds **source code only**. No builds are published here.
   recentre, fly / land / stand up). Panel, chat and settings each close again on a second press.
 - A chat-only mode that shows just the conversation window where it was on the full panel,
   together with any open script dialogs. Drag a window by its title bar to move it anywhere
-  around you. A glowing dot shows unread messages (private chats only by default).
+  around you. A glowing dot shows unread messages (private chats only by default) and
+  offers from people, such as a teleport offer.
 - Context and pie menus open where you look; a trigger press beside one closes it. When you
   look away from the panel or at its edge, the panel comes to you so the menu shows whole.
 - With the panel hidden or only the chat shown, the windows you open, alerts from the grid
@@ -135,7 +137,7 @@ button stays on the left.
 | **A** (hold) | Aim the teleport arc; release to teleport |
 | **B** | Push to talk (follows your voice settings: hold or toggle) |
 | Left stick | Walk and strafe; hold fully to run |
-| Left trigger | Type on the keyboard; elsewhere, hold to zoom the camera to what the laser points at, then use the right stick to zoom and orbit |
+| Left trigger | Type on the keyboard; elsewhere, hold to zoom the camera to what the laser points at, then use the right stick to zoom and orbit. The camera stays where you leave it; push the left stick to come back to your avatar |
 | Left grip (hold) | Grab the panel; the right stick moves it nearer or further and resizes it |
 | **X** (hold) | Recentre |
 | **Y** | VR screenshot |
@@ -227,7 +229,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
-| 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; privacy policy |
+| 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; [privacy policy](PRIVACY.md) |
 | 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
 | 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |
 | 0.6.18 | First installer; your own avatar no longer vanishes after a teleport; the settings fit in every language; VR screenshots at the headset's own resolution with sharp panel text; chat mode brings up the private messages; a second window on the hidden panel opens beside the first and moves on its own |
@@ -258,6 +260,11 @@ the headset before the next one builds on it.
 | 0.1.0 | Stereo rendering and head tracking over OpenXR |
 
 Planned next: video recording in VR and voice dictation for the keyboard.
+
+## Privacy
+
+The viewer collects nothing for us: no analytics, no crash reports, no update check. See
+the [privacy policy](PRIVACY.md) for what it and the purchase check handle.
 
 ## Credits and licence
 
