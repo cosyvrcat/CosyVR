@@ -3,7 +3,7 @@
 # CosyVR Viewer
 
 CosyVR Viewer is a Second Life viewer with native OpenXR support,
-built on the current Firestorm Viewer. Put on a headset and you see the world from your
+built on the Firestorm Viewer. Put on a headset and you see the world from your
 avatar's own eyes, in stereo and at true scale. You walk, fly, teleport and chat with your
 controllers, and the full viewer interface floats in front of you on a panel you can move.
 
@@ -13,7 +13,8 @@ controllers, and the full viewer interface floats in front of you on a panel you
 > help with CosyVR Viewer; ask on the [CosyVR Discord server](https://discord.gg/jeeJfp7Rkk)
 > instead.
 
-This repository holds **source code only**. No builds are published here.
+This repository holds **source code only**. No builds are published here. To get the
+ready-to-install viewer, see [Download](#download).
 
 ---
 
@@ -149,8 +150,9 @@ To switch VR on or off, use **CosyVR > VR Headset** or **Ctrl+Alt+F7**. All opti
 
 ## Download
 
-Bought CosyVR Viewer? Join the [CosyVR Discord server](https://discord.gg/jeeJfp7Rkk), then
-run `/download` in #downloads for your personal link.
+Bought CosyVR Viewer? Join the [CosyVR Discord server](https://discord.gg/jeeJfp7Rkk), run
+`/verify` in #verify with your Second Life username and order number, then run `/download`
+in #downloads for your personal link.
 
 Not yet? Get it on the
 [Second Life Marketplace](https://marketplace.secondlife.com/p/CosyVR-Viewer/28988148).
@@ -159,12 +161,13 @@ Or build it yourself from source (see [Building](#building)).
 
 ## Requirements
 
-- Windows 10 or 11, 64-bit.
+- Windows 10 or 11, 64-bit. The viewer runs on your PC and streams to the headset; it does
+  not run on a standalone headset by itself, and there is no Mac or Linux version.
 - A PC VR headset with an OpenXR runtime that supports OpenGL (`XR_KHR_opengl_enable`),
   for example Virtual Desktop (VDXR), Meta Quest Link or SteamVR.
 - Meta Touch-style controllers.
 - A capable GPU: Second Life renders every frame twice in VR. Development uses an RTX 3060
-  Laptop GPU.
+  Laptop GPU. AMD and Intel graphics are not tested.
 
 ## Controller models
 
