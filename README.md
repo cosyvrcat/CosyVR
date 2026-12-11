@@ -227,6 +227,11 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
+| 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; privacy policy |
+| 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
+| 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |
+| 0.6.18 | First installer; your own avatar no longer vanishes after a teleport; the settings fit in every language; VR screenshots at the headset's own resolution with sharp panel text; chat mode brings up the private messages; a second window on the hidden panel opens beside the first and moves on its own |
+| 0.6.17 | CosyVR's own login page, icon and links, and no data from Firestorm's servers at start or login; the VR keyboard comes up under the window you type in and stays where you move it; no message dot while the chat is in sight |
 | 0.6.16 | Windows and dialogs shown with the chat alone or the panel hidden can be clicked right after a teleport; the wrist menu's settings button closes the settings on a second press; the keyboard comes up further right |
 | 0.6.15 | Fast flying and fast zoom camera moves no longer black out the view; a right-click on the world brings the panel to where you look so the pie menu is not cut off |
 | 0.6.14 | The log tells more about why your own avatar can vanish after a teleport, leaving only its name tag |
