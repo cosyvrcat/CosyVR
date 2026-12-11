@@ -30,7 +30,7 @@ This repository holds **source code only**. No builds are published here.
   prediction, and keyboard layouts for 11 languages.
 - **Comfort first.** Snap or smooth turning, a comfort vignette, a short blink over jumps,
   recentring, and an option to keep your view steady when a script moves the camera.
-- **Made for Second Life.** You get arc teleport, push-to-talk, a camera zoom that follows
+- **In-world tools.** You get arc teleport, push-to-talk, a camera zoom that follows
   your laser, a chat-only mode and an unread-message indicator.
 
 ## Features
