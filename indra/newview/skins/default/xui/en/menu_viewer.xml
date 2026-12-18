@@ -2752,7 +2752,7 @@
             <menu_item_call.on_click
              function="PromptShowURL"
              name="wiki_troubleshooting_url"
-             parameter="WebLaunchExternalTarget,https://wiki.firestormviewer.org/firestorm_troubleshooting" />
+             parameter="WebLaunchExternalTarget,https://discord.gg/jeeJfp7Rkk" />
         </menu_item_call>
 	   
         <menu_item_call
