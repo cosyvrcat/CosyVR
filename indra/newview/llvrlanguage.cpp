@@ -3,7 +3,7 @@
  * @brief CosyVR: CosyVR's own language and the keyboard layouts, and the CosyVR settings window.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 
@@ -147,6 +147,7 @@ namespace
             getChild<LLTextBox>("keyboard_label")->setText(LLVRLanguage::text("keyboard_label"));
             getChild<LLCheckBoxCtrl>("word_suggestions")->setLabel(LLVRLanguage::text("word_suggestions"));
             getChild<LLCheckBoxCtrl>("swipe_typing")->setLabel(LLVRLanguage::text("swipe_typing"));
+            getChild<LLCheckBoxCtrl>("keyboard_text")->setLabel(LLVRLanguage::text("keyboard_text"));
             getChild<LLCheckBoxCtrl>("message_dot_private")->setLabel(LLVRLanguage::text("message_dot_private"));
             getChild<LLCheckBoxCtrl>("smooth_turn")->setLabel(LLVRLanguage::text("smooth_turn"));
             getChild<LLTextBox>("vignette_label")->setText(LLVRLanguage::text("vignette_label"));

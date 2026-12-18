@@ -3,7 +3,7 @@
  * @brief CosyVR: the on-screen keyboard shown in the headset, on a layer of its own.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 
@@ -13,6 +13,9 @@
 
 #include "llagent.h"
 #include "fsfloaterim.h"
+#include "fsfloaternearbychat.h"
+#include "fsnearbychatcontrol.h"
+#include "llchatentry.h"
 #include "llagentui.h"
 #include "llavatarnamecache.h"
 #include "lldir.h"
@@ -36,6 +39,7 @@
 #include <iterator>
 #include <set>
 #include <sstream>
+#include <unordered_map>
 #include <vector>
 
 namespace
@@ -125,31 +129,34 @@ namespace
     }
 
     // Image layout, pixels from the bottom left. Keys are UNIT square, rows hang down from
-    // KEYS_TOP; the suggestion bar sits above them, the drag handle below the body.
+    // KEYS_TOP; the suggestion bar sits above them, the line of text being typed (when on) above
+    // that, half as high so that the two take 1.5 times the bar alone (Sinan), the drag handle
+    // below the body.
     const F32 MARGIN = 24.f;
     const F32 UNIT = (LLVRKeyboard::WIDTH - 2.f * MARGIN) / 13.f;
     const F32 KEYS_TOP = 440.f;
     const F32 SUGGEST_BOTTOM = 452.f, SUGGEST_TOP = 524.f;
+    const F32 TEXT_BOTTOM = SUGGEST_TOP, TEXT_TOP = SUGGEST_TOP + LLVRKeyboard::TEXT_ROW;
     const F32 BODY_BOTTOM = 50.f, BODY_RADIUS = 28.f;
     const F32 HANDLE_HALF = 130.f, HANDLE_BOTTOM = LLVRKeyboard::HANDLE_Y - 11.f, HANDLE_TOP = LLVRKeyboard::HANDLE_Y + 11.f, HANDLE_REACH = 220.f;
     const F32 KEY_GAP = 5.f, KEY_RADIUS = 12.f;
 
-    const size_t LOG_BUDGET = 8 << 20; // bytes of chat log read for suggestions, newest first
+    const size_t LOG_BUDGET = 8 << 20; // bytes of chat log read for suggestions, newest first; the nearby chat's as many again
     const U32 TYPED_WEIGHT = 5;        // a word typed here counts as much as this many in the logs
     const U32 PAIR_WEIGHT = 10;        // and a word seen after the previous one as this many seen anywhere
-    // Only what the user wrote in private messages is learned, from the logs and from typing
-    // (Sinan: what others say nearby, or in groups, means nothing for what one will write;
-    // phone keyboards learn only from what is typed). A word in one of those lines of the
-    // logs counts this much.
+    // Only what the user wrote in private messages and nearby chat is learned, from the logs
+    // and from typing (Sinan: what others say means nothing for what one will write; phone
+    // keyboards learn only from what is typed). A word in one of those lines of the logs
+    // counts this much.
     const U32 OWN_WEIGHT = 3;
     // Under that, the keyboard language's word list (app_settings/cosyvr_words, most frequent
     // first), as a phone keyboard's dictionary: words never written are suggested and swiped
     // too. Its first word counts DICTIONARY_WEIGHT, the DICTIONARY_HALF-th half that, the
     // 1000th a tenth: below one of the user's own words.
     const F32 DICTIONARY_WEIGHT = 2.f, DICTIONARY_HALF = 100.f;
-    // What typing in private messages taught, kept from one login to the next (words and
-    // which followed which, with their counts; never the messages), while word suggestions
-    // are on. The settings' forget button deletes it.
+    // What typing in private messages and nearby chat taught, kept from one login to the next
+    // (words and which followed which, with their counts; never the messages), while word
+    // suggestions are on. The settings' forget button deletes it.
     const char* const TYPED_FILE = "cosyvr_typed_words.txt";
 
     struct KeyBox { KeyDef def; LLRectf rect; };
@@ -157,7 +164,12 @@ namespace
     // The keys as laid out for the current layout; one keyboard is shown at a time.
     std::vector<KeyBox> sBoxes[2];
     std::string sLayout;              // the layout sBoxes[0] was built for
-    std::atomic<bool> sTurkic{ false }; // Turkish and Azerbaijani case dotted and dotless i apart
+    std::atomic<bool> sTurkic{ false }; // isTurkic(sLayout)
+
+    bool isTurkic(const std::string& code) // Turkish and Azerbaijani case dotted and dotless i apart
+    {
+        return code == "tr" || code == "az";
+    }
 
     void layOut(const rows_t& rows, std::vector<KeyBox>& boxes)
     {
@@ -187,7 +199,7 @@ namespace
         if (layout.code != sLayout || sBoxes[0].empty())
         {
             sLayout = layout.code;
-            sTurkic = sLayout == "tr" || sLayout == "az";
+            sTurkic = isTurkic(sLayout);
             layOut(letterRows(layout.keyboard), sBoxes[0]);
         }
         return sBoxes[page];
@@ -206,10 +218,10 @@ namespace
         return c < 0x10000 && IsCharAlphaW((WCHAR)c);
     }
 
-    llwchar lower(llwchar c)
+    llwchar lower(llwchar c, bool turkic = sTurkic)
     {
         if (c == 0x130) return 'i';
-        if (c == 'I' && sTurkic) return 0x131;
+        if (c == 'I' && turkic) return 0x131;
         return c < 0x10000 ? (llwchar)(UINT_PTR)CharLowerW((LPWSTR)(UINT_PTR)c) : c;
     }
 
@@ -220,16 +232,16 @@ namespace
         return c < 0x10000 ? (llwchar)(UINT_PTR)CharUpperW((LPWSTR)(UINT_PTR)c) : c;
     }
 
-    std::string wordKey(const LLWString& word)
+    std::string wordKey(const LLWString& word, bool turkic = sTurkic)
     {
         LLWString key = word;
-        std::transform(key.begin(), key.end(), key.begin(), lower);
+        std::transform(key.begin(), key.end(), key.begin(), [turkic](llwchar c) { return lower(c, turkic); });
         return wstring_to_utf8str(key);
     }
 
     // Counts the words (2 to 24 letters) in a text, and which word followed which within a
     // sentence: across spaces and commas, not across other punctuation.
-    void countText(const LLWString& text, LLVRKeyboard::Learned& learned, U32 weight)
+    void countText(const LLWString& text, LLVRKeyboard::Learned& learned, U32 weight, bool turkic = sTurkic)
     {
         std::string previous;
         size_t start = 0;
@@ -246,7 +258,7 @@ namespace
             }
             else if (length > 0)
             {
-                const std::string word = wordKey(text.substr(start, length));
+                const std::string word = wordKey(text.substr(start, length), turkic);
                 if (length >= 2)
                 {
                     learned.words[word] += weight;
@@ -327,6 +339,11 @@ namespace
         return names;
     }
 
+    std::string wordList(const std::string& code)
+    {
+        return gDirUtilp->getExpandedFilename(LL_PATH_APP_SETTINGS, "cosyvr_words", code + ".txt");
+    }
+
     // Worker thread: a language's word list, one word a line, most frequent first: each
     // word's rank.
     LLVRKeyboard::word_map_t loadDictionary(std::string path)
@@ -350,40 +367,52 @@ namespace
         return words;
     }
 
-    // A chat log of a conversation with one other avatar (LLIMModel::getHistoryFileName()),
-    // by its name without ".txt": not the nearby chat ("chat", or "chat-2026-11-28" with
-    // LogFileNamewithDate), a group's (" (group)") or a conference (" Conference ").
-    bool privateLog(const std::string& stem)
+    // What a chat log is of, by its name without ".txt": the nearby chat ("chat", or
+    // "chat-2026-11-28" with LogFileNamewithDate), a conversation with one other avatar
+    // (LLIMModel::getHistoryFileName()), or a group's (" (group)") or a conference
+    // (" Conference "), which are not read.
+    enum ELog { NEARBY_LOG, PRIVATE_LOG, OTHER_LOG };
+    ELog logKind(const std::string& stem)
     {
         if (stem == "chat" || (stem.size() == 15 && stem.compare(0, 5, "chat-") == 0 && isdigit((unsigned char)stem[5])))
         {
-            return false;
+            return NEARBY_LOG;
         }
-        return stem.find(" (group)") == std::string::npos && stem.find(" Conference") == std::string::npos;
+        return stem.find(" (group)") == std::string::npos && stem.find(" Conference") == std::string::npos ? PRIVATE_LOG : OTHER_LOG;
     }
 
-    // The typed file's text: "count word" or "count word next" a line; and back.
-    std::string typedText(const LLVRKeyboard::Learned& typed)
+    // The typed file's text: under each language's "[code]" line "count word" or "count word
+    // next" a line; and back. Files from before 0.6.22 have no "[code]": theirs comes under "".
+    std::string typedText(const LLVRKeyboard::by_language_t& typed)
     {
         std::ostringstream out;
-        for (const auto& word : typed.words)
+        for (const auto& language : typed)
         {
-            out << word.second << ' ' << word.first << '\n';
-        }
-        for (const auto& pair : typed.pairs)
-        {
-            out << pair.second << ' ' << pair.first << '\n';
+            out << '[' << language.first << "]\n";
+            for (const auto& word : language.second.words)
+            {
+                out << word.second << ' ' << word.first << '\n';
+            }
+            for (const auto& pair : language.second.pairs)
+            {
+                out << pair.second << ' ' << pair.first << '\n';
+            }
         }
         return out.str();
     }
 
-    LLVRKeyboard::Learned parseTyped(const std::string& text)
+    LLVRKeyboard::by_language_t parseTyped(const std::string& text)
     {
-        LLVRKeyboard::Learned typed;
+        LLVRKeyboard::by_language_t typed;
         std::istringstream in(text);
-        std::string line;
+        std::string line, code;
         while (std::getline(in, line))
         {
+            if (line.size() > 2 && line.front() == '[' && line.back() == ']')
+            {
+                code = line.substr(1, line.size() - 2);
+                continue;
+            }
             std::istringstream fields(line);
             U32 count = 0;
             std::string word, next;
@@ -393,42 +422,179 @@ namespace
             }
             if (fields >> next)
             {
-                typed.pairs[word + ' ' + next] += count;
+                typed[code].pairs[word + ' ' + next] += count;
             }
             else
             {
-                typed.words[word] += count;
+                typed[code].words[word] += count;
             }
         }
         return typed;
     }
 
-    // Worker thread: what the user wrote in the newest private chat logs (privateLog(), lines
-    // from one of `own`), up to LOG_BUDGET bytes of them; and the typed file at `typed_path`.
-    std::pair<LLVRKeyboard::Learned, LLVRKeyboard::Learned> loadLog(std::string dir, std::set<std::string> own, std::string typed_path)
+    // Tells which keyboard language a text is in, for what says nothing of the keyboard it was
+    // typed on (the chat logs, typed files from before 0.6.22): the one whose word list makes
+    // its words likeliest.
+    class LanguageGuess
+    {
+    public:
+        typedef std::map<std::string, F32> scores_t; // by language code, the log of the text's likelihood
+
+        void add(const std::string& code, const LLVRKeyboard::word_map_t& ranks)
+        {
+            mLists[code] = std::unordered_map<std::string, U32>(ranks.begin(), ranks.end());
+        }
+
+        scores_t score(const LLWString& text) const
+        {
+            scores_t scores;
+            LLWString word;
+            for (size_t i = 0; i <= text.size(); ++i)
+            {
+                if (i < text.size() && isLetter(text[i]))
+                {
+                    word += text[i];
+                    continue;
+                }
+                if (!word.empty())
+                {
+                    const std::string key = wordKey(word, false), turkic_key = wordKey(word, true);
+                    for (const auto& list : mLists)
+                    {
+                        const auto found = list.second.find(isTurkic(list.first) ? turkic_key : key);
+                        // shortcut: Azerbaijani has no word list, it is Turkish (its list) with a schwa;
+                        // written without one it passes for Turkish (a hair likelier, so no tie), until
+                        // there is a list.
+                        const bool azerbaijani = list.first == "az";
+                        F32 rank = found == list.second.end() ? UNKNOWN : (F32)found->second + (azerbaijani ? 11.f : 10.f);
+                        if (azerbaijani && turkic_key.find("\xC9\x99") != std::string::npos)
+                        {
+                            rank = 1000.f;
+                        }
+                        scores[list.first] -= logf(rank);
+                    }
+                    word.clear();
+                }
+            }
+            return scores;
+        }
+
+        // The likeliest, but `usual` unless another is clearly likelier: many short words
+        // ("ok", "no") are in several lists.
+        static std::string best(const scores_t& scores, const std::string& usual)
+        {
+            const auto likeliest = std::max_element(scores.begin(), scores.end(),
+                                                    [](const auto& a, const auto& b) { return a.second < b.second; });
+            const auto as_usual = scores.find(usual);
+            return likeliest == scores.end() || (as_usual != scores.end() && likeliest->second - as_usual->second <= SURE) ? usual
+                                                                                                                         : likeliest->first;
+        }
+
+        static void addTo(scores_t& total, const scores_t& scores)
+        {
+            for (const auto& score : scores)
+            {
+                total[score.first] += score.second;
+            }
+        }
+
+    private:
+        static constexpr F32 UNKNOWN = 100000.f, SURE = 3.f; // a word in no list ranks this; ln(20)
+        std::map<std::string, std::unordered_map<std::string, U32>> mLists;
+    };
+
+    // The texts of one conversation, each into the language it is in: the conversation's own
+    // unless it clearly is another. `usual` is for a conversation that does not tell either.
+    void countByLanguage(const std::vector<LLWString>& texts, const LanguageGuess& guess, const std::string& usual,
+                         LLVRKeyboard::by_language_t& learned)
+    {
+        std::vector<LanguageGuess::scores_t> scores;
+        LanguageGuess::scores_t total;
+        for (const LLWString& text : texts)
+        {
+            scores.push_back(guess.score(text));
+            LanguageGuess::addTo(total, scores.back());
+        }
+        const std::string own = LanguageGuess::best(total, usual);
+        for (size_t i = 0; i < texts.size(); ++i)
+        {
+            const std::string language = LanguageGuess::best(scores[i], own);
+            countText(texts[i], learned[language], OWN_WEIGHT, isTurkic(language));
+        }
+    }
+
+    // What a typed file from before 0.6.22 holds under no language, likewise.
+    void sortTyped(LLVRKeyboard::by_language_t& typed, const LanguageGuess& guess, const std::string& usual)
+    {
+        const auto unsorted = typed.find(std::string());
+        if (unsorted == typed.end())
+        {
+            return;
+        }
+        const LLVRKeyboard::Learned old = unsorted->second;
+        typed.erase(unsorted);
+        LanguageGuess::scores_t total;
+        for (const auto& word : old.words)
+        {
+            LanguageGuess::addTo(total, guess.score(utf8str_to_wstring(word.first)));
+        }
+        const std::string own = LanguageGuess::best(total, usual);
+        for (const auto& word : old.words)
+        {
+            typed[LanguageGuess::best(guess.score(utf8str_to_wstring(word.first)), own)].words[word.first] += word.second;
+        }
+        for (const auto& pair : old.pairs)
+        {
+            typed[LanguageGuess::best(guess.score(utf8str_to_wstring(pair.first)), own)].pairs[pair.first] += pair.second;
+        }
+    }
+
+    // Worker thread: what the user wrote in the newest private chat logs and the nearby chat's
+    // (logKind(), lines from one of `own`), up to LOG_BUDGET bytes of each; and the typed file
+    // at `typed_path`. Both by language: `lists` are the languages with a keyboard and their
+    // word lists' paths, `usual` the keyboard's now.
+    std::pair<LLVRKeyboard::by_language_t, LLVRKeyboard::by_language_t> loadLog(std::string dir, std::set<std::string> own, std::string typed_path,
+                                                                                std::map<std::string, std::string> lists, std::string usual)
     {
         namespace fs = std::filesystem;
-        LLVRKeyboard::Learned learned;
+        LanguageGuess guess;
+        for (const auto& list : lists)
+        {
+            guess.add(list.first, loadDictionary(list.second));
+        }
+        LLVRKeyboard::by_language_t learned;
         std::error_code error;
         std::vector<fs::directory_entry> logs;
         for (const fs::directory_entry& entry : fs::directory_iterator(fs::path(ll_convert_string_to_wide(dir)), error))
         {
-            if (entry.is_regular_file(error) && entry.path().extension() == L".txt" && privateLog(ll_convert_wide_to_string(entry.path().stem().wstring())))
+            if (entry.is_regular_file(error) && entry.path().extension() == L".txt"
+                && logKind(ll_convert_wide_to_string(entry.path().stem().wstring())) != OTHER_LOG)
             {
                 logs.push_back(entry);
             }
         }
         std::sort(logs.begin(), logs.end(), [&](const fs::directory_entry& a, const fs::directory_entry& b)
                   { return a.last_write_time(error) > b.last_write_time(error); });
-        size_t budget = LOG_BUDGET;
+        // The nearby chat's, mostly others' lines, has a budget of its own: it would use up the
+        // private messages'.
+        size_t budgets[2] = { LOG_BUDGET, LOG_BUDGET };
         for (const fs::directory_entry& log : logs)
         {
+            size_t& budget = budgets[logKind(ll_convert_wide_to_string(log.path().stem().wstring())) == NEARBY_LOG ? 0 : 1];
+            const size_t size = (size_t)log.file_size(error);
+            std::string text(std::min(budget, size), '\0');
+            if (error || text.empty())
+            {
+                continue;
+            }
+            // Of a log longer than what is left of the budget, its end: the newest lines.
             std::ifstream file(log.path(), std::ios::binary);
-            std::string text(std::min(budget, (size_t)log.file_size(error)), '\0');
+            file.seekg(size - text.size());
             file.read(text.data(), text.size());
             text.resize((size_t)file.gcount());
             budget -= text.size();
-            size_t line_start = 0;
+            size_t line_start = text.size() < size ? std::min(text.find('\n'), text.size()) : 0;
+            std::vector<LLWString> messages;
             while (line_start < text.size())
             {
                 size_t line_end = text.find('\n', line_start);
@@ -437,33 +603,61 @@ namespace
                 const LLWString message = logMessage(utf8str_to_wstring(text.substr(line_start, line_end - line_start)), &from);
                 if (own.count(wstring_to_utf8str(from)))
                 {
-                    countText(message, learned, OWN_WEIGHT);
+                    messages.push_back(message);
                 }
                 line_start = line_end + 1;
             }
-            if (budget == 0)
-            {
-                break;
-            }
+            countByLanguage(messages, guess, usual, learned);
         }
         std::ifstream file(fs::path(ll_convert_string_to_wide(typed_path)), std::ios::binary);
-        const LLVRKeyboard::Learned typed = parseTyped(std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()));
-        LL_INFOS("VR") << "Word suggestions: " << learned.words.size() << " words, " << learned.pairs.size() << " word pairs from "
-                       << logs.size() << " private chat logs; " << typed.words.size() << " words typed before" << LL_ENDL;
+        LLVRKeyboard::by_language_t typed = parseTyped(std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()));
+        sortTyped(typed, guess, usual);
+        LL_INFOS("VR") << "Word suggestions: read " << logs.size() << " private and nearby chat logs" << LL_ENDL;
+        for (const auto& list : lists)
+        {
+            LL_INFOS("VR") << "Word suggestions, " << list.first << ": " << learned[list.first].words.size() << " words and "
+                           << learned[list.first].pairs.size() << " word pairs from the logs, " << typed[list.first].words.size()
+                           << " words typed before" << LL_ENDL;
+        }
         return { learned, typed };
     }
 
-    // The keyboard types into a private message: a conversation with one other avatar.
-    bool privateMessage()
+    // The keyboard types what it learns from: a private message, that is a conversation with
+    // one other avatar, or nearby chat (its window's text field, or the chat bar).
+    bool learnsHere()
     {
-        for (LLView* view = dynamic_cast<LLView*>(gFocusMgr.getKeyboardFocus()); view; view = view->getParent())
+        LLView* focus = dynamic_cast<LLView*>(gFocusMgr.getKeyboardFocus());
+        if (dynamic_cast<FSNearbyChatControl*>(focus))
+        {
+            return true;
+        }
+        for (LLView* view = focus; view; view = view->getParent())
         {
             if (const FSFloaterIM* im = dynamic_cast<const FSFloaterIM*>(view))
             {
                 return im->isP2PSessionType();
             }
+            if (FSFloaterNearbyChat* nearby = dynamic_cast<FSFloaterNearbyChat*>(view))
+            {
+                return nearby->getChatBox() == focus;
+            }
         }
         return false;
+    }
+
+    // A message to a script's channel ("/1 menu"): not something said.
+    bool channelCommand(const LLWString& text)
+    {
+        const size_t digit = text.size() > 1 && text[1] == '-' ? 2 : 1;
+        return text.size() > digit && text[0] == '/' && text[digit] >= '0' && text[digit] <= '9';
+    }
+
+    // What was learned in the language of the keyboard's layout.
+    const LLVRKeyboard::Learned& inLayout(const LLVRKeyboard::by_language_t& learned)
+    {
+        static const LLVRKeyboard::Learned NOTHING;
+        const auto it = learned.find(sLayout);
+        return it == learned.end() ? NOTHING : it->second;
     }
 
     // Calls f(key, count) for the entries of a word map that begin with prefix.
@@ -476,13 +670,14 @@ namespace
         }
     }
 
-    // The focused text field's text and cursor; false when the focus is not a text field.
+    // The focused text field's text and cursor; false when the focus is not a text field. A
+    // password's letters come as asterisks: what is shown or suggested must not give it away.
     bool focusedText(LLWString& text, S32& cursor)
     {
         LLFocusableElement* focus = gFocusMgr.getKeyboardFocus();
         if (LLLineEditor* line = dynamic_cast<LLLineEditor*>(focus))
         {
-            text = line->getWText();
+            text = line->getDrawAsterixes() ? LLWString(line->getWText().size(), '*') : line->getWText();
             cursor = line->getCursor();
             return true;
         }
@@ -683,11 +878,17 @@ namespace
     }
 }
 
+S32 LLVRKeyboard::height()
+{
+    static LLCachedControl<bool> text(gSavedSettings, "CosyVRKeyboardText", true);
+    return text ? HEIGHT + TEXT_ROW : HEIGHT;
+}
+
 LLVRKeyboard::Hit LLVRKeyboard::hitAt(S32 px, S32 py) const
 {
     const F32 x = (F32)px + 0.5f, y = (F32)py + 0.5f;
     Hit hit;
-    if (x < 0.f || x >= WIDTH || y < 0.f || y >= HEIGHT)
+    if (x < 0.f || x >= WIDTH || y < 0.f || y >= height())
     {
         return hit;
     }
@@ -719,13 +920,48 @@ LLVRKeyboard::Hit LLVRKeyboard::hitAt(S32 px, S32 py) const
     return hit;
 }
 
+// The text being typed, above the suggestions: the line the cursor is in, its end (up to the
+// cursor) when it is too long.
+void LLVRKeyboard::drawText() const
+{
+    const LLColor4 text_color(0.93f, 0.94f, 0.96f, 1.f);
+    const LLRectf row(MARGIN, TEXT_TOP, WIDTH - MARGIN, TEXT_BOTTOM);
+    roundedRect(row, KEY_RADIUS, LLColor4(0.04f, 0.045f, 0.055f, 1.f));
+    // The largest font that fits the row: the UI scale sizes them all.
+    const LLFontGL* font = nullptr;
+    for (const LLFontGL* candidate : { LLFontGL::getFontSansSerifHuge(), LLFontGL::getFontSansSerifBig(), LLFontGL::getFontSansSerif() })
+    {
+        font = candidate ? candidate : font;
+        if (font && font->getLineHeight() * LLFontGL::sScaleY <= TEXT_ROW)
+        {
+            break;
+        }
+    }
+    if (!font)
+    {
+        return;
+    }
+    // Fonts take UI units, which the UI scale turns into pixels.
+    const F32 left = (row.mLeft + KEY_RADIUS) / LLFontGL::sScaleX, width = (row.getWidth() - 2.f * KEY_RADIUS) / LLFontGL::sScaleX;
+    const S32 size = (S32)mLine.size();
+    const S32 first = mLineCursor > 0 ? font->firstDrawableChar(mLine.c_str(), width, size, mLineCursor - 1) : 0;
+    font->render(mLine, first, left, row.getCenterY() / LLFontGL::sScaleY, text_color, LLFontGL::LEFT, LLFontGL::VCENTER,
+                 LLFontGL::NORMAL, LLFontGL::NO_SHADOW, S32_MAX, (S32)width);
+    const F32 cursor = (left + font->getWidthF32(mLine.c_str(), first, mLineCursor - first)) * LLFontGL::sScaleX;
+    roundedRect(LLRectf(cursor, row.mTop - 5.f, cursor + 3.f, row.mBottom + 5.f), 1.f, LLColor4(0.3f, 0.6f, 1.f, 1.f));
+}
+
 void LLVRKeyboard::draw(const Hit hover[2], const LLColor4& trail) const
 {
     auto hovered = [&](const Hit& hit) { return hover[0] == hit || hover[1] == hit; };
     const LLColor4 text_color(0.93f, 0.94f, 0.96f, 1.f);
     const LLColor4 hover_color(0.28f, 0.47f, 0.82f, 1.f);
 
-    roundedRect(LLRectf(4.f, HEIGHT - 4.f, WIDTH - 4.f, BODY_BOTTOM), BODY_RADIUS, LLColor4(0.09f, 0.1f, 0.12f, 0.96f));
+    roundedRect(LLRectf(4.f, height() - 4.f, WIDTH - 4.f, BODY_BOTTOM), BODY_RADIUS, LLColor4(0.09f, 0.1f, 0.12f, 0.96f));
+    if (height() > HEIGHT)
+    {
+        drawText();
+    }
 
     for (S32 slot = 0; slot < 3; ++slot)
     {
@@ -883,13 +1119,13 @@ void LLVRKeyboard::swipeEnd()
     type(mSwiped);
     mSwipeOthers[0] = words[1];
     mSwipeOthers[1] = words[2];
-    if (privateMessage())
+    if (learnsHere())
     {
         const std::string key = wordKey(words[0]);
-        mTyped.words[key] += 1;
+        mTyped[sLayout].words[key] += 1;
         if (!mPrevious.empty() && !after_word)
         {
-            mTyped.pairs[mPrevious + ' ' + key] += 1;
+            mTyped[sLayout].pairs[mPrevious + ' ' + key] += 1;
         }
         mTypedDirty = true;
     }
@@ -917,9 +1153,10 @@ S32 LLVRKeyboard::swipeWords(const std::vector<LLVector2>& path, LLWString out[3
     // How often each word was seen, raised when it followed the previous word (as the
     // suggestions count).
     std::map<std::string, F32> seen;
-    for (const Learned* learned : { &mLog, &mTyped })
+    const Learned& typed = inLayout(mTyped);
+    for (const Learned* learned : { &inLayout(mLog), &typed })
     {
-        const U32 weight = learned == &mTyped ? TYPED_WEIGHT : 1;
+        const U32 weight = learned == &typed ? TYPED_WEIGHT : 1;
         for (const auto& word : learned->words)
         {
             seen[word.first] += (F32)(word.second * weight);
@@ -1002,13 +1239,13 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
             gViewerWindow->handleKey(KEY_BACKSPACE, MASK_NONE);
         }
         type(word + LLWString(1, ' '));
-        if (privateMessage())
+        if (learnsHere())
         {
             const std::string key = wordKey(word);
-            mTyped.words[key] += 1;
+            mTyped[sLayout].words[key] += 1;
             if (!mPrevious.empty() && !swiped)
             {
-                mTyped.pairs[mPrevious + ' ' + key] += 1;
+                mTyped[sLayout].pairs[mPrevious + ' ' + key] += 1;
             }
             mTypedDirty = true;
         }
@@ -1044,7 +1281,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
     {
         LLWString text;
         S32 cursor = 0;
-        if (focusedText(text, cursor) && privateMessage())
+        if (focusedText(text, cursor) && learnsHere() && !channelCommand(text))
         {
             learnText(text, 1); // what the user writes is what they will write again
             saveTyped();
@@ -1091,7 +1328,7 @@ void LLVRKeyboard::type(const LLWString& text)
 
 void LLVRKeyboard::learnText(const LLWString& text, U32 weight)
 {
-    countText(text, mTyped, weight);
+    countText(text, mTyped[sLayout], weight);
     mTypedDirty = true;
 }
 
@@ -1137,7 +1374,8 @@ void LLVRKeyboard::update()
     if (mForgotten != sForgotten) // see forgetLearned(); the logs teach it again at the next login
     {
         mForgotten = sForgotten;
-        mLog = mTyped = Learned();
+        mLog.clear();
+        mTyped.clear();
         mTypedDirty = false;
         mContext.clear();
     }
@@ -1149,15 +1387,23 @@ void LLVRKeyboard::update()
         {
             mLoadStarted = true;
             mLoadForgotten = sForgotten;
-            mLoading = std::async(std::launch::async, loadLog, dir, own, gDirUtilp->getExpandedFilename(LL_PATH_PER_SL_ACCOUNT, TYPED_FILE));
+            std::map<std::string, std::string> lists;
+            for (const LLVRLanguage::Language& entry : LLVRLanguage::all())
+            {
+                if (!entry.keyboard.empty())
+                {
+                    lists[entry.code] = wordList(entry.code == "az" ? "tr" : entry.code); // see LanguageGuess
+                }
+            }
+            mLoading = std::async(std::launch::async, loadLog, dir, own, gDirUtilp->getExpandedFilename(LL_PATH_PER_SL_ACCOUNT, TYPED_FILE),
+                                  lists, LLVRLanguage::keyboard().code);
         }
     }
     const std::string language = LLVRLanguage::keyboard().code;
     if ((suggest || swipe) && language != mDictionaryCode && !mDictionaryLoading.valid()) // again when the layout changes
     {
         mDictionaryCode = language;
-        mDictionaryLoading = std::async(std::launch::async, loadDictionary,
-                                        gDirUtilp->getExpandedFilename(LL_PATH_APP_SETTINGS, "cosyvr_words", language + ".txt"));
+        mDictionaryLoading = std::async(std::launch::async, loadDictionary, wordList(language));
     }
     if (mDictionaryLoading.valid() && mDictionaryLoading.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
     {
@@ -1166,18 +1412,22 @@ void LLVRKeyboard::update()
     }
     if (mLoading.valid() && mLoading.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
     {
-        const std::pair<Learned, Learned> loaded = mLoading.get();
+        const std::pair<by_language_t, by_language_t> loaded = mLoading.get();
         mTypedLoaded = true;
         if (mLoadForgotten == sForgotten) // nothing read before a forget comes back
         {
             mLog = loaded.first;
-            for (const auto& word : loaded.second.words) // with what was typed meanwhile
+            for (const auto& language : loaded.second) // with what was typed meanwhile
             {
-                mTyped.words[word.first] += word.second;
-            }
-            for (const auto& pair : loaded.second.pairs)
-            {
-                mTyped.pairs[pair.first] += pair.second;
+                Learned& typed = mTyped[language.first];
+                for (const auto& word : language.second.words)
+                {
+                    typed.words[word.first] += word.second;
+                }
+                for (const auto& pair : language.second.pairs)
+                {
+                    typed.pairs[pair.first] += pair.second;
+                }
             }
         }
         mContext.clear(); // suggest again with what the logs said
@@ -1188,7 +1438,18 @@ void LLVRKeyboard::update()
     S32 cursor = 0;
     mWord.clear();
     mPrevious.clear();
-    if (suggest && focusedText(text, cursor))
+    mLine.clear();
+    mLineCursor = 0;
+    const bool focused = focusedText(text, cursor);
+    if (focused)
+    {
+        const size_t at = llclamp(cursor, 0, (S32)text.size());
+        const size_t before = at > 0 ? text.rfind('\n', at - 1) : LLWString::npos;
+        const size_t start = before == LLWString::npos ? 0 : before + 1;
+        mLine = text.substr(start, text.find('\n', at) - start); // to the end when there is none
+        mLineCursor = (S32)(at - start);
+    }
+    if (suggest && focused)
     {
         const S32 end = llclamp(cursor, 0, (S32)text.size());
         S32 start = end;
@@ -1253,9 +1514,10 @@ void LLVRKeyboard::refreshSuggestions()
         return;
     }
     std::map<std::string, F32> scores;
-    for (const Learned* learned : { &mLog, &mTyped })
+    const Learned& typed = inLayout(mTyped);
+    for (const Learned* learned : { &inLayout(mLog), &typed })
     {
-        const U32 weight = learned == &mTyped ? TYPED_WEIGHT : 1;
+        const U32 weight = learned == &typed ? TYPED_WEIGHT : 1;
         if (!word.empty())
         {
             withPrefix(learned->words, word, [&](const std::string& key, U32 count)
@@ -1323,6 +1585,8 @@ void LLVRKeyboard::selfCheck()
         }
     }
     llassert_always(KEYS_TOP < SUGGEST_BOTTOM && KEYS_TOP - 4.f * UNIT > BODY_BOTTOM);
+    // The line of text stays on the body, and with the suggestions takes 1.5 times their height.
+    llassert_always(TEXT_TOP < HEIGHT + TEXT_ROW - 4 && TEXT_TOP - SUGGEST_BOTTOM <= 1.5f * (SUGGEST_TOP - SUGGEST_BOTTOM));
 
     // Case mapping both ways, Turkish i included, and words split on anything but letters.
     const bool turkic = sTurkic;
@@ -1339,17 +1603,40 @@ void LLVRKeyboard::selfCheck()
     llassert_always(wstring_to_utf8str(from) == "Ali Resident");
     logMessage(utf8str_to_wstring("[2026/11/20 21:03]  Second Life closed the door"), &from);
     llassert_always(from.empty());
-    // Only conversations with one other avatar are read.
-    llassert_always(privateLog("1atesbocegi") && privateLog("first.last-2026-11") && !privateLog("chat") && !privateLog("chat-2026-11-28")
-                    && !privateLog("Green Tech (group)") && !privateLog("Burka666 Conference hash597394a0-9982-766d-27b8-c75560213b9a"));
-    // The typed file reads back what was written.
+    // Only conversations with one other avatar and the nearby chat are read.
+    llassert_always(logKind("1atesbocegi") == PRIVATE_LOG && logKind("first.last-2026-11") == PRIVATE_LOG && logKind("chat") == NEARBY_LOG
+                    && logKind("chat-2026-11-28") == NEARBY_LOG && logKind("Green Tech (group)") == OTHER_LOG
+                    && logKind("Burka666 Conference hash597394a0-9982-766d-27b8-c75560213b9a") == OTHER_LOG);
+    llassert_always(channelCommand(utf8str_to_wstring("/1 menu")) && channelCommand(utf8str_to_wstring("/-5 on"))
+                    && !channelCommand(utf8str_to_wstring("/me waves")) && !channelCommand(utf8str_to_wstring("1 menu")));
+    // The typed file reads back what was written, each language's apart; one from before that
+    // (no "[code]") is sorted by the word lists.
     {
-        Learned typed;
-        typed.words["merhaba"] = 3;
-        typed.words["d\xC3\xBCnya"] = 1;
-        typed.pairs["merhaba d\xC3\xBCnya"] = 2;
-        const Learned back = parseTyped(typedText(typed));
-        llassert_always(back.words == typed.words && back.pairs == typed.pairs);
+        by_language_t typed;
+        typed["tr"].words["merhaba"] = 3;
+        typed["tr"].words["d\xC3\xBCnya"] = 1;
+        typed["tr"].pairs["merhaba d\xC3\xBCnya"] = 2;
+        typed["en"].words["hello"] = 4;
+        const by_language_t back = parseTyped(typedText(typed));
+        llassert_always(back.size() == 2 && back.at("tr").words == typed["tr"].words && back.at("tr").pairs == typed["tr"].pairs
+                        && back.at("en").words == typed["en"].words);
+
+        LanguageGuess guess;
+        guess.add("en", { { "hello", 0 }, { "there", 1 }, { "no", 2 } });
+        guess.add("tr", { { "merhaba", 0 }, { "d\xC3\xBCnya", 1 }, { "no", 30 } });
+        guess.add("az", { { "merhaba", 0 }, { "d\xC3\xBCnya", 1 }, { "no", 30 } });
+        by_language_t old = parseTyped("3 merhaba\n1 d\xC3\xBCnya\n2 hello\n1 nbr\n2 merhaba d\xC3\xBCnya\n1 hello there\n");
+        sortTyped(old, guess, "tr");
+        llassert_always(old.size() == 2 && old["tr"].words.size() == 3 && old["tr"].words["nbr"] == 1 && old["tr"].pairs.size() == 1
+                        && old["en"].words["hello"] == 2 && old["en"].pairs["hello there"] == 1);
+        // A conversation's lines go where they belong, what could be either to its own language.
+        by_language_t sorted;
+        countByLanguage({ utf8str_to_wstring("Merhaba d\xC3\xBCnya"), utf8str_to_wstring("no"), utf8str_to_wstring("merhaba"),
+                          utf8str_to_wstring("hello there") }, guess, "en", sorted);
+        llassert_always(sorted.size() == 2 && sorted["tr"].words.size() == 3 && sorted["tr"].words["no"] == OWN_WEIGHT
+                        && sorted["en"].words.size() == 2);
+        countByLanguage({ utf8str_to_wstring("m\xC9\x99n"), utf8str_to_wstring("merhaba") }, guess, "en", sorted);
+        llassert_always(sorted.size() == 3 && sorted["az"].words.size() == 2);
     }
     // One of the user's own words outweighs the language's commonest word in the word list.
     llassert_always(dictionaryWeight(0) < OWN_WEIGHT && dictionaryWeight(1000) < dictionaryWeight(999));
@@ -1365,12 +1652,15 @@ void LLVRKeyboard::selfCheck()
     llassert_always(keyboard.hitAt((S32)MARGIN + 10, (S32)SUGGEST_BOTTOM + 10).part == SUGGESTION);
     llassert_always(keyboard.hitAt(WIDTH + 5, 20).part == NONE);
 
-    // Completion: most frequent first, in the case typed.
-    keyboard.mTyped.words["merhaba"] = 1;
-    keyboard.mTyped.words["merhem"] = 2;
+    // Completion: most frequent first, in the case typed. Only this layout's language: "mermer"
+    // was learned on another.
+    keyboard.mTyped[sLayout].words["merhaba"] = 1;
+    keyboard.mTyped[sLayout].words["merhem"] = 2;
+    keyboard.mTyped["other"].words["mermer"] = keyboard.mLog["other"].words["mermer"] = 100;
     keyboard.mWord = utf8str_to_wstring("Mer");
     keyboard.refreshSuggestions();
-    llassert_always(wstring_to_utf8str(keyboard.mSuggestions[0]) == "Merhem" && wstring_to_utf8str(keyboard.mSuggestions[1]) == "Merhaba");
+    llassert_always(wstring_to_utf8str(keyboard.mSuggestions[0]) == "Merhem" && wstring_to_utf8str(keyboard.mSuggestions[1]) == "Merhaba"
+                    && keyboard.mSuggestions[2].empty());
     // The word list fills in after them, its commoner word first.
     keyboard.mDictionary = { { "mercimek", 5000 }, { "merkez", 40 }, { "merhem", 0 } };
     keyboard.refreshSuggestions();
@@ -1380,9 +1670,9 @@ void LLVRKeyboard::selfCheck()
 
     // The next word: what followed the previous one, before what is merely frequent.
     const std::string nasilsin = "nas\xC4\xB1ls\xC4\xB1n";
-    keyboard.mLog.words["nasa"] = 20;
-    keyboard.mTyped.pairs["merhaba " + nasilsin] = 3;
-    keyboard.mTyped.pairs["merhaba naber"] = 1;
+    keyboard.mLog[sLayout].words["nasa"] = 20;
+    keyboard.mTyped[sLayout].pairs["merhaba " + nasilsin] = 3;
+    keyboard.mTyped[sLayout].pairs["merhaba naber"] = 1;
     keyboard.mPrevious = "merhaba";
     keyboard.mWord.clear();
     keyboard.refreshSuggestions();
@@ -1419,8 +1709,8 @@ void LLVRKeyboard::selfCheck()
                         low = utf8str_to_wstring(bottom.front()->def.text);
         const LLWString bent = first + low + last, straight = first + last;
         keyboard.mPrevious.clear();
-        keyboard.mTyped.words[wordKey(bent)] = 1;
-        keyboard.mTyped.words[wordKey(straight)] = 50;
+        keyboard.mTyped[sLayout].words[wordKey(bent)] = 1;
+        keyboard.mTyped[sLayout].words[wordKey(straight)] = 50;
         LLWString found[3];
         llassert_always(keyboard.swipeWords(resample({ centre(top.front()), centre(bottom.front()), centre(top.back()) }, 40), found) >= 1
                         && wordKey(found[0]) == wordKey(bent));

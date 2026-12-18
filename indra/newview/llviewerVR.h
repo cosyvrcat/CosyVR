@@ -7,7 +7,7 @@
  * uses the pose and (asymmetric) field of view reported by the runtime.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 
@@ -70,7 +70,7 @@ public:
 
     // Y button and the CosyVR menu: saves what the right eye sees, the panel and keyboard
     // included, as a PNG in Pictures\CosyVR.
-    void requestScreenshot();
+    void requestScreenshot(bool by_wrist = false); // by the wrist menu's button, which leaves that menu out
 
     // The settings window's "measure my height": the user's height from how high the eyes
     // are above the floor while standing. False when VR is off or the runtime knows no floor.
@@ -113,7 +113,7 @@ private:
     void drawControllers();
     void updateWrist();
     bool pointAtWrist(const float pos[3], const float dir[3], F32& length);
-    void drawWrist();
+    void drawWrist(ShotLayer* shot);
     void pressWrist();
     void applyGraphics(bool in_vr);
     F32 panelRadius() const; // the panel is bent round the eyes at this radius, or flat: 0
@@ -143,7 +143,7 @@ private:
     void drawKeyboard(ShotLayer* shot);
     void showSettings();
     void takeScreenshot();
-    void saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard);
+    void saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard, ShotLayer wrist);
     void drawMessageDot(F32 aside, const LLColor4& colour);
     void applyInput();
     static void onIdle(void* self);
@@ -261,9 +261,10 @@ private:
     F32 mRepeatNext = 0.f;
 
     bool mShotPending = false, mShotDown = false;
+    bool mShotByWrist = false;   // asked for by the wrist menu's button: without that menu
     bool mShotWanted = false;    // this frame's panel and keyboard are kept, the eye is rendered at the next idle
     bool mShotRendering = false; // display() is rendering that eye, see takeScreenshot()
-    ShotLayer mShotPanel, mShotKeyboard;
+    ShotLayer mShotPanel, mShotKeyboard, mShotWrist;
     std::future<std::pair<bool, std::string>> mShotSaving; // written on a worker thread: saved, and where
 
     bool mFirstPerson = false;            // this frame is seen from the avatar's eyes

@@ -23,8 +23,9 @@
       <key>keyboard_label</key><string>Keyboard layout:</string>
       <key>word_suggestions</key><string>Word suggestions and next-word prediction</string>
       <key>swipe_typing</key><string>Swipe typing (glide over the letters)</string>
+      <key>keyboard_text</key><string>Show what I type on the keyboard</string>
       <key>forget_words</key><string>Forget the learned words</string>
-      <key>forget_words_confirm</key><string>Delete the words the VR keyboard learned from your private messages? Your chat transcripts are kept: while they are, it learns your own lines in them again at the next login.</string>
+      <key>forget_words_confirm</key><string>Delete the words the VR keyboard learned from what you wrote in private messages and nearby chat? Your chat transcripts are kept: while they are, it learns your own lines in them again at the next login.</string>
       <key>forget_words_done</key><string>The VR keyboard's learned words were deleted.</string>
       <key>message_dot_private</key><string>Message dot only for private chats</string>
       <key>smooth_turn</key><string>Smooth turning (off: in steps)</string>
@@ -95,8 +96,9 @@
       <key>keyboard_label</key><string>Klavye düzeni:</string>
       <key>word_suggestions</key><string>Kelime önerileri ve sonraki kelime tahmini</string>
       <key>swipe_typing</key><string>Kaydırarak yazma (harflerin üzerinden kaydır)</string>
+      <key>keyboard_text</key><string>Yazılanı klavye üzerinde göster</string>
       <key>forget_words</key><string>Öğrenilen kelimeleri sil</string>
-      <key>forget_words_confirm</key><string>VR klavyenin özel mesajlarından öğrendiği kelimeler silinsin mi? Sohbet kayıtların silinmez; kayıt tutmaya devam ettikçe klavye bir sonraki girişte oradaki kendi satırlarını yeniden öğrenir.</string>
+      <key>forget_words_confirm</key><string>VR klavyenin özel mesajlarda ve yakındaki sohbette yazdıklarından öğrendiği kelimeler silinsin mi? Sohbet kayıtların silinmez; kayıt tutmaya devam ettikçe klavye bir sonraki girişte oradaki kendi satırlarını yeniden öğrenir.</string>
       <key>forget_words_done</key><string>VR klavyenin öğrendiği kelimeler silindi.</string>
       <key>message_dot_private</key><string>Mesaj noktası yalnızca özel sohbetler için</string>
       <key>smooth_turn</key><string>Kesintisiz dönüş (kapalıyken adım adım)</string>
@@ -167,8 +169,9 @@
       <key>keyboard_label</key><string>Klaviatura düzümü:</string>
       <key>word_suggestions</key><string>Söz təklifləri və növbəti söz proqnozu</string>
       <key>swipe_typing</key><string>Sürüşdürərək yazma (hərflərin üzərindən sürüşdür)</string>
+      <key>keyboard_text</key><string>Yazılanı klaviaturanın üzərində göstər</string>
       <key>forget_words</key><string>Öyrənilmiş sözləri sil</string>
-      <key>forget_words_confirm</key><string>VR klaviaturasının şəxsi mesajlarınızdan öyrəndiyi sözlər silinsin? Söhbət qeydləriniz silinmir; onları saxladıqca klaviatura növbəti girişdə oradakı öz sətirlərinizi yenidən öyrənir.</string>
+      <key>forget_words_confirm</key><string>VR klaviaturasının şəxsi mesajlarda və ümumi söhbətdə yazdıqlarınızdan öyrəndiyi sözlər silinsin? Söhbət qeydləriniz silinmir; onları saxladıqca klaviatura növbəti girişdə oradakı öz sətirlərinizi yenidən öyrənir.</string>
       <key>forget_words_done</key><string>VR klaviaturasının öyrəndiyi sözlər silindi.</string>
       <key>message_dot_private</key><string>Mesaj nöqtəsi yalnız şəxsi söhbətlər üçün</string>
       <key>smooth_turn</key><string>Hamar dönmə (söndürülü: addımlarla)</string>
@@ -239,8 +242,9 @@
       <key>keyboard_label</key><string>Tastaturlayout:</string>
       <key>word_suggestions</key><string>Ordforslag og forudsigelse af næste ord</string>
       <key>swipe_typing</key><string>Swipe-skrivning (glid hen over bogstaverne)</string>
+      <key>keyboard_text</key><string>Vis det, jeg skriver, på tastaturet</string>
       <key>forget_words</key><string>Glem de lærte ord</string>
-      <key>forget_words_confirm</key><string>Slet de ord, VR-tastaturet har lært af dine private beskeder? Dine chatlogs slettes ikke; så længe du gemmer dem, lærer tastaturet dine egne linjer i dem igen ved næste login.</string>
+      <key>forget_words_confirm</key><string>Slet de ord, VR-tastaturet har lært af det, du skrev i private beskeder og i chat i nærheden? Dine chatlogs slettes ikke; så længe du gemmer dem, lærer tastaturet dine egne linjer i dem igen ved næste login.</string>
       <key>forget_words_done</key><string>VR-tastaturets lærte ord er slettet.</string>
       <key>message_dot_private</key><string>Beskedprik kun for private samtaler</string>
       <key>smooth_turn</key><string>Glidende drejning (fra: i trin)</string>
@@ -311,8 +315,9 @@
       <key>keyboard_label</key><string>Tastaturlayout:</string>
       <key>word_suggestions</key><string>Wortvorschläge und Vorhersage des nächsten Worts</string>
       <key>swipe_typing</key><string>Wischtippen (über die Buchstaben gleiten)</string>
+      <key>keyboard_text</key><string>Geschriebenes auf der Tastatur anzeigen</string>
       <key>forget_words</key><string>Gelernte Wörter vergessen</string>
-      <key>forget_words_confirm</key><string>Die Wörter löschen, die die VR-Tastatur aus deinen privaten Nachrichten gelernt hat? Deine Chatprotokolle bleiben erhalten; solange du sie behältst, lernt die Tastatur beim nächsten Login deine eigenen Zeilen darin erneut.</string>
+      <key>forget_words_confirm</key><string>Die Wörter löschen, die die VR-Tastatur aus dem gelernt hat, was du in privaten Nachrichten und im Chat in der Nähe geschrieben hast? Deine Chatprotokolle bleiben erhalten; solange du sie behältst, lernt die Tastatur beim nächsten Login deine eigenen Zeilen darin erneut.</string>
       <key>forget_words_done</key><string>Die gelernten Wörter der VR-Tastatur wurden gelöscht.</string>
       <key>message_dot_private</key><string>Nachrichtenpunkt nur für private Chats</string>
       <key>smooth_turn</key><string>Stufenloses Drehen (aus: in Stufen)</string>
@@ -383,8 +388,9 @@
       <key>keyboard_label</key><string>Distribución del teclado:</string>
       <key>word_suggestions</key><string>Sugerencias de palabras y predicción de la siguiente</string>
       <key>swipe_typing</key><string>Escritura deslizando (desliza sobre las letras)</string>
+      <key>keyboard_text</key><string>Mostrar lo que escribo en el teclado</string>
       <key>forget_words</key><string>Olvidar las palabras aprendidas</string>
-      <key>forget_words_confirm</key><string>¿Borrar las palabras que el teclado VR aprendió de tus mensajes privados? Tus registros de chat se conservan; mientras los guardes, el teclado volverá a aprender tus propias líneas al iniciar sesión.</string>
+      <key>forget_words_confirm</key><string>¿Borrar las palabras que el teclado VR aprendió de lo que escribiste en mensajes privados y en el chat local? Tus registros de chat se conservan; mientras los guardes, el teclado volverá a aprender tus propias líneas al iniciar sesión.</string>
       <key>forget_words_done</key><string>Se borraron las palabras aprendidas del teclado VR.</string>
       <key>message_dot_private</key><string>Punto de mensaje solo para chats privados</string>
       <key>smooth_turn</key><string>Giro suave (desactivado: por pasos)</string>
@@ -455,8 +461,9 @@
       <key>keyboard_label</key><string>Disposition du clavier :</string>
       <key>word_suggestions</key><string>Suggestions de mots et prédiction du mot suivant</string>
       <key>swipe_typing</key><string>Saisie par glissement (glisser sur les lettres)</string>
+      <key>keyboard_text</key><string>Afficher ce que je tape sur le clavier</string>
       <key>forget_words</key><string>Oublier les mots appris</string>
-      <key>forget_words_confirm</key><string>Effacer les mots que le clavier VR a appris de vos messages privés ? Vos journaux de discussion sont conservés ; tant que vous les gardez, le clavier réapprend vos propres lignes à la prochaine connexion.</string>
+      <key>forget_words_confirm</key><string>Effacer les mots que le clavier VR a appris de ce que vous avez écrit en messages privés et dans le chat local ? Vos journaux de discussion sont conservés ; tant que vous les gardez, le clavier réapprend vos propres lignes à la prochaine connexion.</string>
       <key>forget_words_done</key><string>Les mots appris par le clavier VR ont été effacés.</string>
       <key>message_dot_private</key><string>Point de message uniquement pour les discussions privées</string>
       <key>smooth_turn</key><string>Rotation fluide (désactivée : par crans)</string>
@@ -527,8 +534,9 @@
       <key>keyboard_label</key><string>Layout tastiera:</string>
       <key>word_suggestions</key><string>Suggerimenti di parole e previsione della successiva</string>
       <key>swipe_typing</key><string>Scrittura a scorrimento (scorri sulle lettere)</string>
+      <key>keyboard_text</key><string>Mostra sulla tastiera ciò che scrivo</string>
       <key>forget_words</key><string>Dimentica le parole apprese</string>
-      <key>forget_words_confirm</key><string>Eliminare le parole che la tastiera VR ha imparato dai tuoi messaggi privati? I registri delle chat restano; finché li conservi, la tastiera reimpara le tue righe al prossimo accesso.</string>
+      <key>forget_words_confirm</key><string>Eliminare le parole che la tastiera VR ha imparato da ciò che hai scritto nei messaggi privati e nella chat locale? I registri delle chat restano; finché li conservi, la tastiera reimpara le tue righe al prossimo accesso.</string>
       <key>forget_words_done</key><string>Le parole apprese dalla tastiera VR sono state eliminate.</string>
       <key>message_dot_private</key><string>Punto messaggi solo per le chat private</string>
       <key>smooth_turn</key><string>Rotazione fluida (disattivata: a scatti)</string>
@@ -599,8 +607,9 @@
       <key>keyboard_label</key><string>Układ klawiatury:</string>
       <key>word_suggestions</key><string>Podpowiedzi słów i przewidywanie następnego słowa</string>
       <key>swipe_typing</key><string>Pisanie przesunięciem (przesuń po literach)</string>
+      <key>keyboard_text</key><string>Pokazuj na klawiaturze to, co piszę</string>
       <key>forget_words</key><string>Zapomnij nauczone słowa</string>
-      <key>forget_words_confirm</key><string>Usunąć słowa, których klawiatura VR nauczyła się z Twoich prywatnych wiadomości? Logi czatu pozostają; dopóki je zachowujesz, klawiatura przy następnym logowaniu znów nauczy się z nich Twoich własnych linii.</string>
+      <key>forget_words_confirm</key><string>Usunąć słowa, których klawiatura VR nauczyła się z tego, co piszesz w prywatnych wiadomościach i na czacie w pobliżu? Logi czatu pozostają; dopóki je zachowujesz, klawiatura przy następnym logowaniu znów nauczy się z nich Twoich własnych linii.</string>
       <key>forget_words_done</key><string>Nauczone słowa klawiatury VR zostały usunięte.</string>
       <key>message_dot_private</key><string>Kropka wiadomości tylko dla prywatnych rozmów</string>
       <key>smooth_turn</key><string>Płynny obrót (wył.: skokowo)</string>
@@ -671,8 +680,9 @@
       <key>keyboard_label</key><string>Layout do teclado:</string>
       <key>word_suggestions</key><string>Sugestões de palavras e previsão da próxima</string>
       <key>swipe_typing</key><string>Digitação deslizante (deslize sobre as letras)</string>
+      <key>keyboard_text</key><string>Mostrar no teclado o que eu digito</string>
       <key>forget_words</key><string>Esquecer as palavras aprendidas</string>
-      <key>forget_words_confirm</key><string>Apagar as palavras que o teclado VR aprendeu das suas mensagens privadas? Seus registros de chat são mantidos; enquanto você os guardar, o teclado reaprende suas próprias linhas no próximo login.</string>
+      <key>forget_words_confirm</key><string>Apagar as palavras que o teclado VR aprendeu do que você escreveu em mensagens privadas e no chat local? Seus registros de chat são mantidos; enquanto você os guardar, o teclado reaprende suas próprias linhas no próximo login.</string>
       <key>forget_words_done</key><string>As palavras aprendidas do teclado VR foram apagadas.</string>
       <key>message_dot_private</key><string>Ponto de mensagem só para conversas privadas</string>
       <key>smooth_turn</key><string>Rotação suave (desligada: por passos)</string>
@@ -743,8 +753,9 @@
       <key>keyboard_label</key><string>Раскладка клавиатуры:</string>
       <key>word_suggestions</key><string>Подсказки слов и предсказание следующего слова</string>
       <key>swipe_typing</key><string>Ввод свайпом (ведите по буквам)</string>
+      <key>keyboard_text</key><string>Показывать набираемый текст на клавиатуре</string>
       <key>forget_words</key><string>Забыть выученные слова</string>
-      <key>forget_words_confirm</key><string>Удалить слова, которые VR-клавиатура выучила из ваших личных сообщений? Журналы чата сохраняются; пока вы их храните, при следующем входе клавиатура снова выучит из них ваши собственные строки.</string>
+      <key>forget_words_confirm</key><string>Удалить слова, которые VR-клавиатура выучила из того, что вы писали в личных сообщениях и общем чате? Журналы чата сохраняются; пока вы их храните, при следующем входе клавиатура снова выучит из них ваши собственные строки.</string>
       <key>forget_words_done</key><string>Выученные слова VR-клавиатуры удалены.</string>
       <key>message_dot_private</key><string>Точка сообщений только для личных чатов</string>
       <key>smooth_turn</key><string>Плавный поворот (выкл.: шагами)</string>
@@ -809,8 +820,9 @@
       <key>keyboard_label</key><string>キーボード配列:</string>
       <key>word_suggestions</key><string>単語の候補と次の単語の予測</string>
       <key>swipe_typing</key><string>スワイプ入力（文字の上をなぞる）</string>
+      <key>keyboard_text</key><string>入力中の文字をキーボードに表示</string>
       <key>forget_words</key><string>学習した単語を消去</string>
-      <key>forget_words_confirm</key><string>VRキーボードが個人メッセージから学習した単語を消去しますか？チャットログは残ります。ログを保存している間は、次回ログイン時にその中の自分の発言から再び学習します。</string>
+      <key>forget_words_confirm</key><string>VRキーボードが個人メッセージと近くのチャットでの自分の発言から学習した単語を消去しますか？チャットログは残ります。ログを保存している間は、次回ログイン時にその中の自分の発言から再び学習します。</string>
       <key>forget_words_done</key><string>VRキーボードが学習した単語を消去しました。</string>
       <key>message_dot_private</key><string>メッセージの点は個人チャットのみ</string>
       <key>smooth_turn</key><string>スムーズ回転（オフ：段階回転）</string>
@@ -875,8 +887,9 @@
       <key>keyboard_label</key><string>键盘布局:</string>
       <key>word_suggestions</key><string>单词建议与下一个词预测</string>
       <key>swipe_typing</key><string>滑行输入（在字母上滑动）</string>
+      <key>keyboard_text</key><string>在键盘上显示我输入的文字</string>
       <key>forget_words</key><string>清除已学习的词语</string>
-      <key>forget_words_confirm</key><string>要删除VR键盘从你的私聊消息中学到的词语吗？聊天记录会保留；只要你保留它们，下次登录时键盘会从中你自己的发言重新学习。</string>
+      <key>forget_words_confirm</key><string>要删除VR键盘从你在私聊和附近聊天中写的内容学到的词语吗？聊天记录会保留；只要你保留它们，下次登录时键盘会从中你自己的发言重新学习。</string>
       <key>forget_words_done</key><string>已删除VR键盘学到的词语。</string>
       <key>message_dot_private</key><string>消息提示点仅用于私聊</string>
       <key>smooth_turn</key><string>平滑转向（关闭：分段转向）</string>

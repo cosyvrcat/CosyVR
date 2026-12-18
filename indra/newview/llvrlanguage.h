@@ -4,7 +4,7 @@
  * viewer's, and the on-screen keyboard layouts. Both come from app_settings/cosyvr_languages.xml.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 

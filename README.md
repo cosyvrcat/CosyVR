@@ -96,20 +96,23 @@ ready-to-install viewer, see [Download](#download).
 - Your real controllers in your hands: Meta Quest Touch Plus models, textured, from Meta's
   own controller art (see [Controller models](#controller-models)). Without them, simple
   boxes show where your hands are. They can be hidden, leaving only the lasers.
-- VR screenshots of what the right eye sees, panel and keyboard included, saved as PNG files
-  to `Pictures\CosyVR`.
+- VR screenshots of what the right eye sees, with the panel, the keyboard and the wrist menu
+  (unless taken with that menu's own photo button), saved as PNG files to `Pictures\CosyVR`.
 
 ### On-screen keyboard
 - A keyboard on its own layer that can be typed with both hands, with a symbols page,
   emoticons, a repeating backspace, shift and caps lock. It comes up when you press a text
   field, low in front of you and tilted back, so you can type with your arms resting, as far
   away as you last dragged it.
+- A line above the suggestions shows what you are typing, so you need not look up from the
+  keys. It can be switched off.
 - Word completion and next-word prediction, learned locally from what you write in private
-  messages (your own lines in 1:1 IM transcripts, and what you type on the keyboard in an
-  IM window; nearby chat, groups and other people's lines are left out), over a word list
-  for the keyboard's language, as a phone keyboard does: words you have never written are
-  suggested and swiped too. What typing taught is kept between logins as word counts only,
-  never messages, and a button in the CosyVR settings forgets it. Word lists for English,
+  messages and nearby chat (your own lines in the 1:1 IM and nearby chat transcripts, and
+  what you type there on the keyboard; groups and other people's lines are left out), over a
+  word list for the keyboard's language, as a phone keyboard does: words you have never
+  written are suggested and swiped too. Each keyboard language learns and suggests its own
+  words. What typing taught is kept between logins as word counts only, never messages, and
+  a button in the CosyVR settings forgets it. Word lists for English,
   Turkish, Danish, German, Spanish, French, Italian, Polish, Portuguese and Russian.
 - Swipe typing: hold the right trigger on the first letter and glide over the others; the
   word is typed as you let go, with a fading trail in your laser's colour behind the
@@ -232,6 +235,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
+| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, and shows what you are typing in a line above the suggestions; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
 | 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; [privacy policy](PRIVACY.md) |
 | 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
 | 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |

@@ -3,7 +3,7 @@
  * @brief CosyVR: stereo rendering of the viewer into a VR headset.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 
@@ -915,18 +915,20 @@ bool LLViewerVR::endEye()
     }
 
     mEye = -1;
-    // A screenshot is what the right eye sees, with the panel and keyboard as they are drawn
-    // now laid over it. The eye is rendered again for it at the next idle (takeScreenshot()):
+    // A screenshot is what the right eye sees, with the panel, keyboard and wrist menu as they
+    // are drawn now laid over it. The eye is rendered again for it at the next idle (takeScreenshot()):
     // this frame's image has the window's size, squeezed into the eye's shape.
     ShotLayer* shot_panel = nullptr;
     ShotLayer* shot_keyboard = nullptr;
+    ShotLayer* shot_wrist = nullptr;
     if (mShotPending)
     {
         mShotPending = false;
         mShotWanted = true;
-        mShotPanel = mShotKeyboard = ShotLayer();
+        mShotPanel = mShotKeyboard = mShotWrist = ShotLayer();
         shot_panel = &mShotPanel;
         shot_keyboard = &mShotKeyboard;
+        shot_wrist = mShotByWrist ? nullptr : &mShotWrist;
     }
     if (panelShown())
     {
@@ -938,7 +940,7 @@ bool LLViewerVR::endEye()
     }
     if (mWristShown)
     {
-        drawWrist();
+        drawWrist(shot_wrist);
     }
     mBackend.endFrame();
 
@@ -1097,7 +1099,7 @@ bool LLViewerVR::pointAtKeyboard(S32 hand, const float pos[3], const float dir[3
     {
         return false;
     }
-    const F32 height = mKeyboardWidth * LLVRKeyboard::HEIGHT / LLVRKeyboard::WIDTH;
+    const F32 height = mKeyboardWidth * LLVRKeyboard::height() / LLVRKeyboard::WIDTH;
     if (mDragHand == hand)
     {
         const F32 step = PANEL_RATE * llmin((F32)gFrameIntervalSeconds, 0.1f);
@@ -1108,7 +1110,7 @@ bool LLViewerVR::pointAtKeyboard(S32 hand, const float pos[3], const float dir[3
         const float up_axis[3] = { 0.f, 1.f, 0.f };
         float up[3];
         rotate(mKeyboardRot, up_axis, up);
-        const F32 above = (0.5f - (F32)LLVRKeyboard::HANDLE_Y / LLVRKeyboard::HEIGHT) * height;
+        const F32 above = (0.5f - (F32)LLVRKeyboard::HANDLE_Y / LLVRKeyboard::height()) * height;
         for (S32 i = 0; i < 3; ++i)
         {
             mKeyboardCentre[i] = pos[i] + dir[i] * mDragDistance + up[i] * above;
@@ -1119,7 +1121,7 @@ bool LLViewerVR::pointAtKeyboard(S32 hand, const float pos[3], const float dir[3
     }
     S32 x = 0, y = 0;
     F32 along = 0.f;
-    if (!hitQuad(mKeyboardCentre, mKeyboardRot, mKeyboardWidth, height, LLVRKeyboard::WIDTH, LLVRKeyboard::HEIGHT, pos, dir, x, y, along))
+    if (!hitQuad(mKeyboardCentre, mKeyboardRot, mKeyboardWidth, height, LLVRKeyboard::WIDTH, LLVRKeyboard::height(), pos, dir, x, y, along))
     {
         return false;
     }
@@ -1851,7 +1853,7 @@ bool LLViewerVR::pointAtWrist(const float pos[3], const float dir[3], F32& lengt
     return true;
 }
 
-void LLViewerVR::drawWrist()
+void LLViewerVR::drawWrist(ShotLayer* shot)
 {
     if (!mBackend.beginUI(LLVRBackend::UI_WRIST, WRIST_WIDTH, WRIST_HEIGHT))
     {
@@ -1905,7 +1907,15 @@ void LLViewerVR::drawWrist()
     }
     gGL.setColorMask(true, false);
     glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-    mBackend.endUI(mWristCentre, mWristRot, WRIST_SIZE, WRIST_SIZE * WRIST_HEIGHT / WRIST_WIDTH);
+    const F32 height_m = WRIST_SIZE * WRIST_HEIGHT / WRIST_WIDTH;
+    if (shot && mBackend.readUI(shot->rgba, shot->width, shot->height))
+    {
+        std::copy(mWristCentre, mWristCentre + 3, shot->centre);
+        std::copy(mWristRot, mWristRot + 4, shot->rot);
+        shot->width_m = WRIST_SIZE;
+        shot->height_m = height_m;
+    }
+    mBackend.endUI(mWristCentre, mWristRot, WRIST_SIZE, height_m);
 }
 
 // Trigger on a wrist menu item.
@@ -1950,7 +1960,7 @@ void LLViewerVR::pressWrist()
         }
         break;
     case 3:
-        requestScreenshot();
+        requestScreenshot(true);
         break;
     case 4:
         recenter();
@@ -2538,7 +2548,7 @@ void LLViewerVR::logZoom() const
 // Draws the on-screen keyboard into its own quad layer, in front of the panel.
 void LLViewerVR::drawKeyboard(ShotLayer* shot)
 {
-    const S32 width = LLVRKeyboard::WIDTH, height = LLVRKeyboard::HEIGHT;
+    const S32 width = LLVRKeyboard::WIDTH, height = LLVRKeyboard::height();
     if (!mBackend.beginUI(LLVRBackend::UI_KEYBOARD, width, height))
     {
         return;
@@ -2812,15 +2822,16 @@ void LLViewerVR::takeScreenshot()
     camera.setOrigin(origin);
     camera.setAxes(at, left, up);
     gViewerWindow->setup3DRender();
-    saveScreenshot(image, std::move(mShotPanel), std::move(mShotKeyboard));
+    saveScreenshot(image, std::move(mShotPanel), std::move(mShotKeyboard), std::move(mShotWrist));
 }
 
-void LLViewerVR::requestScreenshot()
+void LLViewerVR::requestScreenshot(bool by_wrist)
 {
     // One at a time: a new std::async future would wait for the old one where it is assigned.
     if (mBackend.isInitialized() && !mShotSaving.valid())
     {
         mShotPending = true;
+        mShotByWrist = by_wrist;
     }
 }
 
@@ -2855,10 +2866,10 @@ namespace
     }
 }
 
-// Worker thread: lays the panel and the keyboard over the eye's image, as the headset's
-// compositor does, and saves the result. The image is the right eye's own (see
+// Worker thread: lays the panel, the keyboard and the wrist menu over the eye's image, as the
+// headset's compositor does, and saves the result. The image is the right eye's own (see
 // takeScreenshot()), so each of its pixels is a ray through that eye's field of view.
-void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard)
+void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard, ShotLayer wrist)
 {
     const LLVREye eye = mEyes[1];
     char stamp[32];
@@ -2869,7 +2880,8 @@ void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer ke
     const std::string path = screenshotFolder() + "\\" + stamp;
     make_ui_sound("UISndSnapshot");
 
-    mShotSaving = std::async(std::launch::async, [eye, path, raw = LLPointer<LLImageRaw>(image), panel = std::move(panel), keyboard = std::move(keyboard)]() mutable // writes into raw
+    mShotSaving = std::async(std::launch::async, [eye, path, raw = LLPointer<LLImageRaw>(image), panel = std::move(panel), keyboard = std::move(keyboard),
+                                                        wrist = std::move(wrist)]() mutable // writes into raw
     {
         const F32 tan_width = eye.tan_fov[1] - eye.tan_fov[0], tan_height = eye.tan_fov[2] - eye.tan_fov[3];
         const S32 width = raw->getWidth(), height = raw->getHeight();
@@ -2893,7 +2905,7 @@ void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer ke
             for (S32 x = 0; x < width; ++x)
             {
                 U8* pixel = out + ((size_t)y * width + x) * 3;
-                for (const ShotLayer* layer : { &panel, &keyboard })
+                for (const ShotLayer* layer : { &panel, &keyboard, &wrist })
                 {
                     S32 px = 0, py = 0;
                     if (layer->rgba.empty() || !hit(*layer, (x + 0.5f) / width, (y + 0.5f) / height, px, py))
@@ -2976,11 +2988,13 @@ void LLViewerVR::updateKeyboard()
         placeAlong(eyes, ahead, mKeyboardAhead, 0.f, 0.f, mKeyboardCentre, mKeyboardRot);
         float slope[3];
         rotate(mKeyboardRot, UP, slope);
-        const F32 height = mKeyboardWidth * LLVRKeyboard::HEIGHT / LLVRKeyboard::WIDTH;
+        // The line of text goes on top: with it the keys come up where they do without it.
+        const F32 pixel = mKeyboardWidth / LLVRKeyboard::WIDTH;
+        const F32 raise = (KEYBOARD_RAISE * LLVRKeyboard::HEIGHT + (LLVRKeyboard::height() - LLVRKeyboard::HEIGHT) / 2.f) * pixel;
         LLVector3 from_eyes;
         for (S32 i = 0; i < 3; ++i)
         {
-            mKeyboardCentre[i] += slope[i] * KEYBOARD_RAISE * height;
+            mKeyboardCentre[i] += slope[i] * raise;
             from_eyes.mV[i] = mKeyboardCentre[i] - eyes[i];
         }
         from_eyes.normalize();

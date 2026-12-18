@@ -3,7 +3,7 @@
 <floater
  legacy_header_height="18"
  can_resize="false"
- height="428"
+ height="458"
  layout="topleft"
  name="cosyvr_settings"
  single_instance="true"
@@ -76,6 +76,16 @@
      top="154"
      width="403" />
     <check_box
+     control_name="CosyVRKeyboardText"
+     follows="left|top"
+     height="16"
+     label="Show what I type on the keyboard"
+     layout="topleft"
+     left="12"
+     name="keyboard_text"
+     top="184"
+     width="403" />
+    <check_box
      control_name="CosyVRMessageDotPrivateOnly"
      follows="left|top"
      height="16"
@@ -83,7 +93,7 @@
      layout="topleft"
      left="12"
      name="message_dot_private"
-     top="184"
+     top="214"
      width="403" />
     <text
      follows="left|top"
@@ -91,7 +101,7 @@
      layout="topleft"
      left="12"
      name="laser_colour_label"
-     top="214"
+     top="244"
      width="170">
         Laser colour:
     </text>
@@ -101,7 +111,7 @@
      layout="topleft"
      left="185"
      name="laser_colour"
-     top="210"
+     top="240"
      width="230" />
     <slider
      control_name="CosyVRLaserOpacity"
@@ -116,7 +126,7 @@
      max_val="1"
      min_val="0.1"
      name="laser_opacity"
-     top="244"
+     top="274"
      width="401" />
     <check_box
      control_name="CosyVRHaptics"
@@ -126,7 +136,7 @@
      layout="topleft"
      left="12"
      name="haptics"
-     top="274"
+     top="304"
      width="403" />
     <check_box
      control_name="CosyVRShowControllers"
@@ -136,7 +146,7 @@
      layout="topleft"
      left="12"
      name="show_controllers"
-     top="304"
+     top="334"
      width="403" />
     <check_box
      control_name="CosyVRCurvedPanel"
@@ -146,7 +156,7 @@
      layout="topleft"
      left="12"
      name="curved_panel"
-     top="334"
+     top="364"
      width="403" />
     <check_box
      control_name="CosyVRPanelFollow"
@@ -156,7 +166,7 @@
      layout="topleft"
      left="12"
      name="panel_follow"
-     top="364"
+     top="394"
      width="403" />
     <check_box
      control_name="CosyVRVRGraphics"
@@ -166,7 +176,7 @@
      layout="topleft"
      left="12"
      name="performance_preset"
-     top="394"
+     top="424"
      width="403" />
     <check_box
      control_name="CosyVRSmoothTurn"

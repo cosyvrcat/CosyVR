@@ -5,12 +5,13 @@
  * Draws itself into a fixed-size image and says what lies at a point of it; where the image
  * is placed and how the lasers reach it is up to LLViewerVR. Types into whatever text field
  * has the keyboard focus, like the real keyboard, and suggests word completions and the
- * next word, learned from what the user wrote in private messages (the chat logs, and
- * typing here, kept between logins), over the keyboard language's word list. The letters come from the
- * layout chosen in the CosyVR settings (see llvrlanguage.h).
+ * next word, learned from what the user wrote in private messages and nearby chat (the chat
+ * logs, and typing here, kept between logins), each keyboard language apart, over that
+ * language's word list. The letters come from the layout chosen in the CosyVR settings (see
+ * llvrlanguage.h).
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 
@@ -30,7 +31,8 @@ class LLColor4;
 class LLVRKeyboard
 {
 public:
-    static const S32 WIDTH = 1280, HEIGHT = 540; // image pixels
+    static const S32 WIDTH = 1280, HEIGHT = 540; // image pixels, without the line of text
+    static const S32 TEXT_ROW = 36;              // the line of text on top of that, see height()
     static const S32 HANDLE_Y = 25;              // middle of the drag handle below the keys
 
     // What lies at a point of the image.
@@ -43,10 +45,14 @@ public:
     };
     Hit hitAt(S32 x, S32 y) const; // image pixels, origin bottom left
 
+    // The image's height now: taller by the line showing the text being typed while that is
+    // on (CosyVRKeyboardText).
+    static S32 height();
+
     // Once per frame while shown: follows the word being typed in the focused text field.
     void update();
 
-    // Into the bound WIDTH x HEIGHT image, in a matching 2D projection.
+    // Into the bound WIDTH x height() image, in a matching 2D projection.
     // hover: what each hand's laser is on; trail: the colour of the swipe trail.
     void draw(const Hit hover[2], const LLColor4& trail) const;
 
@@ -67,7 +73,7 @@ public:
     // Back to letters, shift off; when the keyboard goes away.
     void reset();
 
-    // The settings' forget button: deletes what typing in private messages taught (its file),
+    // The settings' forget button: deletes what typing here taught (its file),
     // and the keyboard lets go of everything it learned until the next login.
     static void forgetLearned();
 
@@ -75,27 +81,31 @@ public:
 
     typedef std::map<std::string, U32> word_map_t;
     struct Learned { word_map_t words, pairs; }; // pairs: "word next", how often the one followed the other
+    typedef std::map<std::string, Learned> by_language_t; // by the keyboard layout's code
 
 private:
     void type(const LLWString& text);
     void learnText(const LLWString& text, U32 weight);
     void saveTyped();
     void refreshSuggestions();
+    void drawText() const;
 
     S32 mPage = 0;          // 0 letters, 1 digits and symbols
     bool mShift = false, mCapsLock = false;
 
     // Suggestions. Words are kept lower case (UTF-8) with how often they were seen.
-    std::future<std::pair<Learned, Learned>> mLoading; // the private chat logs and the typed file, read on a worker thread
+    std::future<std::pair<by_language_t, by_language_t>> mLoading; // the chat logs and the typed file, read on a worker thread
     bool mLoadStarted = false;
-    Learned mLog;           // from the chat logs, once loaded
-    Learned mTyped;         // typed or picked on this keyboard in private messages, weighted higher; kept
+    by_language_t mLog;     // from the chat logs, once loaded
+    by_language_t mTyped;   // typed or picked on this keyboard in private messages or nearby chat, weighted higher; kept
     bool mTypedLoaded = false, mTypedDirty = false;
     U32 mForgotten = 0, mLoadForgotten = 0; // sForgotten when last let go of, and when the load began
     static U32 sForgotten;
     std::future<word_map_t> mDictionaryLoading;
     word_map_t mDictionary;      // the keyboard language's word list: each word's rank, 0 the commonest
     std::string mDictionaryCode; // whose it is
+    LLWString mLine;        // the line of the focused field's text the cursor is in, and where in it
+    S32 mLineCursor = 0;
     LLWString mWord;        // the word before the text cursor, as typed
     std::string mPrevious;  // the word before that in the same sentence, lower case; or empty
     std::string mContext;   // what mSuggestions were worked out for

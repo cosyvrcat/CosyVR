@@ -256,6 +256,7 @@ public:
     void            setPassDelete(bool b)           { mPassDelete = b; }
     void            setAllowEmoji(bool b)           { mAllowEmoji = b; }
     void            setDrawAsterixes(bool b);
+    bool            getDrawAsterixes() const { return mDrawAsterixes; } // CosyVR
 
     // get the cursor position of the beginning/end of the prev/next word in the text
     S32             prevWordPos(S32 cursorPos) const;

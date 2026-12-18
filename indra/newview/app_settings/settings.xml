@@ -18259,6 +18259,17 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Value</key>
       <real>0.8</real>
     </map>
+    <key>CosyVRKeyboardText</key>
+    <map>
+      <key>Comment</key>
+      <string>CosyVR: the on-screen VR keyboard shows the text being typed in a line above the word suggestions</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>1</integer>
+    </map>
     <key>CosyVRSwipeTyping</key>
     <map>
       <key>Comment</key>
@@ -18273,7 +18284,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>CosyVRWordSuggestions</key>
     <map>
       <key>Comment</key>
-      <string>CosyVR: the on-screen VR keyboard suggests word completions and the next word, learned from your own lines in 1:1 private messages (transcripts and what you type in IM windows; only words and word pairs are kept, in cosyvr_typed_words.txt), over the keyboard language's word list</string>
+      <string>CosyVR: the on-screen VR keyboard suggests word completions and the next word, learned from your own lines in 1:1 private messages and nearby chat (transcripts and what you type there; only words and word pairs are kept, in cosyvr_typed_words.txt), each keyboard language apart, over that language's word list</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>

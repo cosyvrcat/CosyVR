@@ -3,7 +3,7 @@
  * @brief CosyVR: OpenXR implementation of LLVRBackend (OpenGL via XR_KHR_opengl_enable, Windows/WGL).
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
- * CosyVR Viewer, based on the P373R VR Mod. LGPL 2.1, see LICENSE.
+ * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
  * $/LicenseInfo$
  */
 
