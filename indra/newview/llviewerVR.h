@@ -113,7 +113,6 @@ private:
     void drawControllers();
     void updateWrist();
     bool pointAtWrist(const float pos[3], const float dir[3], F32& length);
-    void drawWrist(ShotLayer* shot);
     void pressWrist();
     void applyGraphics(bool in_vr);
     F32 panelRadius() const; // the panel is bent round the eyes at this radius, or flat: 0
@@ -140,6 +139,7 @@ private:
     void resetPanelSize();
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
     void drawKeyboard(ShotLayer* shot);
+    void drawWrist(ShotLayer* shot);
     void showSettings();
     void takeScreenshot();
     void saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard, ShotLayer wrist);
