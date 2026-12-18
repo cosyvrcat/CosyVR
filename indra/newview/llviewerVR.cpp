@@ -34,7 +34,6 @@
 #include "llrootview.h"
 #include "llrender.h"
 #include "llrender2dutils.h"
-#include "llspatialpartition.h"
 #include "lltoast.h"
 #include "lltoastalertpanel.h"
 #include "lltoastnotifypanel.h"
@@ -50,7 +49,6 @@
 #include "llviewercamera.h"
 #include "llviewercontrol.h"
 #include "llviewermenu.h"
-#include "llviewerjointattachment.h"
 #include "llviewerobject.h"
 #include "llviewershadermgr.h"
 #include "llviewertexture.h"
@@ -2486,65 +2484,6 @@ bool LLViewerVR::isPopped(const LLFloater* floater) const
     return std::any_of(mPopped.begin(), mPopped.end(), [&](const LLHandle<LLFloater>& h) { return h.get() == floater; });
 }
 
-// The own avatar has been seen to vanish in the zoom now and then, leaving only its name
-// tag (v0.5.1). Until the cause is known, every zoom logs what decides whether it is drawn.
-void LLViewerVR::logZoom() const
-{
-    if (!isAgentAvatarValid())
-    {
-        return;
-    }
-    S32 attached = 0, hidden = 0;
-    for (const auto& point : gAgentAvatarp->mAttachmentPoints)
-    {
-        for (const auto& object : point.second ? point.second->mAttachedObjects : LLViewerJointAttachment::attachedobjs_vec_t())
-        {
-            LLSpatialBridge* bridge = object && object->mDrawable.notNull() ? object->mDrawable.get()->getSpatialBridge() : nullptr;
-            if (bridge)
-            {
-                ++attached;
-                hidden += bridge->mDrawableType == 0;
-            }
-        }
-    }
-    LL_INFOS("VR") << "Zoom: avatar drawn " << gAgent.needsRenderAvatar() << ", shown " << gAgent.getShowAvatar()
-                   << ", eyes view " << mFirstPerson << " (attachments set for " << mAttachmentsFirstPerson << ")"
-                   << ", camera mode " << gAgentCamera.getCameraMode() << ", focus on avatar " << gAgentCamera.getFocusOnAvatar()
-                   << ", attachments hidden " << hidden << " of " << attached << ", avatar visible " << gAgentAvatarp->isVisible()
-                   << LL_ENDL;
-
-    // 28.11.2026: after a teleport "avatar visible" stayed 0, so the avatar's octree group is culled.
-    // This line tells which step of the culling drops it. Remove both lines once the cause is fixed.
-    LLDrawable* drawable = gAgentAvatarp->mDrawable;
-    LLSpatialGroup* group = drawable ? drawable->getSpatialGroup() : nullptr;
-    if (!group)
-    {
-        LL_INFOS("VR") << "Zoom: avatar octree group none" << LL_ENDL;
-        return;
-    }
-    LLViewerCamera* camera = LLViewerCamera::getInstance();
-    const LLVector4a* ext = drawable->getSpatialExtents();
-    LLVector4a center, half;
-    center.setAdd(ext[0], ext[1]);
-    center.mul(0.5f);
-    half.setSub(ext[1], ext[0]);
-    half.mul(0.5f);
-    const LLVector3 pos = gAgentAvatarp->getPositionAgent(), lo(ext[0].getF32ptr()), hi(ext[1].getF32ptr());
-    bool contains = true;
-    for (S32 i = 0; i < 3; ++i)
-    {
-        contains = contains && pos.mV[i] >= lo.mV[i] && pos.mV[i] <= hi.mV[i];
-    }
-    LL_INFOS("VR") << "Zoom: avatar octree group in right region " << (group->getSpatialPartition()->mRegionp == gAgentAvatarp->getRegion())
-                   << ", last seen " << LLViewerOctreeEntryData::getCurrentFrame() - group->getVisible(LLViewerCamera::CAMERA_WORLD)
-                   << " frames ago, occluded " << group->isOcclusionState(LLSpatialGroup::OCCLUDED)
-                   << ", query pending " << group->isOcclusionState(LLSpatialGroup::QUERY_PENDING)
-                   << ", group in view " << (camera->AABBInFrustumNoFarClip(group->getBounds()[0], group->getBounds()[1]) > 0)
-                   << "; box size " << LLVector3(half.getF32ptr()) * 2.f << ", " << dist_vec(pos, LLVector3(center.getF32ptr()))
-                   << " m from the avatar, holds it " << contains << ", in view " << (camera->AABBInFrustumNoFarClip(center, half) > 0)
-                   << LL_ENDL;
-}
-
 // Draws the on-screen keyboard into its own quad layer, in front of the panel.
 void LLViewerVR::drawKeyboard(ShotLayer* shot)
 {
@@ -3372,7 +3311,7 @@ void LLViewerVR::applyInput()
         if (input.zoom)
         {
             mZoomOnKeyboard = mKeyboardHit[1].part != LLVRKeyboard::NONE;
-            mZoomStarted = mZoomLogged = false;
+            mZoomStarted = false;
             mZoomTimer.reset();
         }
         if (mZoomOnKeyboard)
@@ -3400,11 +3339,6 @@ void LLViewerVR::applyInput()
     // CosyVR's own zoom camera, let go: it stays put while the avatar turns under it, so a
     // snap turn needs no blink; and the right stick does not end it (jump and crouch would).
     const bool zoom_view = mOwnZoom && !gAgentCamera.getFocusOnAvatar();
-    if (zooming && !mZoomLogged && mZoomTimer.getElapsedTimeF32() > ZOOM_HOLD + 1.f)
-    {
-        mZoomLogged = true;
-        logZoom();
-    }
     if (zooming && !mGrabbing && fabsf(x) < STICK_OFF && mWorldHit)
     {
         // While held, the focus follows the laser: zoom in to the top of a tree after pressing

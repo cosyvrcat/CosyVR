@@ -139,7 +139,6 @@ private:
     void centrePopped();
     void resetPanelSize();
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
-    void logZoom() const;
     void drawKeyboard(ShotLayer* shot);
     void showSettings();
     void takeScreenshot();
@@ -222,7 +221,6 @@ private:
     bool mTriggerOnPanel = false, mGripOnPanel = false, mGripOnKeyboard = false; // where the press went; its release follows
     bool mTriggerOnKeyboard = false, mZoomOnKeyboard = false;
     bool mZoomStarted = false;  // the left trigger was held long enough to zoom
-    bool mZoomLogged = false;   // see logZoom()
     LLFrameTimer mZoomTimer;
     F32 mZoomYawOffset = 0.f; // tracking space heading relative to the zoomed camera's, see applyInput()
     LLFrameTimer mClickTimer;   // since the last trigger press on the panel, for double clicks
