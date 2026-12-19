@@ -116,6 +116,9 @@ private:
     bool mCanPaste = false; // there is text to paste: the key for it is at the line's end
     std::optional<std::string> mConversation; // the one the layout was chosen for, see followConversation()
     LLWString mWord;        // the word before the text cursor, as typed
+    S32 mWordRest = 0;      // how many more letters of it are after the cursor
+    bool mInFront = false;  // the cursor was put in front of a word, which what is typed there is no part of
+    S32 mBefore = 0, mAfter = -1; // characters before and after the cursor at the last update
     std::string mPrevious;  // the word before that in the same sentence, lower case; or empty
     std::string mContext;   // what mSuggestions were worked out for
     LLWString mSuggestions[3];

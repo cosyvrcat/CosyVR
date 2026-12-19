@@ -69,7 +69,6 @@
       <key>wrist_settings</key><string>Settings</string>
       <key>wrist_screenshot</key><string>Photo</string>
       <key>wrist_recenter</key><string>Recenter</string>
-      <key>paste_key</key><string>Paste</string>
       <key>wrist_fly</key><string>Fly</string>
       <key>wrist_land</key><string>Land</string>
       <key>wrist_stand</key><string>Stand up</string>
@@ -144,7 +143,6 @@
       <key>wrist_settings</key><string>Ayarlar</string>
       <key>wrist_screenshot</key><string>Fotoğraf</string>
       <key>wrist_recenter</key><string>Ortala</string>
-      <key>paste_key</key><string>Yapıştır</string>
       <key>wrist_fly</key><string>Uç</string>
       <key>wrist_land</key><string>İn</string>
       <key>wrist_stand</key><string>Kalk</string>
@@ -219,7 +217,6 @@
       <key>wrist_settings</key><string>Ayarlar</string>
       <key>wrist_screenshot</key><string>Foto</string>
       <key>wrist_recenter</key><string>Mərkəzlə</string>
-      <key>paste_key</key><string>Yapışdır</string>
       <key>wrist_fly</key><string>Uç</string>
       <key>wrist_land</key><string>En</string>
       <key>wrist_stand</key><string>Qalx</string>
@@ -294,7 +291,6 @@
       <key>wrist_settings</key><string>Indstillinger</string>
       <key>wrist_screenshot</key><string>Foto</string>
       <key>wrist_recenter</key><string>Centrér</string>
-      <key>paste_key</key><string>Indsæt</string>
       <key>wrist_fly</key><string>Flyv</string>
       <key>wrist_land</key><string>Land</string>
       <key>wrist_stand</key><string>Rejs dig</string>
@@ -369,7 +365,6 @@
       <key>wrist_settings</key><string>Einstellungen</string>
       <key>wrist_screenshot</key><string>Foto</string>
       <key>wrist_recenter</key><string>Zentrieren</string>
-      <key>paste_key</key><string>Einfügen</string>
       <key>wrist_fly</key><string>Fliegen</string>
       <key>wrist_land</key><string>Landen</string>
       <key>wrist_stand</key><string>Aufstehen</string>
@@ -444,7 +439,6 @@
       <key>wrist_settings</key><string>Ajustes</string>
       <key>wrist_screenshot</key><string>Foto</string>
       <key>wrist_recenter</key><string>Centrar</string>
-      <key>paste_key</key><string>Pegar</string>
       <key>wrist_fly</key><string>Volar</string>
       <key>wrist_land</key><string>Aterrizar</string>
       <key>wrist_stand</key><string>Levantarse</string>
@@ -519,7 +513,6 @@
       <key>wrist_settings</key><string>Réglages</string>
       <key>wrist_screenshot</key><string>Photo</string>
       <key>wrist_recenter</key><string>Recentrer</string>
-      <key>paste_key</key><string>Coller</string>
       <key>wrist_fly</key><string>Voler</string>
       <key>wrist_land</key><string>Atterrir</string>
       <key>wrist_stand</key><string>Se lever</string>
@@ -594,7 +587,6 @@
       <key>wrist_settings</key><string>Impostazioni</string>
       <key>wrist_screenshot</key><string>Foto</string>
       <key>wrist_recenter</key><string>Ricentra</string>
-      <key>paste_key</key><string>Incolla</string>
       <key>wrist_fly</key><string>Vola</string>
       <key>wrist_land</key><string>Atterra</string>
       <key>wrist_stand</key><string>Alzati</string>
@@ -669,7 +661,6 @@
       <key>wrist_settings</key><string>Ustawienia</string>
       <key>wrist_screenshot</key><string>Zdjęcie</string>
       <key>wrist_recenter</key><string>Wyśrodkuj</string>
-      <key>paste_key</key><string>Wklej</string>
       <key>wrist_fly</key><string>Leć</string>
       <key>wrist_land</key><string>Wyląduj</string>
       <key>wrist_stand</key><string>Wstań</string>
@@ -744,7 +735,6 @@
       <key>wrist_settings</key><string>Ajustes</string>
       <key>wrist_screenshot</key><string>Foto</string>
       <key>wrist_recenter</key><string>Centralizar</string>
-      <key>paste_key</key><string>Colar</string>
       <key>wrist_fly</key><string>Voar</string>
       <key>wrist_land</key><string>Pousar</string>
       <key>wrist_stand</key><string>Levantar</string>
@@ -819,7 +809,6 @@
       <key>wrist_settings</key><string>Настройки</string>
       <key>wrist_screenshot</key><string>Фото</string>
       <key>wrist_recenter</key><string>Центр</string>
-      <key>paste_key</key><string>Вставить</string>
       <key>wrist_fly</key><string>Лететь</string>
       <key>wrist_land</key><string>Посадка</string>
       <key>wrist_stand</key><string>Встать</string>
@@ -888,7 +877,6 @@
       <key>wrist_settings</key><string>設定</string>
       <key>wrist_screenshot</key><string>写真</string>
       <key>wrist_recenter</key><string>中央に戻す</string>
-      <key>paste_key</key><string>貼り付け</string>
       <key>wrist_fly</key><string>飛ぶ</string>
       <key>wrist_land</key><string>着地</string>
       <key>wrist_stand</key><string>立つ</string>
@@ -957,7 +945,6 @@
       <key>wrist_settings</key><string>设置</string>
       <key>wrist_screenshot</key><string>拍照</string>
       <key>wrist_recenter</key><string>回正</string>
-      <key>paste_key</key><string>粘贴</string>
       <key>wrist_fly</key><string>飞行</string>
       <key>wrist_land</key><string>降落</string>
       <key>wrist_stand</key><string>站起</string>

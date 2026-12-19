@@ -106,8 +106,9 @@ ready-to-install viewer, see [Download](#download).
   field, low in front of you and tilted back, so you can type with your arms resting, as far
   away as you last dragged it.
 - A line above the suggestions shows what you are typing, so you need not look up from the
-  keys. Press anywhere in it to put the cursor there. While there is text to paste, a Paste key
-  stands at its end. It can be switched off.
+  keys. Press anywhere in it to put the cursor there; a suggestion you pick replaces the whole
+  word the cursor is in. While there is text to paste, a key with a clipboard stands at its end.
+  It can be switched off.
 - Copy and paste: drag over text with the right trigger to select it, then press the right grip
   on it for the cut, copy and paste menu. The keyboard stays up while you copy from a
   conversation. The clipboard is shared with Windows.

@@ -149,7 +149,6 @@ namespace
     const F32 BODY_BOTTOM = 50.f, BODY_RADIUS = 28.f;
     const F32 HANDLE_HALF = 130.f, HANDLE_BOTTOM = LLVRKeyboard::HANDLE_Y - 11.f, HANDLE_TOP = LLVRKeyboard::HANDLE_Y + 11.f, HANDLE_REACH = 220.f;
     const F32 KEY_GAP = 5.f, KEY_RADIUS = 12.f;
-    const F32 PASTE_WIDTH = 150.f;
 
     const size_t LOG_BUDGET = 8 << 20; // bytes of chat log read for suggestions, newest first; the nearby chat's as many again
     const U32 TYPED_WEIGHT = 5;        // a word typed here counts as much as this many in the logs
@@ -235,7 +234,7 @@ namespace
 
     LLRectf pasteRect()
     {
-        return LLRectf(LLVRKeyboard::WIDTH - MARGIN - PASTE_WIDTH, TEXT_TOP, LLVRKeyboard::WIDTH - MARGIN, TEXT_BOTTOM);
+        return LLRectf(LLVRKeyboard::WIDTH - MARGIN - UNIT, TEXT_TOP, LLVRKeyboard::WIDTH - MARGIN, TEXT_BOTTOM);
     }
 
     // `paste`: with the paste key at its end.
@@ -851,6 +850,18 @@ namespace
         return text.substr(start, end - start);
     }
 
+    // How many letters of a word follow `cursor` at once.
+    S32 lettersAfter(const LLWString& text, S32 cursor)
+    {
+        const S32 start = llclamp(cursor, 0, (S32)text.size());
+        S32 end = start;
+        while (end < (S32)text.size() && isLetter(text[end]))
+        {
+            ++end;
+        }
+        return end - start;
+    }
+
     // As from the real keyboard, whose last key the fields look at: a combo box took a deleted
     // letter for a typed one and put its suggestion back (Sinan: the search would not delete).
     void sendKey(KEY key)
@@ -1147,8 +1158,12 @@ void LLVRKeyboard::drawText(bool paste_hover) const
     {
         const LLRectf key = pasteRect();
         roundedRect(key, KEY_RADIUS, paste_hover ? LLColor4(0.28f, 0.47f, 0.82f, 1.f) : LLColor4(0.16f, 0.17f, 0.2f, 1.f));
-        font->render(utf8str_to_wstring(LLVRLanguage::text("paste_key")), 0, key.getCenterX() / LLFontGL::sScaleX, key.getCenterY() / LLFontGL::sScaleY,
-                     text_color, LLFontGL::HCENTER, LLFontGL::VCENTER);
+        // A clipboard, the same in every language (Sinan: a word in CosyVR's on a keyboard in another confused).
+        const F32 cx = key.getCenterX(), cy = key.getCenterY() - 1.f;
+        stroke({ { cx - 10.f, cy - 13.f }, { cx + 10.f, cy - 13.f }, { cx + 10.f, cy + 11.f }, { cx - 10.f, cy + 11.f } }, 2.5f, text_color, true);
+        roundedRect(LLRectf(cx - 6.f, cy + 15.f, cx + 6.f, cy + 7.f), 2.f, text_color);
+        stroke({ { cx - 5.f, cy + 1.f }, { cx + 5.f, cy + 1.f } }, 2.f, text_color);
+        stroke({ { cx - 5.f, cy - 5.f }, { cx + 5.f, cy - 5.f } }, 2.f, text_color);
     }
 }
 
@@ -1450,8 +1465,8 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
     }
     if (hit.part == SUGGESTION && hit.index >= 0 && hit.index < 3 && !mSuggestions[hit.index].empty())
     {
-        // Replace the word being typed by the suggestion, as typed keys would; just after a
-        // swipe, the word it typed (see update()).
+        // Replace the word the cursor is in by the suggestion, as typed keys would: all of it,
+        // the letters after the cursor too; just after a swipe, the word it typed (see update()).
         const LLWString word = mSuggestions[hit.index];
         const bool swiped = !mSwiped.empty(); // the word before the cursor is then the one replaced
         size_t typed = swiped ? mSwiped.size() : mWord.size();
@@ -1465,6 +1480,11 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
             sendKey(KEY_BACKSPACE);
             typed = focusedText(text, cursor) ? wordBefore(text, cursor).size() : 0;
         }
+        else if (!swiped && mWordRest > 0 && focusedText(text, cursor))
+        {
+            setFocusedCursor(cursor + mWordRest);
+            typed += mWordRest;
+        }
         for (size_t i = 0; i < typed; ++i)
         {
             sendKey(KEY_BACKSPACE);
@@ -1474,7 +1494,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
         {
             setFocusedCursor(cursor + 1); // in the middle of a text the space is there
         }
-        else
+        else if (cursor >= (S32)text.size() || utf8str_to_wstring(".,;:!?)").find(text[cursor]) == LLWString::npos) // none before these
         {
             type(LLWString(1, ' '));
         }
@@ -1743,6 +1763,7 @@ void LLVRKeyboard::update()
     LLWString text;
     S32 cursor = 0;
     mWord.clear();
+    mWordRest = 0;
     mPrevious.clear();
     mLine.clear();
     mLineCursor = mLineStart = 0;
@@ -1762,6 +1783,17 @@ void LLVRKeyboard::update()
     if (suggest && focused)
     {
         mWord = wordBefore(text, cursor);
+        // The letters after the cursor are the same word's; not when it was put in front of a
+        // word, or a space was typed there: what is typed next, or picked, is a new one. With
+        // the letters before it deleted, it is still in the word it was in.
+        const S32 after = (S32)text.size() - cursor;
+        if (after != mAfter || (mWord.empty() && cursor > mBefore))
+        {
+            mInFront = mWord.empty();
+        }
+        mAfter = after;
+        mBefore = cursor;
+        mWordRest = mInFront ? 0 : lettersAfter(text, cursor);
         const S32 start = llclamp(cursor, 0, (S32)text.size()) - (S32)mWord.size();
         S32 before = start;
         while (before > 0 && (text[before - 1] == ' ' || text[before - 1] == ','))
@@ -1895,6 +1927,11 @@ void LLVRKeyboard::selfCheck()
     llassert_always(KEYS_TOP < SUGGEST_BOTTOM && KEYS_TOP - 4.f * UNIT > BODY_BOTTOM);
     // The line of text stays on the body, and with the suggestions takes 1.5 times their height.
     llassert_always(TEXT_TOP < HEIGHT + TEXT_ROW - 4 && TEXT_TOP - SUGGEST_BOTTOM <= 1.5f * (SUGGEST_TOP - SUGGEST_BOTTOM));
+
+    // The word the cursor is in, on both sides of it.
+    const LLWString words = utf8str_to_wstring("bug\xC3\xBCn, geldi");
+    llassert_always(wordBefore(words, 3).size() == 3 && lettersAfter(words, 3) == 2 && lettersAfter(words, 5) == 0
+                    && wordBefore(words, 7).empty() && lettersAfter(words, 7) == 5 && lettersAfter(words, 12) == 0);
 
     // Case mapping both ways, Turkish i included, and words split on anything but letters.
     const bool turkic = sTurkic;
