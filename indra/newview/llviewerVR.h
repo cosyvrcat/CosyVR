@@ -15,6 +15,7 @@
 #define LL_LLVIEWERVR_H
 
 #include "llframetimer.h"
+#include "llcoord.h"
 #include "llhandle.h"
 #include "llrect.h"
 #include "llvrbackend.h"
@@ -136,6 +137,9 @@ private:
     LLFloater* poppedAnchor() const;
     void arrangePopped();
     void moveShown(LLFloater* floater, S32 x, S32 y);
+    LLCoordGL placeOf(const LLFloater* window) const;
+    void madeRoom(LLFloater* window, const LLCoordGL& from, bool alone, const std::vector<LLFloater*>& others);
+    void giveRoomBack(const LLFloater* anchor);
     void centrePopped();
     void resetPanelSize();
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
@@ -165,6 +169,10 @@ private:
     std::vector<LLRect> mPanelKeep; // with chat only: what is left of the panel, window pixels
     // Windows shown on top of what the panel mode shows (see updatePopped()), until they close.
     std::vector<LLHandle<LLFloater>> mPopped;
+    // Windows moved on the panel to make room for `others`: their bottom left corners before
+    // and after. `alone`: the panel was turned along (moveShown()). See giveRoomBack().
+    struct MadeRoom { LLHandle<LLFloater> window; LLCoordGL from, to; bool alone; std::vector<LLHandle<LLFloater>> others; };
+    std::vector<MadeRoom> mMadeRoom;
     std::vector<const LLFloater*> mShownBefore; // last frame's open windows, only compared
     const void* mFocusBefore = nullptr;         // and the keyboard focus
     LLFrameTimer mPressTimer;                   // since the last press, but on the keyboard
