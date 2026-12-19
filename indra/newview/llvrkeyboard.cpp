@@ -149,6 +149,7 @@ namespace
     const F32 BODY_BOTTOM = 50.f, BODY_RADIUS = 28.f;
     const F32 HANDLE_HALF = 130.f, HANDLE_BOTTOM = LLVRKeyboard::HANDLE_Y - 11.f, HANDLE_TOP = LLVRKeyboard::HANDLE_Y + 11.f, HANDLE_REACH = 220.f;
     const F32 KEY_GAP = 5.f, KEY_RADIUS = 12.f;
+    const F32 PASTE_WIDTH = 150.f;
 
     const size_t LOG_BUDGET = 8 << 20; // bytes of chat log read for suggestions, newest first; the nearby chat's as many again
     const U32 TYPED_WEIGHT = 5;        // a word typed here counts as much as this many in the logs
@@ -232,17 +233,24 @@ namespace
         return sBoxes[page];
     }
 
-    LLRectf lineRect()
+    LLRectf pasteRect()
     {
-        return LLRectf(MARGIN, TEXT_TOP, LLVRKeyboard::WIDTH - MARGIN, TEXT_BOTTOM);
+        return LLRectf(LLVRKeyboard::WIDTH - MARGIN - PASTE_WIDTH, TEXT_TOP, LLVRKeyboard::WIDTH - MARGIN, TEXT_BOTTOM);
+    }
+
+    // `paste`: with the paste key at its end.
+    LLRectf lineRect(bool paste)
+    {
+        return LLRectf(MARGIN, TEXT_TOP, paste ? pasteRect().mLeft - KEY_GAP : LLVRKeyboard::WIDTH - MARGIN, TEXT_BOTTOM);
     }
 
     // The line of text's font, the largest that fits its row (the UI scale sizes them all), and
     // where the text goes in it. Fonts take UI units, which the UI scale turns into pixels.
-    const LLFontGL* lineFont(F32& left, F32& width)
+    const LLFontGL* lineFont(bool paste, F32& left, F32& width)
     {
-        left = (lineRect().mLeft + KEY_RADIUS) / LLFontGL::sScaleX;
-        width = (lineRect().getWidth() - 2.f * KEY_RADIUS) / LLFontGL::sScaleX;
+        const LLRectf row = lineRect(paste);
+        left = (row.mLeft + KEY_RADIUS) / LLFontGL::sScaleX;
+        width = (row.getWidth() - 2.f * KEY_RADIUS) / LLFontGL::sScaleX;
         const LLFontGL* font = nullptr;
         for (const LLFontGL* candidate : { LLFontGL::getFontSansSerifHuge(), LLFontGL::getFontSansSerifBig(), LLFontGL::getFontSansSerif() })
         {
@@ -1041,7 +1049,12 @@ LLVRKeyboard::Hit LLVRKeyboard::hitAt(S32 px, S32 py) const
     {
         return hit;
     }
-    if (height() > HEIGHT && lineRect().pointInRect(x, y))
+    if (height() > HEIGHT && mCanPaste && pasteRect().pointInRect(x, y))
+    {
+        hit.part = PASTE;
+        return hit;
+    }
+    if (height() > HEIGHT && lineRect(mCanPaste).pointInRect(x, y))
     {
         hit.part = LINE;
         return hit;
@@ -1080,7 +1093,7 @@ LLVRKeyboard::Hit LLVRKeyboard::hitAt(S32 px, S32 py) const
 void LLVRKeyboard::scrollLine()
 {
     F32 left = 0.f, width = 0.f;
-    const LLFontGL* font = lineFont(left, width);
+    const LLFontGL* font = lineFont(mCanPaste, left, width);
     const S32 size = (S32)mLine.size();
     if (!font || size == 0 || mLineCursor == 0)
     {
@@ -1103,13 +1116,13 @@ void LLVRKeyboard::scrollLine()
 }
 
 // The text being typed, above the suggestions: the line the cursor is in.
-void LLVRKeyboard::drawText() const
+void LLVRKeyboard::drawText(bool paste_hover) const
 {
     const LLColor4 text_color(0.93f, 0.94f, 0.96f, 1.f);
-    const LLRectf row = lineRect();
+    const LLRectf row = lineRect(mCanPaste);
     roundedRect(row, KEY_RADIUS, LLColor4(0.04f, 0.045f, 0.055f, 1.f));
     F32 left = 0.f, width = 0.f;
-    const LLFontGL* font = lineFont(left, width);
+    const LLFontGL* font = lineFont(mCanPaste, left, width);
     if (!font)
     {
         return;
@@ -1118,6 +1131,13 @@ void LLVRKeyboard::drawText() const
                  LLFontGL::NORMAL, LLFontGL::NO_SHADOW, S32_MAX, (S32)width);
     const F32 cursor = (left + font->getWidthF32(mLine.c_str(), mLineFirst, mLineCursor - mLineFirst)) * LLFontGL::sScaleX;
     roundedRect(LLRectf(cursor, row.mTop - 5.f, cursor + 3.f, row.mBottom + 5.f), 1.f, LLColor4(0.3f, 0.6f, 1.f, 1.f));
+    if (mCanPaste)
+    {
+        const LLRectf key = pasteRect();
+        roundedRect(key, KEY_RADIUS, paste_hover ? LLColor4(0.28f, 0.47f, 0.82f, 1.f) : LLColor4(0.16f, 0.17f, 0.2f, 1.f));
+        font->render(utf8str_to_wstring(LLVRLanguage::text("paste_key")), 0, key.getCenterX() / LLFontGL::sScaleX, key.getCenterY() / LLFontGL::sScaleY,
+                     text_color, LLFontGL::HCENTER, LLFontGL::VCENTER);
+    }
 }
 
 void LLVRKeyboard::draw(const Hit hover[2], const LLColor4& trail) const
@@ -1129,7 +1149,7 @@ void LLVRKeyboard::draw(const Hit hover[2], const LLColor4& trail) const
     roundedRect(LLRectf(4.f, height() - 4.f, WIDTH - 4.f, BODY_BOTTOM), BODY_RADIUS, LLColor4(0.09f, 0.1f, 0.12f, 0.96f));
     if (height() > HEIGHT)
     {
-        drawText();
+        drawText(hovered({ PASTE, -1 }));
     }
 
     for (S32 slot = 0; slot < 3; ++slot)
@@ -1397,10 +1417,22 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
     if (hit.part == LINE)
     {
         F32 left = 0.f, width = 0.f;
-        if (const LLFontGL* font = lineFont(left, width))
+        if (const LLFontGL* font = lineFont(mCanPaste, left, width))
         {
             setFocusedCursor(mLineStart + mLineFirst
                              + font->charFromPixelOffset(mLine.c_str(), mLineFirst, x / LLFontGL::sScaleX - left, width));
+        }
+        return TYPED;
+    }
+    if (hit.part == PASTE)
+    {
+        LLEditMenuHandler* field = dynamic_cast<LLEditMenuHandler*>(gFocusMgr.getKeyboardFocus());
+        if (field && field->canPaste())
+        {
+            mSwiped.clear();
+            mContext.clear();
+            gKeyboard->setCurrentKey(KEY_NONE); // see sendKey()
+            field->paste();
         }
         return TYPED;
     }
@@ -1712,6 +1744,8 @@ void LLVRKeyboard::update()
         mLineCursor = (S32)(at - start);
         mLineStart = (S32)start;
     }
+    const LLEditMenuHandler* field = dynamic_cast<LLEditMenuHandler*>(gFocusMgr.getKeyboardFocus());
+    mCanPaste = field && field->canPaste();
     scrollLine();
     if (suggest && focused)
     {
@@ -1913,6 +1947,12 @@ void LLVRKeyboard::selfCheck()
     llassert_always(keyboard.hitAt(WIDTH / 2, 20).part == HANDLE);
     llassert_always(keyboard.hitAt((S32)MARGIN + 10, (S32)SUGGEST_BOTTOM + 10).part == SUGGESTION);
     llassert_always(keyboard.hitAt(WIDTH + 5, 20).part == NONE);
+    for (const bool paste : { true, false })
+    {
+        keyboard.mCanPaste = paste;
+        llassert_always(height() == HEIGHT || keyboard.hitAt((S32)pasteRect().getCenterX(), (S32)TEXT_BOTTOM + 10).part == (paste ? PASTE : LINE));
+        llassert_always(height() == HEIGHT || keyboard.hitAt((S32)MARGIN + 10, (S32)TEXT_BOTTOM + 10).part == LINE);
+    }
 
     // Completion: most frequent first, in the case typed. Only this layout's language: "mermer"
     // was learned on another.

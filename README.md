@@ -107,7 +107,10 @@ ready-to-install viewer, see [Download](#download).
   field, low in front of you and tilted back, so you can type with your arms resting, as far
   away as you last dragged it.
 - A line above the suggestions shows what you are typing, so you need not look up from the
-  keys. Press anywhere in it to put the cursor there. It can be switched off.
+  keys. Press anywhere in it to put the cursor there. While there is text to paste, a Paste key
+  stands at its end. It can be switched off.
+- Copy and paste: drag over text with the right trigger to select it, then press the right grip
+  on it for the cut, copy and paste menu. The clipboard is shared with Windows.
 - Writing in several languages: mark the ones you use in the CosyVR settings, and a key on the
   keyboard goes through them. Each conversation opens in the language you last chose in it, or
   in the one it is written in.
@@ -240,7 +243,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
-| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor; a clock on the panel and the wrist menu; the search boxes let you delete again; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
+| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor and paste; a clock on the panel and the wrist menu; the search boxes let you delete again; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
 | 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; [privacy policy](PRIVACY.md) |
 | 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
 | 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |

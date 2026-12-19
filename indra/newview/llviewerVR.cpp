@@ -280,10 +280,11 @@ namespace
     }
 
     // What a press just sent to the UI landed on, told by what took the mouse: a field that
-    // takes text, a window's title bar, or something else. Not by the views at the point:
+    // takes text, a window's title bar, or something else; or an item of the text fields' own
+    // menu (cut, copy, paste), which is still open as items act on the release. Not by the views at the point:
     // there, full-window views that let the mouse through are in front of the windows, and
     // no press was ever found on a text field or a title bar (v0.6.2: no keyboard at all).
-    enum class Pressed { TEXT, TITLE, OTHER };
+    enum class Pressed { TEXT, TITLE, TEXT_MENU, OTHER };
     Pressed pressedOn(LLView** title)
     {
         LLMouseHandler* captor = gFocusMgr.getMouseCapture();
@@ -291,6 +292,11 @@ namespace
         {
             *title = handle;
             return Pressed::TITLE;
+        }
+        const LLView* menu = gMenuHolder->getVisibleMenu();
+        if (menu && menu->getName() == "Text editor context menu") // menu_text_editor.xml
+        {
+            return Pressed::TEXT_MENU;
         }
         const LLUICtrl* ctrl = dynamic_cast<LLUICtrl*>(captor);
         return ctrl && ctrl->acceptsTextInput() ? Pressed::TEXT : Pressed::OTHER;
@@ -3555,7 +3561,7 @@ void LLViewerVR::applyInput()
         {
             LLView* title = nullptr;
             const Pressed pressed = pressedOn(&title);
-            if (pressed != Pressed::TITLE) // dragging a window leaves the keyboard as it is
+            if (pressed != Pressed::TITLE && pressed != Pressed::TEXT_MENU) // these leave the keyboard as it is
             {
                 mKeyboardWanted = pressed == Pressed::TEXT;
             }

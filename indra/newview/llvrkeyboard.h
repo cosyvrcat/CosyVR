@@ -37,7 +37,7 @@ public:
     static const S32 HANDLE_Y = 25;              // middle of the drag handle below the keys
 
     // What lies at a point of the image.
-    enum EPart { NONE, BODY, KEY, SUGGESTION, HANDLE, LINE }; // LINE: the line of text
+    enum EPart { NONE, BODY, KEY, SUGGESTION, HANDLE, LINE, PASTE }; // LINE: the line of text, PASTE: the key at its end
     struct Hit
     {
         EPart part = NONE;
@@ -59,7 +59,7 @@ public:
 
     // Trigger pressed on a key or suggestion: typed, typed and repeats while held
     // (backspace), or the settings key, which the caller answers. On the line of text: puts
-    // the text cursor at `x` (image pixels).
+    // the text cursor at `x` (image pixels); on the key at its end: pastes.
     enum EPress { TYPED, REPEATS, SETTINGS };
     EPress press(const Hit& hit, S32 x = 0);
 
@@ -90,7 +90,7 @@ private:
     void learnText(const LLWString& text, U32 weight);
     void saveTyped();
     void refreshSuggestions();
-    void drawText() const;
+    void drawText(bool paste_hover) const;
     void scrollLine();
     void followConversation();
     void nextLanguage();
@@ -113,6 +113,7 @@ private:
     S32 mLineCursor = 0;
     S32 mLineStart = 0;     // where that line begins in the text
     S32 mLineFirst = 0;     // its first character shown, see scrollLine()
+    bool mCanPaste = false; // there is text to paste: the key for it is at the line's end
     std::optional<std::string> mConversation; // the one the layout was chosen for, see followConversation()
     LLWString mWord;        // the word before the text cursor, as typed
     std::string mPrevious;  // the word before that in the same sentence, lower case; or empty
