@@ -32,6 +32,10 @@ namespace LLVRLanguage
     // CosyVRKeyboardLayout, or while that is empty current(); English when that has no layout.
     const Language& keyboard();
 
+    // The keyboard layouts the user writes in (CosyVRKeyboardLanguages, or while that is empty
+    // current()'s and English), keyboard() always among them.
+    std::vector<const Language*> keyboards();
+
     // A text of current(), else the English one, else the key itself (so a gap shows).
     std::string text(const std::string& key);
 

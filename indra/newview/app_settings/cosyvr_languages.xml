@@ -20,7 +20,8 @@
       <key>CosyVR Settings</key><string>CosyVR Settings...</string>
       <key>settings_title</key><string>CosyVR Settings</string>
       <key>language_label</key><string>CosyVR language:</string>
-      <key>keyboard_label</key><string>Keyboard layout:</string>
+      <key>keyboard_label</key><string>Usual keyboard:</string>
+      <key>keyboards_label</key><string>Keyboard languages (a key on the keyboard switches):</string>
       <key>word_suggestions</key><string>Word suggestions and next-word prediction</string>
       <key>swipe_typing</key><string>Swipe typing (glide over the letters)</string>
       <key>keyboard_text</key><string>Show what I type on the keyboard</string>
@@ -93,7 +94,8 @@
       <key>CosyVR Settings</key><string>CosyVR Ayarları...</string>
       <key>settings_title</key><string>CosyVR Ayarları</string>
       <key>language_label</key><string>CosyVR dili:</string>
-      <key>keyboard_label</key><string>Klavye düzeni:</string>
+      <key>keyboard_label</key><string>Varsayılan klavye:</string>
+      <key>keyboards_label</key><string>Klavye dilleri (klavyedeki dil tuşuyla değişir):</string>
       <key>word_suggestions</key><string>Kelime önerileri ve sonraki kelime tahmini</string>
       <key>swipe_typing</key><string>Kaydırarak yazma (harflerin üzerinden kaydır)</string>
       <key>keyboard_text</key><string>Yazılanı klavye üzerinde göster</string>
@@ -166,7 +168,8 @@
       <key>CosyVR Settings</key><string>CosyVR parametrləri...</string>
       <key>settings_title</key><string>CosyVR parametrləri</string>
       <key>language_label</key><string>CosyVR dili:</string>
-      <key>keyboard_label</key><string>Klaviatura düzümü:</string>
+      <key>keyboard_label</key><string>Standart klaviatura:</string>
+      <key>keyboards_label</key><string>Klaviatura dilləri (klaviaturadakı düymə ilə dəyişir):</string>
       <key>word_suggestions</key><string>Söz təklifləri və növbəti söz proqnozu</string>
       <key>swipe_typing</key><string>Sürüşdürərək yazma (hərflərin üzərindən sürüşdür)</string>
       <key>keyboard_text</key><string>Yazılanı klaviaturanın üzərində göstər</string>
@@ -239,7 +242,8 @@
       <key>CosyVR Settings</key><string>CosyVR-indstillinger...</string>
       <key>settings_title</key><string>CosyVR-indstillinger</string>
       <key>language_label</key><string>CosyVR-sprog:</string>
-      <key>keyboard_label</key><string>Tastaturlayout:</string>
+      <key>keyboard_label</key><string>Standardtastatur:</string>
+      <key>keyboards_label</key><string>Tastatursprog (skiftes med en tast på tastaturet):</string>
       <key>word_suggestions</key><string>Ordforslag og forudsigelse af næste ord</string>
       <key>swipe_typing</key><string>Swipe-skrivning (glid hen over bogstaverne)</string>
       <key>keyboard_text</key><string>Vis det, jeg skriver, på tastaturet</string>
@@ -312,7 +316,8 @@
       <key>CosyVR Settings</key><string>CosyVR-Einstellungen...</string>
       <key>settings_title</key><string>CosyVR-Einstellungen</string>
       <key>language_label</key><string>CosyVR-Sprache:</string>
-      <key>keyboard_label</key><string>Tastaturlayout:</string>
+      <key>keyboard_label</key><string>Standardtastatur:</string>
+      <key>keyboards_label</key><string>Tastatursprachen (Wechsel mit einer Taste):</string>
       <key>word_suggestions</key><string>Wortvorschläge und Vorhersage des nächsten Worts</string>
       <key>swipe_typing</key><string>Wischtippen (über die Buchstaben gleiten)</string>
       <key>keyboard_text</key><string>Geschriebenes auf der Tastatur anzeigen</string>
@@ -385,7 +390,8 @@
       <key>CosyVR Settings</key><string>Ajustes de CosyVR...</string>
       <key>settings_title</key><string>Ajustes de CosyVR</string>
       <key>language_label</key><string>Idioma de CosyVR:</string>
-      <key>keyboard_label</key><string>Distribución del teclado:</string>
+      <key>keyboard_label</key><string>Teclado habitual:</string>
+      <key>keyboards_label</key><string>Idiomas del teclado (se cambian con una tecla):</string>
       <key>word_suggestions</key><string>Sugerencias de palabras y predicción de la siguiente</string>
       <key>swipe_typing</key><string>Escritura deslizando (desliza sobre las letras)</string>
       <key>keyboard_text</key><string>Mostrar lo que escribo en el teclado</string>
@@ -458,7 +464,8 @@
       <key>CosyVR Settings</key><string>Paramètres CosyVR...</string>
       <key>settings_title</key><string>Paramètres CosyVR</string>
       <key>language_label</key><string>Langue de CosyVR :</string>
-      <key>keyboard_label</key><string>Disposition du clavier :</string>
+      <key>keyboard_label</key><string>Clavier par défaut :</string>
+      <key>keyboards_label</key><string>Langues du clavier (une touche permet d'en changer) :</string>
       <key>word_suggestions</key><string>Suggestions de mots et prédiction du mot suivant</string>
       <key>swipe_typing</key><string>Saisie par glissement (glisser sur les lettres)</string>
       <key>keyboard_text</key><string>Afficher ce que je tape sur le clavier</string>
@@ -531,7 +538,8 @@
       <key>CosyVR Settings</key><string>Impostazioni CosyVR...</string>
       <key>settings_title</key><string>Impostazioni CosyVR</string>
       <key>language_label</key><string>Lingua di CosyVR:</string>
-      <key>keyboard_label</key><string>Layout tastiera:</string>
+      <key>keyboard_label</key><string>Tastiera predefinita:</string>
+      <key>keyboards_label</key><string>Lingue della tastiera (si cambiano con un tasto):</string>
       <key>word_suggestions</key><string>Suggerimenti di parole e previsione della successiva</string>
       <key>swipe_typing</key><string>Scrittura a scorrimento (scorri sulle lettere)</string>
       <key>keyboard_text</key><string>Mostra sulla tastiera ciò che scrivo</string>
@@ -604,7 +612,8 @@
       <key>CosyVR Settings</key><string>Ustawienia CosyVR...</string>
       <key>settings_title</key><string>Ustawienia CosyVR</string>
       <key>language_label</key><string>Język CosyVR:</string>
-      <key>keyboard_label</key><string>Układ klawiatury:</string>
+      <key>keyboard_label</key><string>Domyślna klawiatura:</string>
+      <key>keyboards_label</key><string>Języki klawiatury (przełącza je klawisz):</string>
       <key>word_suggestions</key><string>Podpowiedzi słów i przewidywanie następnego słowa</string>
       <key>swipe_typing</key><string>Pisanie przesunięciem (przesuń po literach)</string>
       <key>keyboard_text</key><string>Pokazuj na klawiaturze to, co piszę</string>
@@ -677,7 +686,8 @@
       <key>CosyVR Settings</key><string>Configurações do CosyVR...</string>
       <key>settings_title</key><string>Configurações do CosyVR</string>
       <key>language_label</key><string>Idioma do CosyVR:</string>
-      <key>keyboard_label</key><string>Layout do teclado:</string>
+      <key>keyboard_label</key><string>Teclado padrão:</string>
+      <key>keyboards_label</key><string>Idiomas do teclado (uma tecla alterna entre eles):</string>
       <key>word_suggestions</key><string>Sugestões de palavras e previsão da próxima</string>
       <key>swipe_typing</key><string>Digitação deslizante (deslize sobre as letras)</string>
       <key>keyboard_text</key><string>Mostrar no teclado o que eu digito</string>
@@ -750,7 +760,8 @@
       <key>CosyVR Settings</key><string>Настройки CosyVR...</string>
       <key>settings_title</key><string>Настройки CosyVR</string>
       <key>language_label</key><string>Язык CosyVR:</string>
-      <key>keyboard_label</key><string>Раскладка клавиатуры:</string>
+      <key>keyboard_label</key><string>Основная клавиатура:</string>
+      <key>keyboards_label</key><string>Языки клавиатуры (переключаются клавишей):</string>
       <key>word_suggestions</key><string>Подсказки слов и предсказание следующего слова</string>
       <key>swipe_typing</key><string>Ввод свайпом (ведите по буквам)</string>
       <key>keyboard_text</key><string>Показывать набираемый текст на клавиатуре</string>
@@ -817,7 +828,8 @@
       <key>CosyVR Settings</key><string>CosyVR設定...</string>
       <key>settings_title</key><string>CosyVR設定</string>
       <key>language_label</key><string>CosyVRの言語:</string>
-      <key>keyboard_label</key><string>キーボード配列:</string>
+      <key>keyboard_label</key><string>既定のキーボード:</string>
+      <key>keyboards_label</key><string>キーボードの言語（キーで切り替え）:</string>
       <key>word_suggestions</key><string>単語の候補と次の単語の予測</string>
       <key>swipe_typing</key><string>スワイプ入力（文字の上をなぞる）</string>
       <key>keyboard_text</key><string>入力中の文字をキーボードに表示</string>
@@ -884,7 +896,8 @@
       <key>CosyVR Settings</key><string>CosyVR设置...</string>
       <key>settings_title</key><string>CosyVR设置</string>
       <key>language_label</key><string>CosyVR语言:</string>
-      <key>keyboard_label</key><string>键盘布局:</string>
+      <key>keyboard_label</key><string>默认键盘:</string>
+      <key>keyboards_label</key><string>键盘语言（用键盘上的按键切换）:</string>
       <key>word_suggestions</key><string>单词建议与下一个词预测</string>
       <key>swipe_typing</key><string>滑行输入（在字母上滑动）</string>
       <key>keyboard_text</key><string>在键盘上显示我输入的文字</string>

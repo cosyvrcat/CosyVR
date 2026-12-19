@@ -97,8 +97,8 @@ namespace
     // The step turns the settings offer, in degrees.
     const S32 SNAP_ANGLES[] = { 15, 30, 45, 90 };
 
-    // The CosyVR settings: CosyVR's language, the keyboard layout, word suggestions, the lasers and
-    // the panel on the left; turning, comfort, walking and height on the right.
+    // The CosyVR settings: CosyVR's language, the keyboard and the lasers on the left; turning,
+    // comfort, walking, height and the panel on the right.
     class LLFloaterCosyVRSettings : public LLFloater
     {
     public:
@@ -108,8 +108,18 @@ namespace
         {
             getChild<LLComboBox>("language")->setCommitCallback([](LLUICtrl* ctrl, const LLSD&)
                                                                 { gSavedSettings.setString("CosyVRLanguage", ctrl->getValue().asString()); });
-            getChild<LLComboBox>("keyboard_layout")->setCommitCallback([](LLUICtrl* ctrl, const LLSD&)
-                                                                       { gSavedSettings.setString("CosyVRKeyboardLayout", ctrl->getValue().asString()); });
+            getChild<LLComboBox>("keyboard_layout")->setCommitCallback([this](LLUICtrl* ctrl, const LLSD&)
+            {
+                gSavedSettings.setString("CosyVRKeyboardLayout", ctrl->getValue().asString());
+                showKeyboards();
+            });
+            for (const LLVRLanguage::Language& language : LLVRLanguage::all())
+            {
+                if (!language.keyboard.empty())
+                {
+                    getChild<LLCheckBoxCtrl>("keyboard_" + language.code)->setCommitCallback([this](LLUICtrl*, const LLSD&) { markKeyboards(); });
+                }
+            }
             getChild<LLComboBox>("vignette")->setCommitCallback([](LLUICtrl* ctrl, const LLSD&)
                                                                 { gSavedSettings.setS32("CosyVRVignette", ctrl->getValue().asInteger()); });
             getChild<LLComboBox>("laser_colour")->setCommitCallback([](LLUICtrl* ctrl, const LLSD&)
@@ -145,6 +155,7 @@ namespace
             setTitle(LLVRLanguage::text("settings_title"));
             getChild<LLTextBox>("language_label")->setText(LLVRLanguage::text("language_label"));
             getChild<LLTextBox>("keyboard_label")->setText(LLVRLanguage::text("keyboard_label"));
+            getChild<LLTextBox>("keyboards_label")->setText(LLVRLanguage::text("keyboards_label"));
             getChild<LLCheckBoxCtrl>("word_suggestions")->setLabel(LLVRLanguage::text("word_suggestions"));
             getChild<LLCheckBoxCtrl>("swipe_typing")->setLabel(LLVRLanguage::text("swipe_typing"));
             getChild<LLCheckBoxCtrl>("keyboard_text")->setLabel(LLVRLanguage::text("keyboard_text"));
@@ -219,9 +230,39 @@ namespace
             }
             language->setValue(gSavedSettings.getString("CosyVRLanguage"));
             layout->setValue(gSavedSettings.getString("CosyVRKeyboardLayout"));
+            showKeyboards();
         }
 
     private:
+        // The keyboard languages' boxes as LLVRLanguage::keyboards() has them; the usual one stays.
+        void showKeyboards()
+        {
+            const std::vector<const LLVRLanguage::Language*> keyboards = LLVRLanguage::keyboards();
+            for (const LLVRLanguage::Language& language : LLVRLanguage::all())
+            {
+                if (!language.keyboard.empty())
+                {
+                    LLCheckBoxCtrl* box = getChild<LLCheckBoxCtrl>("keyboard_" + language.code);
+                    box->set(std::find(keyboards.begin(), keyboards.end(), &language) != keyboards.end());
+                    box->setEnabled(&language != &LLVRLanguage::keyboard());
+                }
+            }
+        }
+
+        // And from the boxes into the setting.
+        void markKeyboards()
+        {
+            std::string codes;
+            for (const LLVRLanguage::Language& language : LLVRLanguage::all())
+            {
+                if (!language.keyboard.empty() && getChild<LLCheckBoxCtrl>("keyboard_" + language.code)->get())
+                {
+                    codes += (codes.empty() ? "" : ",") + language.code;
+                }
+            }
+            gSavedSettings.setString("CosyVRKeyboardLanguages", codes);
+        }
+
         // Measured, the height is the user's own from now on.
         void measureHeight()
         {
@@ -264,6 +305,21 @@ namespace LLVRLanguage
         static LLCachedControl<std::string> chosen(gSavedSettings, "CosyVRKeyboardLayout", "");
         const Language* language = std::string(chosen).empty() ? &current() : find(chosen);
         return language && !language->keyboard.empty() ? *language : english();
+    }
+
+    std::vector<const Language*> keyboards()
+    {
+        static LLCachedControl<std::string> chosen(gSavedSettings, "CosyVRKeyboardLanguages", "");
+        const std::string codes = ',' + (std::string(chosen).empty() ? current().code + ",en" : std::string(chosen)) + ',';
+        std::vector<const Language*> languages;
+        for (const Language& language : all())
+        {
+            if (!language.keyboard.empty() && (&language == &keyboard() || codes.find(',' + language.code + ',') != std::string::npos))
+            {
+                languages.push_back(&language);
+            }
+        }
+        return languages;
     }
 
     std::string text(const std::string& key)

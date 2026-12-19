@@ -78,6 +78,8 @@ ready-to-install viewer, see [Download](#download).
 - Haptic ticks as the laser crosses keys and buttons, and a firmer pulse on press.
 - A wrist menu: lift your left controller and look at it for quick buttons (panel, chat, settings, photo,
   recentre, fly / land / stand up). Panel, chat and settings each close again on a second press.
+- Your own date and time, written as your Windows writes them, in the middle of the panel's top
+  bar and above the wrist menu's buttons.
 - A chat-only mode that shows just the conversation window where it was on the full panel,
   together with any open script dialogs. Drag a window by its title bar to move it anywhere
   around you. A glowing dot shows unread messages (private chats only by default) and
@@ -105,7 +107,10 @@ ready-to-install viewer, see [Download](#download).
   field, low in front of you and tilted back, so you can type with your arms resting, as far
   away as you last dragged it.
 - A line above the suggestions shows what you are typing, so you need not look up from the
-  keys. It can be switched off.
+  keys. Press anywhere in it to put the cursor there. It can be switched off.
+- Writing in several languages: mark the ones you use in the CosyVR settings, and a key on the
+  keyboard goes through them. Each conversation opens in the language you last chose in it, or
+  in the one it is written in.
 - Word completion and next-word prediction, learned locally from what you write in private
   messages and nearby chat (your own lines in the 1:1 IM and nearby chat transcripts, and
   what you type there on the keyboard; groups and other people's lines are left out), over a
@@ -235,7 +240,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
-| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, and shows what you are typing in a line above the suggestions; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
+| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor; a clock on the panel and the wrist menu; the search boxes let you delete again; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
 | 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; [privacy policy](PRIVACY.md) |
 | 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
 | 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |

@@ -1565,6 +1565,17 @@
         <key>Value</key>
             <integer>1</integer>
         </map>
+    <key>CosyVRConversationKeyboards</key>
+        <map>
+            <key>Comment</key>
+            <string>CosyVR: the on-screen VR keyboard's layout last chosen in each conversation ("nearby", or the IM session's id: its code from cosyvr_languages.xml)</string>
+            <key>Persist</key>
+            <integer>1</integer>
+            <key>Type</key>
+            <string>LLSD</string>
+            <key>Value</key>
+            <map/>
+        </map>
     <key>FSCurrentAOState</key>
         <map>
             <key>Comment</key>

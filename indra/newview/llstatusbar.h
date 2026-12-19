@@ -191,6 +191,8 @@ private:
     void updateMenuSearchPosition(); // depends onto balance position
     void updateBalancePanelPosition();
     void updateOmnifilterPanelPosition();
+    S32 getParcelInfoLimit() const; // CosyVR
+    void updateVRClock();           // CosyVR
 
     class LLParcelChangeObserver;
 
@@ -323,6 +325,7 @@ public:
 
 private:
     LLTextBox   *mTextTime;
+    LLTextBox   *mVRClock = nullptr; // CosyVR: see updateVRClock()
     LLTextBox   *mFPSText; // <FS:Ansariel> FIRE-14482: Show FPS in status bar
 
     LLStatGraph *mSGBandwidth;

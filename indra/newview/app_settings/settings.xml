@@ -18009,7 +18009,18 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>CosyVRKeyboardLayout</key>
     <map>
       <key>Comment</key>
-      <string>CosyVR: layout of the on-screen VR keyboard (code from cosyvr_languages.xml); empty follows CosyVRLanguage</string>
+      <string>CosyVR: usual layout of the on-screen VR keyboard (code from cosyvr_languages.xml); empty follows CosyVRLanguage. Conversations keep their own, see CosyVRKeyboardLanguages</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>CosyVRKeyboardLanguages</key>
+    <map>
+      <key>Comment</key>
+      <string>CosyVR: the languages the on-screen VR keyboard's language key goes through (codes from cosyvr_languages.xml, "tr,en"), CosyVRKeyboardLayout always among them; empty: CosyVRLanguage and English</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>

@@ -7,8 +7,8 @@
  * has the keyboard focus, like the real keyboard, and suggests word completions and the
  * next word, learned from what the user wrote in private messages and nearby chat (the chat
  * logs, and typing here, kept between logins), each keyboard language apart, over that
- * language's word list. The letters come from the layout chosen in the CosyVR settings (see
- * llvrlanguage.h).
+ * language's word list. The letters come from the layouts chosen in the CosyVR settings (see
+ * llvrlanguage.h): each conversation opens in the one last used in it, see followConversation().
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
  * CosyVR Viewer, following the P373R VR Mod's approach. LGPL 2.1, see LICENSE.
@@ -23,6 +23,7 @@
 
 #include <future>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -36,7 +37,7 @@ public:
     static const S32 HANDLE_Y = 25;              // middle of the drag handle below the keys
 
     // What lies at a point of the image.
-    enum EPart { NONE, BODY, KEY, SUGGESTION, HANDLE };
+    enum EPart { NONE, BODY, KEY, SUGGESTION, HANDLE, LINE }; // LINE: the line of text
     struct Hit
     {
         EPart part = NONE;
@@ -57,9 +58,10 @@ public:
     void draw(const Hit hover[2], const LLColor4& trail) const;
 
     // Trigger pressed on a key or suggestion: typed, typed and repeats while held
-    // (backspace), or the settings key, which the caller answers.
+    // (backspace), or the settings key, which the caller answers. On the line of text: puts
+    // the text cursor at `x` (image pixels).
     enum EPress { TYPED, REPEATS, SETTINGS };
-    EPress press(const Hit& hit);
+    EPress press(const Hit& hit, S32 x = 0);
 
     // Swipe typing (CosyVRSwipeTyping): the trigger pressed on a letter starts a swipe instead
     // of typing it (true); the laser's points (image pixels) follow while it is held; on the
@@ -89,6 +91,9 @@ private:
     void saveTyped();
     void refreshSuggestions();
     void drawText() const;
+    void scrollLine();
+    void followConversation();
+    void nextLanguage();
 
     S32 mPage = 0;          // 0 letters, 1 digits and symbols
     bool mShift = false, mCapsLock = false;
@@ -106,6 +111,9 @@ private:
     std::string mDictionaryCode; // whose it is
     LLWString mLine;        // the line of the focused field's text the cursor is in, and where in it
     S32 mLineCursor = 0;
+    S32 mLineStart = 0;     // where that line begins in the text
+    S32 mLineFirst = 0;     // its first character shown, see scrollLine()
+    std::optional<std::string> mConversation; // the one the layout was chosen for, see followConversation()
     LLWString mWord;        // the word before the text cursor, as typed
     std::string mPrevious;  // the word before that in the same sentence, lower case; or empty
     std::string mContext;   // what mSuggestions were worked out for

@@ -343,8 +343,9 @@ namespace
     const S32 ARC_STEPS = 80;
     const F32 ARC_FLAT = 0.7f;    // a surface is stood on when its normal is this close to straight up
     const F32 ARC_RING = 0.35f;   // metres, the landing ring
-    // Wrist menu: an image of 2 x 3 buttons over the other hand, while its face is turned to the eyes.
-    const S32 WRIST_WIDTH = 480, WRIST_HEIGHT = 360; // image pixels
+    // Wrist menu: an image of 2 x 3 buttons under a clock, over the other hand, while its face is turned to the eyes.
+    const S32 WRIST_KEYS = 360, WRIST_CLOCK = 44;                         // image pixels, the buttons' height and the clock's
+    const S32 WRIST_WIDTH = 480, WRIST_HEIGHT = WRIST_KEYS + WRIST_CLOCK;
     const F32 WRIST_SIZE = 0.15f;                     // metres wide
     // (Sinan: at 35 degrees and 0.55 it came up as the hand rested; it should take a lift.)
     const F32 WRIST_SEEN = 25.f * DEG_TO_RAD, WRIST_KEPT = 50.f * DEG_TO_RAD; // off the line of sight to show it, and to keep it
@@ -354,8 +355,44 @@ namespace
     const char* const WRIST_TEXTS[WRIST_ITEMS] = { "wrist_panel", "wrist_chat", "wrist_settings", "wrist_screenshot", "wrist_recenter", "wrist_fly" };
     LLRect wristItemRect(S32 item) // image pixels, two columns, from the top
     {
-        const S32 w = WRIST_WIDTH / 2, h = WRIST_HEIGHT / 3, col = item % 2, row = item / 2;
-        return LLRect(col * w + 8, WRIST_HEIGHT - row * h - 8, (col + 1) * w - 8, WRIST_HEIGHT - (row + 1) * h + 8);
+        const S32 w = WRIST_WIDTH / 2, h = WRIST_KEYS / 3, col = item % 2, row = item / 2;
+        return LLRect(col * w + 8, WRIST_KEYS - row * h - 8, (col + 1) * w - 8, WRIST_KEYS - (row + 1) * h + 8);
+    }
+    // Text in the middle of a part of the wrist menu's image.
+    void wristText(const std::string& utf8, const LLRect& r)
+    {
+        const LLWString text = utf8str_to_wstring(utf8);
+        const LLFontGL* font = LLFontGL::getFontSansSerifHuge();
+        if (font && font->getWidthF32(text.c_str()) * LLFontGL::sScaleX > r.getWidth() - 12.f)
+        {
+            font = LLFontGL::getFontSansSerif(); // a long word in some languages
+        }
+        if (font)
+        {
+            // Fonts take UI units, which the UI scale turns into pixels.
+            font->render(text, 0, r.getCenterX() / LLFontGL::sScaleX, r.getCenterY() / LLFontGL::sScaleY,
+                         LLColor4(0.93f, 0.94f, 0.96f, 1.f), LLFontGL::HCENTER, LLFontGL::VCENTER);
+        }
+    }
+
+    // Windows' long date pattern ("dddd, MMMM d, yyyy") without the weekday.
+    std::wstring withoutWeekday(std::wstring pattern)
+    {
+        const size_t at = pattern.find(L"dddd");
+        if (at != std::wstring::npos)
+        {
+            pattern.erase(at, 4);
+            const size_t next = pattern.find_first_not_of(L" ,", at);
+            if (next == std::wstring::npos) // it was the last: what led to it goes too
+            {
+                pattern.erase(pattern.find_last_not_of(L" ,") + 1);
+            }
+            else
+            {
+                pattern.erase(at, next - at);
+            }
+        }
+        return pattern;
     }
     // CosyVRPanelFollow: the panel glides back once the eyes are this far off it, until it is this near.
     // The whole panel: no sooner than this far past its own edge, so its edges and corners can
@@ -1271,6 +1308,8 @@ bool LLViewerVR::hitCylinder(const float centre[3], const float rot[4], F32 widt
 // is met in its middle looking along -X.
 void LLViewerVR::checkCurve()
 {
+    llassert_always(withoutWeekday(L"dddd, MMMM d, yyyy") == L"MMMM d, yyyy" && withoutWeekday(L"d MMMM yyyy dddd") == L"d MMMM yyyy"
+                    && withoutWeekday(L"yyyy. MMMM d., dddd") == L"yyyy. MMMM d." && withoutWeekday(L"d. MMMM yyyy") == L"d. MMMM yyyy"); // clockText()
     const float rot[4] = { 0.f, 0.f, 0.f, 1.f }, eyes[3] = { 0.f, 0.f, 0.f };
     const float centre[3] = { 0.f, 0.f, -1.f }, ahead[3] = { 0.f, 0.f, -1.f };
     const F32 width = 1.8f, height = 0.9f, a = 20.f * DEG_TO_RAD;
@@ -1880,19 +1919,9 @@ void LLViewerVR::drawWrist(ShotLayer* shot)
             {
                 key = sitting ? "wrist_stand" : gAgent.getFlying() ? "wrist_land" : "wrist_fly";
             }
-            const LLWString text = utf8str_to_wstring(LLVRLanguage::text(key));
-            const LLFontGL* font = LLFontGL::getFontSansSerifHuge();
-            if (font && font->getWidthF32(text.c_str()) * LLFontGL::sScaleX > r.getWidth() - 12.f)
-            {
-                font = LLFontGL::getFontSansSerif(); // a long word in some languages
-            }
-            if (font)
-            {
-                // Fonts take UI units, which the UI scale turns into pixels.
-                font->render(text, 0, r.getCenterX() / LLFontGL::sScaleX, r.getCenterY() / LLFontGL::sScaleY,
-                             LLColor4(0.93f, 0.94f, 0.96f, 1.f), LLFontGL::HCENTER, LLFontGL::VCENTER);
-            }
+            wristText(LLVRLanguage::text(key), r);
         }
+        wristText(clockText(), LLRect(0, WRIST_HEIGHT, WRIST_WIDTH, WRIST_KEYS - 8));
         if (mWristX >= 0) // the laser is on it
         {
             gl_rect_2d(mWristX - 6, mWristY + 6, mWristX + 6, mWristY - 6, LLColor4::black);
@@ -1914,6 +1943,25 @@ void LLViewerVR::drawWrist(ShotLayer* shot)
         shot->height_m = height_m;
     }
     mBackend.endUI(mWristCentre, mWristRot, WRIST_SIZE, height_m);
+}
+
+std::string LLViewerVR::clockText()
+{
+    static SYSTEMTIME shown = {};
+    static std::string text;
+    SYSTEMTIME now;
+    GetLocalTime(&now);
+    now.wMilliseconds = 0;
+    if (memcmp(&now, &shown, sizeof(now)) != 0) // once a second, not every frame
+    {
+        shown = now;
+        wchar_t pattern[80] = L"", date[80] = L"", time[80] = L"";
+        GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SLONGDATE, pattern, (int)std::size(pattern));
+        GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &now, withoutWeekday(pattern).c_str(), date, (int)std::size(date), nullptr);
+        GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &now, nullptr, time, (int)std::size(time));
+        text = ll_convert_wide_to_string(date) + ", " + ll_convert_wide_to_string(time);
+    }
+    return text;
 }
 
 // Trigger on a wrist menu item.
@@ -2998,7 +3046,7 @@ void LLViewerVR::pressKeyboard(S32 hand)
     }
     else
     {
-        const LLVRKeyboard::EPress result = mKeyboard.press(hit);
+        const LLVRKeyboard::EPress result = mKeyboard.press(hit, mKeyboardX[hand]);
         if (result == LLVRKeyboard::REPEATS)
         {
             mRepeatHand = hand;

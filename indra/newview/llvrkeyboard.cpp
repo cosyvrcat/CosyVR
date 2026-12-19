@@ -23,6 +23,8 @@
 #include "llfocusmgr.h"
 #include "llfontgl.h"
 #include "llframetimer.h"
+#include "llimview.h"
+#include "llinstantmessage.h"
 #include "llkeyboard.h"
 #include "lllineeditor.h"
 #include "llrender.h"
@@ -44,7 +46,7 @@
 
 namespace
 {
-    enum EAction { TEXT, SPACE, BACKSPACE, ENTER, SHIFT, PAGE, HIDE, GEAR, GAP };
+    enum EAction { TEXT, SPACE, BACKSPACE, ENTER, SHIFT, PAGE, HIDE, GEAR, LANGUAGE, GAP };
     struct KeyDef { std::string text; F32 width; EAction action; };
     typedef std::vector<std::vector<KeyDef>> rows_t;
 
@@ -67,8 +69,9 @@ namespace
 
     // A layout's three rows of letters with backspace, enter, shift, comma and full stop
     // around them. Letters are one unit wide, narrower when a row holds too many; what is
-    // left of a row goes to its indent and its keys at the ends.
-    rows_t letterRows(const std::vector<std::string>& layout)
+    // left of a row goes to its indent and its keys at the ends. `code`, if any, goes on the key
+    // that changes the language, which takes its room from the space bar.
+    rows_t letterRows(const std::vector<std::string>& layout, std::string code)
     {
         LLWString letters[3];
         for (size_t row = 0; row < 3 && row < layout.size(); ++row)
@@ -115,6 +118,12 @@ namespace
             }
         }
         rows[3] = LETTERS_BOTTOM_ROW;
+        if (!code.empty())
+        {
+            LLStringUtil::toUpper(code);
+            rows[3][2].width -= 1.f;
+            rows[3].insert(rows[3].begin() + 2, { code, 1, LANGUAGE });
+        }
         return rows;
     }
 
@@ -164,6 +173,8 @@ namespace
     // The keys as laid out for the current layout; one keyboard is shown at a time.
     std::vector<KeyBox> sBoxes[2];
     std::string sLayout;              // the layout sBoxes[0] was built for
+    bool sLanguageKey = false;        // and whether with the key that changes it
+    std::string sChosen;              // the layout chosen where one writes now, empty: the usual, see followConversation()
     std::atomic<bool> sTurkic{ false }; // isTurkic(sLayout)
 
     bool isTurkic(const std::string& code) // Turkish and Azerbaijani case dotted and dotless i apart
@@ -189,20 +200,59 @@ namespace
         }
     }
 
+    // The layout shown: the one chosen where one writes now, while it is one of the user's.
+    const LLVRLanguage::Language& currentLayout(const std::vector<const LLVRLanguage::Language*>& keyboards)
+    {
+        for (const LLVRLanguage::Language* keyboard : keyboards)
+        {
+            if (keyboard->code == sChosen)
+            {
+                return *keyboard;
+            }
+        }
+        return LLVRLanguage::keyboard();
+    }
+
     const std::vector<KeyBox>& keyBoxes(S32 page)
     {
         if (sBoxes[1].empty())
         {
             layOut(SYMBOL_ROWS, sBoxes[1]);
         }
-        const LLVRLanguage::Language& layout = LLVRLanguage::keyboard();
-        if (layout.code != sLayout || sBoxes[0].empty())
+        const std::vector<const LLVRLanguage::Language*> keyboards = LLVRLanguage::keyboards();
+        const LLVRLanguage::Language& layout = currentLayout(keyboards);
+        const bool several = keyboards.size() > 1;
+        if (layout.code != sLayout || several != sLanguageKey || sBoxes[0].empty())
         {
             sLayout = layout.code;
+            sLanguageKey = several;
             sTurkic = isTurkic(sLayout);
-            layOut(letterRows(layout.keyboard), sBoxes[0]);
+            layOut(letterRows(layout.keyboard, several ? sLayout : std::string()), sBoxes[0]);
         }
         return sBoxes[page];
+    }
+
+    LLRectf lineRect()
+    {
+        return LLRectf(MARGIN, TEXT_TOP, LLVRKeyboard::WIDTH - MARGIN, TEXT_BOTTOM);
+    }
+
+    // The line of text's font, the largest that fits its row (the UI scale sizes them all), and
+    // where the text goes in it. Fonts take UI units, which the UI scale turns into pixels.
+    const LLFontGL* lineFont(F32& left, F32& width)
+    {
+        left = (lineRect().mLeft + KEY_RADIUS) / LLFontGL::sScaleX;
+        width = (lineRect().getWidth() - 2.f * KEY_RADIUS) / LLFontGL::sScaleX;
+        const LLFontGL* font = nullptr;
+        for (const LLFontGL* candidate : { LLFontGL::getFontSansSerifHuge(), LLFontGL::getFontSansSerifBig(), LLFontGL::getFontSansSerif() })
+        {
+            font = candidate ? candidate : font;
+            if (font && font->getLineHeight() * LLFontGL::sScaleY <= LLVRKeyboard::TEXT_ROW)
+            {
+                break;
+            }
+        }
+        return font;
     }
 
     LLRectf suggestionRect(S32 slot)
@@ -342,6 +392,17 @@ namespace
     std::string wordList(const std::string& code)
     {
         return gDirUtilp->getExpandedFilename(LL_PATH_APP_SETTINGS, "cosyvr_words", code + ".txt");
+    }
+
+    // The word lists' paths for LanguageGuess, by language; Azerbaijani has Turkish's, see there.
+    std::map<std::string, std::string> wordLists(const std::vector<const LLVRLanguage::Language*>& languages)
+    {
+        std::map<std::string, std::string> lists;
+        for (const LLVRLanguage::Language* language : languages)
+        {
+            lists[language->code] = wordList(language->code == "az" ? "tr" : language->code);
+        }
+        return lists;
     }
 
     // Worker thread: a language's word list, one word a line, most frequent first: each
@@ -503,6 +564,23 @@ namespace
         std::map<std::string, std::unordered_map<std::string, U32>> mLists;
     };
 
+    // Worker thread.
+    LanguageGuess loadGuess(std::map<std::string, std::string> lists)
+    {
+        LanguageGuess guess;
+        for (const auto& list : lists)
+        {
+            guess.add(list.first, loadDictionary(list.second));
+        }
+        return guess;
+    }
+
+    // For the languages of LLVRLanguage::keyboards(), which it was loaded for: what language a
+    // conversation is in, see followConversation().
+    LanguageGuess sGuess;
+    std::future<LanguageGuess> sGuessLoading;
+    std::string sGuessFor;
+
     // The texts of one conversation, each into the language it is in: the conversation's own
     // unless it clearly is another. `usual` is for a conversation that does not tell either.
     void countByLanguage(const std::vector<LLWString>& texts, const LanguageGuess& guess, const std::string& usual,
@@ -557,11 +635,7 @@ namespace
                                                                                 std::map<std::string, std::string> lists, std::string usual)
     {
         namespace fs = std::filesystem;
-        LanguageGuess guess;
-        for (const auto& list : lists)
-        {
-            guess.add(list.first, loadDictionary(list.second));
-        }
+        const LanguageGuess guess = loadGuess(lists);
         LLVRKeyboard::by_language_t learned;
         std::error_code error;
         std::vector<fs::directory_entry> logs;
@@ -622,27 +696,66 @@ namespace
         return { learned, typed };
     }
 
-    // The keyboard types what it learns from: a private message, that is a conversation with
-    // one other avatar, or nearby chat (its window's text field, or the chat bar).
-    bool learnsHere()
+    // The conversation the focused field writes into. `key`: what its language is kept under,
+    // "nearby" or the IM session's id, which with one other avatar or a group is the same each
+    // time; empty for a field of no conversation. `learns`: what is typed there is learned from: a
+    // private message, that is a conversation with one other avatar, or nearby chat (its
+    // window's text field, or the chat bar).
+    struct Conversation { std::string key; LLUUID session; bool learns = false; };
+    Conversation conversation()
     {
+        Conversation here;
         LLView* focus = dynamic_cast<LLView*>(gFocusMgr.getKeyboardFocus());
-        if (dynamic_cast<FSNearbyChatControl*>(focus))
-        {
-            return true;
-        }
-        for (LLView* view = focus; view; view = view->getParent())
+        here.learns = dynamic_cast<FSNearbyChatControl*>(focus) != nullptr;
+        for (LLView* view = focus; view && !here.learns; view = view->getParent())
         {
             if (const FSFloaterIM* im = dynamic_cast<const FSFloaterIM*>(view))
             {
-                return im->isP2PSessionType();
+                here.session = im->getSessionID();
+                here.key = here.session.asString();
+                here.learns = im->isP2PSessionType();
+                return here;
             }
             if (FSFloaterNearbyChat* nearby = dynamic_cast<FSFloaterNearbyChat*>(view))
             {
-                return nearby->getChatBox() == focus;
+                here.learns = nearby->getChatBox() == focus;
+                break;
             }
         }
-        return false;
+        here.key = here.learns ? "nearby" : "";
+        return here;
+    }
+
+    bool learnsHere()
+    {
+        return conversation().learns;
+    }
+
+    // gSavedPerAccountSettings: the layout chosen in each conversation, by Conversation::key.
+    const char* const CONVERSATION_KEYBOARDS = "CosyVRConversationKeyboards";
+
+    // The language of an IM session's newest messages, the ones read from its log too, whoever
+    // wrote them; `usual` when they do not tell. Nothing is learned from them.
+    std::string sessionLanguage(const LLUUID& session_id, const std::string& usual)
+    {
+        LanguageGuess::scores_t total;
+        S32 left = 50;
+        if (const LLIMModel::LLIMSession* session = LLIMModel::getInstance()->findIMSession(session_id))
+        {
+            for (const LLSD& message : session->mMsgs) // the newest first
+            {
+                const std::string text = message["message"].asString();
+                if (message["from"].asString() != SYSTEM_FROM && text.find("://") == std::string::npos) // a link's words are English
+                {
+                    LanguageGuess::addTo(total, sGuess.score(utf8str_to_wstring(text)));
+                }
+                if (--left <= 0)
+                {
+                    break;
+                }
+            }
+        }
+        return LanguageGuess::best(total, usual);
     }
 
     // A message to a script's channel ("/1 menu"): not something said.
@@ -688,6 +801,42 @@ namespace
             return true;
         }
         return false;
+    }
+
+    // Puts the focused text field's cursor at `pos` of its text, with nothing selected.
+    void setFocusedCursor(S32 pos)
+    {
+        LLFocusableElement* focus = gFocusMgr.getKeyboardFocus();
+        if (LLLineEditor* line = dynamic_cast<LLLineEditor*>(focus))
+        {
+            line->deselect();
+            line->setCursor(pos);
+        }
+        else if (LLTextEditor* editor = dynamic_cast<LLTextEditor*>(focus))
+        {
+            editor->deselect();
+            editor->setCursorPos(pos);
+        }
+    }
+
+    // The word before `cursor`, as typed.
+    LLWString wordBefore(const LLWString& text, S32 cursor)
+    {
+        const S32 end = llclamp(cursor, 0, (S32)text.size());
+        S32 start = end;
+        while (start > 0 && isLetter(text[start - 1]))
+        {
+            --start;
+        }
+        return text.substr(start, end - start);
+    }
+
+    // As from the real keyboard, whose last key the fields look at: a combo box took a deleted
+    // letter for a typed one and put its suggestion back (Sinan: the search would not delete).
+    void sendKey(KEY key)
+    {
+        gKeyboard->setCurrentKey(key);
+        gViewerWindow->handleKey(key, MASK_NONE);
     }
 
     // Drawing in image pixels. Untextured, in the current 2D projection.
@@ -892,6 +1041,11 @@ LLVRKeyboard::Hit LLVRKeyboard::hitAt(S32 px, S32 py) const
     {
         return hit;
     }
+    if (height() > HEIGHT && lineRect().pointInRect(x, y))
+    {
+        hit.part = LINE;
+        return hit;
+    }
     for (S32 slot = 0; slot < 3; ++slot)
     {
         if (suggestionRect(slot).pointInRect(x, y))
@@ -920,34 +1074,49 @@ LLVRKeyboard::Hit LLVRKeyboard::hitAt(S32 px, S32 py) const
     return hit;
 }
 
-// The text being typed, above the suggestions: the line the cursor is in, its end (up to the
-// cursor) when it is too long.
+// Which part of a line of text too long for its row shows: it stays put while the cursor moves
+// about in it, and goes along when the cursor comes near an end past which there is more. So
+// one can press on any letter, and reach the rest by pressing near the end.
+void LLVRKeyboard::scrollLine()
+{
+    F32 left = 0.f, width = 0.f;
+    const LLFontGL* font = lineFont(left, width);
+    const S32 size = (S32)mLine.size();
+    if (!font || size == 0 || mLineCursor == 0)
+    {
+        mLineFirst = 0;
+        return;
+    }
+    const F32 beside = width / 4.f; // kept in view on that side of the cursor
+    const llwchar* text = mLine.c_str();
+    auto ending = [&](F32 room, S32 end) { return font->firstDrawableChar(text, room, size, end - 1); };
+    mLineFirst = llclamp(mLineFirst, 0, ending(width, size)); // no empty room after the text's end
+    const F32 before = mLineCursor > mLineFirst ? font->getWidthF32(text, mLineFirst, mLineCursor - mLineFirst) : 0.f;
+    if (mLineFirst > 0 && before < beside)
+    {
+        mLineFirst = ending(beside, mLineCursor);
+    }
+    else if (before > width - (mLineCursor < size ? beside : 0.f))
+    {
+        mLineFirst = llmin(ending(mLineCursor < size ? width - beside : width, mLineCursor), ending(width, size));
+    }
+}
+
+// The text being typed, above the suggestions: the line the cursor is in.
 void LLVRKeyboard::drawText() const
 {
     const LLColor4 text_color(0.93f, 0.94f, 0.96f, 1.f);
-    const LLRectf row(MARGIN, TEXT_TOP, WIDTH - MARGIN, TEXT_BOTTOM);
+    const LLRectf row = lineRect();
     roundedRect(row, KEY_RADIUS, LLColor4(0.04f, 0.045f, 0.055f, 1.f));
-    // The largest font that fits the row: the UI scale sizes them all.
-    const LLFontGL* font = nullptr;
-    for (const LLFontGL* candidate : { LLFontGL::getFontSansSerifHuge(), LLFontGL::getFontSansSerifBig(), LLFontGL::getFontSansSerif() })
-    {
-        font = candidate ? candidate : font;
-        if (font && font->getLineHeight() * LLFontGL::sScaleY <= TEXT_ROW)
-        {
-            break;
-        }
-    }
+    F32 left = 0.f, width = 0.f;
+    const LLFontGL* font = lineFont(left, width);
     if (!font)
     {
         return;
     }
-    // Fonts take UI units, which the UI scale turns into pixels.
-    const F32 left = (row.mLeft + KEY_RADIUS) / LLFontGL::sScaleX, width = (row.getWidth() - 2.f * KEY_RADIUS) / LLFontGL::sScaleX;
-    const S32 size = (S32)mLine.size();
-    const S32 first = mLineCursor > 0 ? font->firstDrawableChar(mLine.c_str(), width, size, mLineCursor - 1) : 0;
-    font->render(mLine, first, left, row.getCenterY() / LLFontGL::sScaleY, text_color, LLFontGL::LEFT, LLFontGL::VCENTER,
+    font->render(mLine, mLineFirst, left, row.getCenterY() / LLFontGL::sScaleY, text_color, LLFontGL::LEFT, LLFontGL::VCENTER,
                  LLFontGL::NORMAL, LLFontGL::NO_SHADOW, S32_MAX, (S32)width);
-    const F32 cursor = (left + font->getWidthF32(mLine.c_str(), first, mLineCursor - first)) * LLFontGL::sScaleX;
+    const F32 cursor = (left + font->getWidthF32(mLine.c_str(), mLineFirst, mLineCursor - mLineFirst)) * LLFontGL::sScaleX;
     roundedRect(LLRectf(cursor, row.mTop - 5.f, cursor + 3.f, row.mBottom + 5.f), 1.f, LLColor4(0.3f, 0.6f, 1.f, 1.f));
 }
 
@@ -998,7 +1167,7 @@ void LLVRKeyboard::draw(const Hit hover[2], const LLColor4& trail) const
         }
         roundedRect(r, KEY_RADIUS, color);
 
-        if (key.action == TEXT || key.action == PAGE)
+        if (key.action == TEXT || key.action == PAGE || key.action == LANGUAGE)
         {
             LLWString text = utf8str_to_wstring(key.text);
             if (key.action == TEXT && mPage == 0 && text.size() == 1 && (mShift || mCapsLock))
@@ -1223,22 +1392,48 @@ S32 LLVRKeyboard::swipeWords(const std::vector<LLVector2>& path, LLWString out[3
     return (S32)count;
 }
 
-LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
+LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
 {
+    if (hit.part == LINE)
+    {
+        F32 left = 0.f, width = 0.f;
+        if (const LLFontGL* font = lineFont(left, width))
+        {
+            setFocusedCursor(mLineStart + mLineFirst
+                             + font->charFromPixelOffset(mLine.c_str(), mLineFirst, x / LLFontGL::sScaleX - left, width));
+        }
+        return TYPED;
+    }
     if (hit.part == SUGGESTION && hit.index >= 0 && hit.index < 3 && !mSuggestions[hit.index].empty())
     {
         // Replace the word being typed by the suggestion, as typed keys would; just after a
         // swipe, the word it typed (see update()).
         const LLWString word = mSuggestions[hit.index];
         const bool swiped = !mSwiped.empty(); // the word before the cursor is then the one replaced
-        const size_t typed = swiped ? mSwiped.size() : mWord.size();
+        size_t typed = swiped ? mSwiped.size() : mWord.size();
         mSwiped.clear();
         mContext.clear();
+        LLWString text;
+        S32 cursor = 0;
+        const LLEditMenuHandler* field = dynamic_cast<LLEditMenuHandler*>(gFocusMgr.getKeyboardFocus());
+        if (field && field->canDeselect()) // text is selected: the first backspace takes that, not a letter
+        {
+            sendKey(KEY_BACKSPACE);
+            typed = focusedText(text, cursor) ? wordBefore(text, cursor).size() : 0;
+        }
         for (size_t i = 0; i < typed; ++i)
         {
-            gViewerWindow->handleKey(KEY_BACKSPACE, MASK_NONE);
+            sendKey(KEY_BACKSPACE);
         }
-        type(word + LLWString(1, ' '));
+        type(word);
+        if (focusedText(text, cursor) && cursor < (S32)text.size() && text[cursor] == ' ')
+        {
+            setFocusedCursor(cursor + 1); // in the middle of a text the space is there
+        }
+        else
+        {
+            type(LLWString(1, ' '));
+        }
         if (learnsHere())
         {
             const std::string key = wordKey(word);
@@ -1275,7 +1470,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
         type(LLWString(1, ' '));
         break;
     case BACKSPACE:
-        gViewerWindow->handleKey(KEY_BACKSPACE, MASK_NONE);
+        sendKey(KEY_BACKSPACE);
         return REPEATS;
     case ENTER:
     {
@@ -1286,7 +1481,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
             learnText(text, 1); // what the user writes is what they will write again
             saveTyped();
         }
-        gViewerWindow->handleKey(KEY_RETURN, MASK_NONE);
+        sendKey(KEY_RETURN);
         break;
     }
     case SHIFT:
@@ -1312,6 +1507,9 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
         break;
     case GEAR:
         return SETTINGS;
+    case LANGUAGE:
+        nextLanguage();
+        break;
     case GAP:
         break;
     }
@@ -1320,6 +1518,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit)
 
 void LLVRKeyboard::type(const LLWString& text)
 {
+    gKeyboard->setCurrentKey(KEY_NONE); // not a backspace sent before, see sendKey()
     for (llwchar c : text)
     {
         gViewerWindow->handleUnicodeChar(c, MASK_NONE);
@@ -1364,7 +1563,69 @@ void LLVRKeyboard::reset()
     mShift = mCapsLock = mSwiping = false;
     mTrail.clear();
     mSwiped.clear();
+    mConversation.reset();
     saveTyped();
+}
+
+// Each conversation in the language it is written in (Sinan: English to one friend, Turkish to
+// another, without changing the layout every time). As the keyboard comes up in a conversation,
+// or the focus goes to another: the layout last chosen there with the language key; before any
+// was, the one its messages are in, by the word lists; otherwise the usual layout, as in fields
+// of no conversation. Never while one writes: the keys would move under the laser.
+void LLVRKeyboard::followConversation()
+{
+    const std::vector<const LLVRLanguage::Language*> keyboards = LLVRLanguage::keyboards();
+    std::string codes;
+    for (const LLVRLanguage::Language* keyboard : keyboards)
+    {
+        codes += keyboard->code + ',';
+    }
+    if (keyboards.size() > 1 && codes != sGuessFor && !sGuessLoading.valid())
+    {
+        sGuessFor = codes;
+        sGuessLoading = std::async(std::launch::async, loadGuess, wordLists(keyboards));
+    }
+    if (sGuessLoading.valid() && sGuessLoading.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+    {
+        sGuess = sGuessLoading.get();
+    }
+    const Conversation here = conversation();
+    if (mConversation && *mConversation == here.key)
+    {
+        return;
+    }
+    const LLSD kept = gSavedPerAccountSettings.getLLSD(CONVERSATION_KEYBOARDS);
+    sChosen = here.key.empty() ? std::string() : kept[here.key].asString();
+    if (std::none_of(keyboards.begin(), keyboards.end(), [](const LLVRLanguage::Language* keyboard) { return keyboard->code == sChosen; }))
+    {
+        sChosen.clear();
+        if (here.session.notNull() && keyboards.size() > 1)
+        {
+            if (sGuessLoading.valid())
+            {
+                return; // again once the word lists are read, a moment after the first time
+            }
+            sChosen = sessionLanguage(here.session, LLVRLanguage::keyboard().code);
+        }
+    }
+    mConversation = here.key;
+}
+
+// The language key: the next of the user's languages, in this conversation from now on.
+void LLVRKeyboard::nextLanguage()
+{
+    const std::vector<const LLVRLanguage::Language*> keyboards = LLVRLanguage::keyboards();
+    const auto now = std::find_if(keyboards.begin(), keyboards.end(), [](const LLVRLanguage::Language* keyboard) { return keyboard->code == sLayout; });
+    sChosen = (now == keyboards.end() || now + 1 == keyboards.end() ? keyboards.front() : *(now + 1))->code;
+    mSwiped.clear(); // its other words are the last language's
+    mContext.clear();
+    mConversation = conversation().key;
+    if (!mConversation->empty())
+    {
+        LLSD kept = gSavedPerAccountSettings.getLLSD(CONVERSATION_KEYBOARDS);
+        kept[*mConversation] = sChosen;
+        gSavedPerAccountSettings.setLLSD(CONVERSATION_KEYBOARDS, kept);
+    }
 }
 
 void LLVRKeyboard::update()
@@ -1379,6 +1640,8 @@ void LLVRKeyboard::update()
         mTypedDirty = false;
         mContext.clear();
     }
+    followConversation();
+    keyBoxes(0); // sLayout
     if ((suggest || swipe) && !mLoadStarted) // swipe typing finds its words there too
     {
         const std::string dir = gDirUtilp->getPerAccountChatLogsDir();
@@ -1387,23 +1650,22 @@ void LLVRKeyboard::update()
         {
             mLoadStarted = true;
             mLoadForgotten = sForgotten;
-            std::map<std::string, std::string> lists;
+            std::vector<const LLVRLanguage::Language*> languages; // all with a keyboard
             for (const LLVRLanguage::Language& entry : LLVRLanguage::all())
             {
                 if (!entry.keyboard.empty())
                 {
-                    lists[entry.code] = wordList(entry.code == "az" ? "tr" : entry.code); // see LanguageGuess
+                    languages.push_back(&entry);
                 }
             }
             mLoading = std::async(std::launch::async, loadLog, dir, own, gDirUtilp->getExpandedFilename(LL_PATH_PER_SL_ACCOUNT, TYPED_FILE),
-                                  lists, LLVRLanguage::keyboard().code);
+                                  wordLists(languages), LLVRLanguage::keyboard().code);
         }
     }
-    const std::string language = LLVRLanguage::keyboard().code;
-    if ((suggest || swipe) && language != mDictionaryCode && !mDictionaryLoading.valid()) // again when the layout changes
+    if ((suggest || swipe) && sLayout != mDictionaryCode && !mDictionaryLoading.valid()) // again when the layout changes
     {
-        mDictionaryCode = language;
-        mDictionaryLoading = std::async(std::launch::async, loadDictionary, wordList(language));
+        mDictionaryCode = sLayout;
+        mDictionaryLoading = std::async(std::launch::async, loadDictionary, wordList(sLayout));
     }
     if (mDictionaryLoading.valid() && mDictionaryLoading.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
     {
@@ -1439,7 +1701,7 @@ void LLVRKeyboard::update()
     mWord.clear();
     mPrevious.clear();
     mLine.clear();
-    mLineCursor = 0;
+    mLineCursor = mLineStart = 0;
     const bool focused = focusedText(text, cursor);
     if (focused)
     {
@@ -1448,16 +1710,13 @@ void LLVRKeyboard::update()
         const size_t start = before == LLWString::npos ? 0 : before + 1;
         mLine = text.substr(start, text.find('\n', at) - start); // to the end when there is none
         mLineCursor = (S32)(at - start);
+        mLineStart = (S32)start;
     }
+    scrollLine();
     if (suggest && focused)
     {
-        const S32 end = llclamp(cursor, 0, (S32)text.size());
-        S32 start = end;
-        while (start > 0 && isLetter(text[start - 1]))
-        {
-            --start;
-        }
-        mWord = text.substr(start, end - start);
+        mWord = wordBefore(text, cursor);
+        const S32 start = llclamp(cursor, 0, (S32)text.size()) - (S32)mWord.size();
         S32 before = start;
         while (before > 0 && (text[before - 1] == ' ' || text[before - 1] == ','))
         {
@@ -1575,12 +1834,15 @@ void LLVRKeyboard::selfCheck()
     }
     for (const LLVRLanguage::Language& language : LLVRLanguage::all())
     {
-        for (const std::vector<KeyDef>& row : letterRows(language.keyboard))
+        for (const std::string& code : { std::string(), language.code }) // without and with the language key
         {
-            llassert_always(fabsf(rowWidth(row) - 13.f) < 0.01f);
-            for (const KeyDef& key : row)
+            for (const std::vector<KeyDef>& row : letterRows(language.keyboard, code))
             {
-                llassert_always(key.action != TEXT || key.width > 0.8f);
+                llassert_always(fabsf(rowWidth(row) - 13.f) < 0.01f);
+                for (const KeyDef& key : row)
+                {
+                    llassert_always(key.action != TEXT || key.width > 0.8f);
+                }
             }
         }
     }
