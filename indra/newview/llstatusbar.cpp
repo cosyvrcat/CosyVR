@@ -58,7 +58,6 @@
 #include "llviewerparceloverlay.h"
 #include "llviewerregion.h"
 #include "llviewerstats.h"
-#include "llviewerVR.h" // CosyVR
 #include "llviewerwindow.h"
 #include "llframetimer.h"
 #include "llvoavatarself.h"
@@ -279,7 +278,6 @@ void LLStatusBar::draw()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_UI;
     refresh();
-    updateVRClock(); // CosyVR
     updateParcelInfoText();
     updateHealth();
     LLPanel::draw();
@@ -479,19 +477,6 @@ bool LLStatusBar::postBuild()
 
     mParcelInfoPanel = getChild<LLPanel>("parcel_info_panel");
     mParcelInfoText = getChild<LLTextBox>("parcel_info_text");
-
-    // CosyVR: made here, not in panel_status_bar.xml, of which several skins have their own.
-    LLTextBox::Params clock;
-    clock.name("cosyvr_clock");
-    clock.rect(LLRect(0, mParcelInfoText->getRect().mTop + mParcelInfoPanel->getRect().mBottom, 10,
-                      mParcelInfoText->getRect().mBottom + mParcelInfoPanel->getRect().mBottom));
-    clock.follows.flags(FOLLOWS_LEFT | FOLLOWS_TOP);
-    clock.font(mTextTime->getFont()); // digits of one width: it does not twitch
-    clock.text_color(LLUIColorTable::instance().getColor("TimeTextColor"));
-    clock.mouse_opaque(false);
-    clock.visible(false);
-    mVRClock = LLUICtrlFactory::create<LLTextBox>(clock);
-    addChild(mVRClock);
 
     // Ansariel: Removed the info button in favor of clickable parcel info text
     mParcelInfoText->setClickedCallback(boost::bind(&LLStatusBar::onInfoButtonClicked, this));
@@ -1471,45 +1456,6 @@ void LLStatusBar::buildLocationString(std::string& loc_str, bool show_coords)
     }
 }
 
-// CosyVR: from setParcelInfoText(), for the clock too: where what is right of the parcel text begins.
-S32 LLStatusBar::getParcelInfoLimit() const
-{
-    LLRect panelBalanceRect = mBalancePanel->getRect();
-
-    // The menu search editor is left from the balance rect. If it is shown, use that rect
-    if (mSearchPanel && mSearchPanel->getVisible())
-        panelBalanceRect = mSearchPanel->getRect();
-
-    if (mOmnifilterPanel && mOmnifilterPanel->getVisible())
-        panelBalanceRect = mOmnifilterPanel->getRect();
-
-    return panelBalanceRect.mLeft;
-}
-
-// CosyVR: in VR the user's own date and time in the middle of the bar, or as near to it as the
-// menus and the right side let it; the parcel text ends before it. Hidden when there is no room.
-void LLStatusBar::updateVRClock()
-{
-    const S32 SPACING = 5;
-    bool visible = gVR.running() && mTextTime->getVisible(); // not in mouselook, see setVisibleForMouselook()
-    if (visible)
-    {
-        const std::string text = LLViewerVR::clockText();
-        const S32 width = mVRClock->getFont()->getWidth(text) + 4;
-        const S32 first = gMenuBarView->getRightmostMenuEdge() + MENU_PARCEL_SPACING + SPACING;
-        const S32 last = getParcelInfoLimit() - SPACING - width;
-        visible = first <= last;
-        if (visible)
-        {
-            LLRect rect = mVRClock->getRect();
-            rect.setOriginAndSize(llclamp((getRect().getWidth() - width) / 2, first, last), rect.mBottom, width, rect.getHeight());
-            mVRClock->setShape(rect);
-            mVRClock->setText(text);
-        }
-    }
-    mVRClock->setVisible(visible);
-}
-
 void LLStatusBar::setParcelInfoText(const std::string& new_text)
 {
     const S32 ParcelInfoSpacing = 5;
@@ -1527,9 +1473,17 @@ void LLStatusBar::setParcelInfoText(const std::string& new_text)
 
     // Recalculate panel size so we are able to click the whole text
     LLRect panelParcelInfoRect = mParcelInfoPanel->getRect();
+    LLRect panelBalanceRect = mBalancePanel->getRect();
+
+    // The menu search editor is left from the balance rect. If it is shown, use that rect
+    if (mSearchPanel && mSearchPanel->getVisible())
+        panelBalanceRect = mSearchPanel->getRect();
+
+    if (mOmnifilterPanel && mOmnifilterPanel->getVisible())
+        panelBalanceRect = mOmnifilterPanel->getRect();
 
     panelParcelInfoRect.mRight = panelParcelInfoRect.mLeft + rect.mRight;
-    S32 borderRight = (mVRClock->getVisible() ? mVRClock->getRect().mLeft : getParcelInfoLimit()) - ParcelInfoSpacing; // CosyVR: the clock
+    S32 borderRight = panelBalanceRect.mLeft - ParcelInfoSpacing;
 
     // If we're about to float away under the L$ balance, cut off
     // the parcel description so it doesn't happen.

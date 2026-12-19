@@ -78,11 +78,6 @@ public:
 
     void shutdown();
 
-    // The status bar's clock and the wrist menu's: shown while VR runs, as the desktop's cannot
-    // be seen; the user's date (without the weekday) and time, written as Windows writes them.
-    bool running() const { return mBackend.isInitialized(); }
-    static std::string clockText();
-
     void settingsOpened(LLFloater* settings); // the CosyVR settings window, see showSettings()
 private:
     void updateEnabled();
@@ -145,6 +140,9 @@ private:
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
     void drawKeyboard(ShotLayer* shot);
     void drawWrist(ShotLayer* shot);
+    // The wrist menu's clock, as the desktop's cannot be seen: the user's date (without the
+    // weekday) and time, written as Windows writes them.
+    static std::string clockText();
     void showSettings();
     void takeScreenshot();
     void saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer keyboard, ShotLayer wrist);
