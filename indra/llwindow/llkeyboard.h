@@ -94,6 +94,7 @@ public:
     // and Command != Control for mouse events.
     virtual MASK    currentMask(bool for_mouse_event) = 0;
     virtual KEY     currentKey() { return mCurTranslatedKey; }
+    void            setCurrentKey(KEY key) { mCurTranslatedKey = key; } // CosyVR: the on-screen keyboard's keys
 
     EKeyboardInsertMode getInsertMode() { return mInsertMode; }
     void toggleInsertMode();

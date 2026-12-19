@@ -250,6 +250,7 @@ protected:
     LLPointer<LLUIImage>    mArrowImage;
     LLUIString          mLabel;
     bool                mHasAutocompletedText;
+    bool                mCompletesText = true; // CosyVR: typing puts the best match into the field
 
 private:
     bool                mAllowTextEntry;

@@ -1146,7 +1146,7 @@ void LLComboBox::updateSelection()
     }
     // <FS:Ansariel> Allow fulltext search in comboboxes
     //else if (mList->selectItemByPrefix(left_wstring, false))
-    else if ((!LLUI::getInstance()->mSettingGroups["config"]->getBOOL("FSComboboxSubstringSearch") || mForceDisableFulltextSearch) && mList->selectItemByPrefix(left_wstring, false))
+    else if (mCompletesText && (!LLUI::getInstance()->mSettingGroups["config"]->getBOOL("FSComboboxSubstringSearch") || mForceDisableFulltextSearch) && mList->selectItemByPrefix(left_wstring, false)) // CosyVR: mCompletesText
     // </FS:Ansariel>
     {
         LLWString selected_item = utf8str_to_wstring(getSelectedItemLabel());
@@ -1159,7 +1159,7 @@ void LLComboBox::updateSelection()
         mLastSelectedIndex = mList->getFirstSelectedIndex();
     }
     // <FS:Ansariel> Allow fulltext search in comboboxes
-    else if (LLUI::getInstance()->mSettingGroups["config"]->getBOOL("FSComboboxSubstringSearch") && !mForceDisableFulltextSearch && mList->selectItemBySubstring(left_wstring, false))
+    else if (mCompletesText && LLUI::getInstance()->mSettingGroups["config"]->getBOOL("FSComboboxSubstringSearch") && !mForceDisableFulltextSearch && mList->selectItemBySubstring(left_wstring, false)) // CosyVR: mCompletesText
     {
         LLWString selected_item = utf8str_to_wstring(getSelectedItemLabel());
         mTextEntry->setText(wstring_to_utf8str(left_wstring) + " (" + getSelectedItemLabel() + ")");

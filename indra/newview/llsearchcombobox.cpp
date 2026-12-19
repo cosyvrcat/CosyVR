@@ -59,6 +59,10 @@ LLSearchComboBox::Params::Params()
 LLSearchComboBox::LLSearchComboBox(const Params&p)
 : LLComboBox(p)
 {
+    // CosyVR: the matches show in the list only. Put into the field too, Enter searched for
+    // "a (MIKNATIS)" when just "a" was typed.
+    mCompletesText = false;
+
     S32 btn_top = p.search_button.top_pad + p.search_button.rect.height;
     S32 btn_right = p.search_button.rect.width + p.search_button.left_pad;
     LLRect search_btn_rect(p.search_button.left_pad, btn_top, btn_right, p.search_button.top_pad);
