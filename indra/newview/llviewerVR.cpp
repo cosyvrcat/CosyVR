@@ -58,6 +58,7 @@
 #include "llvoavatarself.h"
 #include "llwindow.h"
 #include "llworld.h"
+#include "fschathistory.h"
 #include "piemenu.h"
 #include "pipeline.h"
 #include "rlvactions.h"
@@ -280,11 +281,12 @@ namespace
     }
 
     // What a press just sent to the UI landed on, told by what took the mouse: a field that
-    // takes text, a window's title bar, or something else; or an item of the text fields' own
-    // menu (cut, copy, paste), which is still open as items act on the release. Not by the views at the point:
+    // takes text, a window's title bar, or something else; or what text is copied with: a
+    // conversation's history, or an item of the text fields' own menu (cut, copy, paste), which
+    // is still open as items act on the release. Not by the views at the point:
     // there, full-window views that let the mouse through are in front of the windows, and
     // no press was ever found on a text field or a title bar (v0.6.2: no keyboard at all).
-    enum class Pressed { TEXT, TITLE, TEXT_MENU, OTHER };
+    enum class Pressed { TEXT, TITLE, COPYING, OTHER };
     Pressed pressedOn(LLView** title)
     {
         LLMouseHandler* captor = gFocusMgr.getMouseCapture();
@@ -294,9 +296,10 @@ namespace
             return Pressed::TITLE;
         }
         const LLView* menu = gMenuHolder->getVisibleMenu();
-        if (menu && menu->getName() == "Text editor context menu") // menu_text_editor.xml
+        if ((menu && menu->getName() == "Text editor context menu") // menu_text_editor.xml
+            || dynamic_cast<FSChatHistory*>(captor))
         {
-            return Pressed::TEXT_MENU;
+            return Pressed::COPYING;
         }
         const LLUICtrl* ctrl = dynamic_cast<LLUICtrl*>(captor);
         return ctrl && ctrl->acceptsTextInput() ? Pressed::TEXT : Pressed::OTHER;
@@ -1961,9 +1964,14 @@ std::string LLViewerVR::clockText()
     if (memcmp(&now, &shown, sizeof(now)) != 0) // once a second, not every frame
     {
         shown = now;
-        wchar_t pattern[80] = L"", date[80] = L"", time[80] = L"";
-        GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SLONGDATE, pattern, (int)std::size(pattern));
-        GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &now, withoutWeekday(pattern).c_str(), date, (int)std::size(date), nullptr);
+        // The date in CosyVR's language, as the buttons under it: the way the user's Windows writes it
+        // when that is in the same language, else the way that language does.
+        const std::wstring language = ll_convert<std::wstring>(LLVRLanguage::current().code);
+        wchar_t own[10] = L"", pattern[80] = L"", date[80] = L"", time[80] = L"";
+        GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SISO639LANGNAME, own, (int)std::size(own));
+        const wchar_t* locale = language == own ? LOCALE_NAME_USER_DEFAULT : language.c_str();
+        GetLocaleInfoEx(locale, LOCALE_SLONGDATE, pattern, (int)std::size(pattern));
+        GetDateFormatEx(locale, 0, &now, withoutWeekday(pattern).c_str(), date, (int)std::size(date), nullptr);
         GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &now, nullptr, time, (int)std::size(time));
         text = ll_convert_wide_to_string(date) + ", " + ll_convert_wide_to_string(time);
     }
@@ -2950,6 +2958,19 @@ void LLViewerVR::updateKeyboard()
     // Only once a text field was pressed (mKeyboardWanted): a press anywhere on a conversation
     // window gives its text field the focus, and the keyboard came up with every one.
     LLUICtrl* focus = dynamic_cast<LLUICtrl*>(gFocusMgr.getKeyboardFocus());
+    LLUICtrl* field = mKeyboardField.get();
+    if (mKeyboardShown && mKeyboardWanted && panelShown() && dynamic_cast<FSChatHistory*>(focus) && field && field->isInVisibleChain())
+    {
+        // Text of a conversation's history is selected, mostly to paste it into the field: the
+        // keyboard stays, and the field has the focus again once the selection or its menu,
+        // which copies from what has the focus, is done. The selection outlives the focus.
+        if (mTriggerDown || mGripDown || gMenuHolder->hasVisibleMenu())
+        {
+            return;
+        }
+        field->setFocus(true);
+        focus = field;
+    }
     const bool shown = panelShown() && mKeyboardWanted && focus && focus->acceptsTextInput(); // the panel, or windows of it
     if (!shown)
     {
@@ -3000,6 +3021,7 @@ void LLViewerVR::updateKeyboard()
         facing(lean, mKeyboardRot);
     }
     mKeyboardShown = true;
+    mKeyboardField = focus->getHandle();
     mKeyboard.update();
 }
 
@@ -3490,6 +3512,7 @@ void LLViewerVR::applyInput()
     const S32 mouse_y = gViewerWindow->getCurrentMouseY();
     if (input.trigger != mTriggerDown)
     {
+        bool second_click = false;
         mTriggerDown = input.trigger;
         if (input.trigger)
         {
@@ -3548,6 +3571,7 @@ void LLViewerVR::applyInput()
             // The second press of a double click, as the window system would report it. At
             // the first click's spot: a hand does not hold the laser still between the two.
             mClickTimer.stop();
+            second_click = true;
             gViewerWindow->handleDoubleClick(window, LLCoordGL(mClickX, mClickY), mask);
         }
         else
@@ -3557,11 +3581,12 @@ void LLViewerVR::applyInput()
             mClickY = mPointerY;
             gViewerWindow->handleMouseDown(window, pointer, mask);
         }
-        if (input.trigger && mTriggerOnPanel && !mTriggerOnWrist && !mTriggerOnKeyboard && !mTriggerClosedMenu)
+        // (The second press of a double click selects a word and takes no mouse: the first one told.)
+        if (input.trigger && mTriggerOnPanel && !mTriggerOnWrist && !mTriggerOnKeyboard && !mTriggerClosedMenu && !second_click)
         {
             LLView* title = nullptr;
             const Pressed pressed = pressedOn(&title);
-            if (pressed != Pressed::TITLE && pressed != Pressed::TEXT_MENU) // these leave the keyboard as it is
+            if (pressed != Pressed::TITLE && pressed != Pressed::COPYING) // these leave the keyboard as it is
             {
                 mKeyboardWanted = pressed == Pressed::TEXT;
             }

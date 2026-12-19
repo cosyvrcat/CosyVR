@@ -29,6 +29,7 @@ class LLChat;
 class LLColor4;
 class LLImageRaw;
 class LLFloater;
+class LLUICtrl;
 class LLView;
 
 class LLViewerVR
@@ -140,8 +141,8 @@ private:
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
     void drawKeyboard(ShotLayer* shot);
     void drawWrist(ShotLayer* shot);
-    // The wrist menu's clock, as the desktop's cannot be seen: the user's date (without the
-    // weekday) and time, written as Windows writes them.
+    // The wrist menu's clock, as the desktop's cannot be seen: the date (without the weekday)
+    // in CosyVR's language, and the time as the user's Windows writes it.
     static std::string clockText();
     void showSettings();
     void takeScreenshot();
@@ -248,6 +249,7 @@ private:
     bool mKeyboardShown = false;
     bool mKeyboardMoved = false;  // dragged since VR started or recentred: it comes back where it was put
     bool mKeyboardWanted = false; // a text field was pressed, see updateKeyboard()
+    LLHandle<LLUICtrl> mKeyboardField; // the one it was last up for
     F32 mKeyboardAhead = 0.5f; // metres from the eyes where it appears
     float mKeyboardCentre[3] = { 0.f, -0.3f, -0.5f };
     float mKeyboardRot[4] = { 0.f, 0.f, 0.f, 1.f };

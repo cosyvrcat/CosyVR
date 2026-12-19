@@ -811,6 +811,18 @@ namespace
         return false;
     }
 
+    // The focused text field's paste and selection. A dynamic_cast to LLEditMenuHandler finds none
+    // in a conversation's field: LLTextBase inherits it protected, which only this cast gets past.
+    LLEditMenuHandler* focusedField()
+    {
+        LLFocusableElement* focus = gFocusMgr.getKeyboardFocus();
+        if (LLLineEditor* line = dynamic_cast<LLLineEditor*>(focus))
+        {
+            return line;
+        }
+        return (LLEditMenuHandler*)dynamic_cast<LLTextEditor*>(focus);
+    }
+
     // Puts the focused text field's cursor at `pos` of its text, with nothing selected.
     void setFocusedCursor(S32 pos)
     {
@@ -1426,7 +1438,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
     }
     if (hit.part == PASTE)
     {
-        LLEditMenuHandler* field = dynamic_cast<LLEditMenuHandler*>(gFocusMgr.getKeyboardFocus());
+        LLEditMenuHandler* field = focusedField();
         if (field && field->canPaste())
         {
             mSwiped.clear();
@@ -1447,7 +1459,7 @@ LLVRKeyboard::EPress LLVRKeyboard::press(const Hit& hit, S32 x)
         mContext.clear();
         LLWString text;
         S32 cursor = 0;
-        const LLEditMenuHandler* field = dynamic_cast<LLEditMenuHandler*>(gFocusMgr.getKeyboardFocus());
+        const LLEditMenuHandler* field = focusedField();
         if (field && field->canDeselect()) // text is selected: the first backspace takes that, not a letter
         {
             sendKey(KEY_BACKSPACE);
@@ -1744,7 +1756,7 @@ void LLVRKeyboard::update()
         mLineCursor = (S32)(at - start);
         mLineStart = (S32)start;
     }
-    const LLEditMenuHandler* field = dynamic_cast<LLEditMenuHandler*>(gFocusMgr.getKeyboardFocus());
+    const LLEditMenuHandler* field = focusedField();
     mCanPaste = field && field->canPaste();
     scrollLine();
     if (suggest && focused)

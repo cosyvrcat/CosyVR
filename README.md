@@ -78,7 +78,7 @@ ready-to-install viewer, see [Download](#download).
 - Haptic ticks as the laser crosses keys and buttons, and a firmer pulse on press.
 - A wrist menu: lift your left controller and look at it for quick buttons (panel, chat, settings, photo,
   recentre, fly / land / stand up). Panel, chat and settings each close again on a second press.
-- Your own date and time, written as your Windows writes them, above the wrist menu's buttons.
+- Your own date and time above the wrist menu's buttons: the date in CosyVR's language, the time as your Windows writes it.
 - A chat-only mode that shows just the conversation window where it was on the full panel,
   together with any open script dialogs. Drag a window by its title bar to move it anywhere
   around you. A glowing dot shows unread messages (private chats only by default) and
@@ -109,7 +109,8 @@ ready-to-install viewer, see [Download](#download).
   keys. Press anywhere in it to put the cursor there. While there is text to paste, a Paste key
   stands at its end. It can be switched off.
 - Copy and paste: drag over text with the right trigger to select it, then press the right grip
-  on it for the cut, copy and paste menu. The clipboard is shared with Windows.
+  on it for the cut, copy and paste menu. The keyboard stays up while you copy from a
+  conversation. The clipboard is shared with Windows.
 - Writing in several languages: mark the ones you use in the CosyVR settings, and a key on the
   keyboard goes through them. Each conversation opens in the language you last chose in it, or
   in the one it is written in.
