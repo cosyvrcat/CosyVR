@@ -92,7 +92,7 @@ private:
                         const float pos[3], const float dir[3], S32& x, S32& y, F32& distance);
     bool pointAtKeyboard(S32 hand, const float pos[3], const float dir[3], F32& length);
     void updateKeyboard();
-    void clearKeyboard(const LLView* window);
+    void clearKeyboard(const LLView* window, F32 most);
     void liftPanel();
     void startZoom();
     void pressKeyboard(S32 hand);
@@ -263,10 +263,11 @@ private:
     // keyboard focus. Hands are 0 right, 1 left.
     LLVRKeyboard mKeyboard;
     bool mKeyboardShown = false;
-    bool mKeyboardMoved = false;  // dragged since VR started or recentred: it comes back where it was put
     bool mKeyboardWanted = false; // a text field was pressed, see updateKeyboard()
     LLHandle<LLUICtrl> mKeyboardField; // the one it was last up for
+    LLHandle<LLView> mKeyboardWindow;  // and the window it came up under
     F32 mKeyboardAhead = 0.5f; // metres from the eyes where it appears
+    F32 mKeyboardBelow = 0.f;  // radians below their level, as last dropped; 0: its usual height
     float mKeyboardCentre[3] = { 0.f, -0.3f, -0.5f };
     float mKeyboardRot[4] = { 0.f, 0.f, 0.f, 1.f };
     F32 mKeyboardWidth = 0.55f;

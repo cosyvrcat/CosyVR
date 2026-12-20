@@ -545,44 +545,37 @@ namespace
     // messages and the line typed in (Sinan). It comes up as much lower as that takes, but no
     // more than KEYBOARD_DROP (about what Sinan pulled it down by; any lower and typing gets
     // hard). For the rest the panel turns up round the eyes while the keyboard is up, as a
-    // phone moves the page up. See clearKeyboard() and liftPanel().
+    // phone moves the page up. With the window's middle at the eyes' level and its bottom still
+    // hidden (a large keyboard drawn near, a tall window), the keyboard goes down after all,
+    // to KEYBOARD_LOWEST below them. See clearKeyboard() and liftPanel().
     const F32 KEYBOARD_DROP = 8.f * DEG_TO_RAD;
+    const F32 KEYBOARD_LOWEST = 30.f * DEG_TO_RAD;
     const F32 KEYBOARD_GAP = 1.5f * DEG_TO_RAD; // between the window's bottom and the keyboard's top
     const F32 LIFT_LEAST = 1.f * DEG_TO_RAD;    // less than this is not worth moving the panel for
     const F32 LIFT_RATE = 1.f; // Hz
 
-    // A rectangle as the eyes see it: the heading of its middle and half its width, the
-    // pitches of its top, middle and bottom, radians.
+    // A rectangle as the eyes see it: the heading of its middle, the pitches of its top,
+    // middle and bottom, radians.
     struct Seen
     {
-        F32 heading, half, top, middle, bottom;
+        F32 heading, top, middle, bottom;
     };
 
     // `dx`, `dy`: its middle on the panel, see panelPoint().
-    Seen seenFrom(const float eyes[3], const float centre[3], const float rot[4], F32 radius, F32 dx, F32 dy, F32 width, F32 height)
+    Seen seenFrom(const float eyes[3], const float centre[3], const float rot[4], F32 radius, F32 dx, F32 dy, F32 height)
     {
-        float middle[3], left[3], right[3], top[3], bottom[3];
+        float middle[3], top[3], bottom[3];
         panelPoint(centre, rot, radius, dx, dy, middle);
-        panelPoint(centre, rot, radius, dx - width / 2.f, dy, left);
-        panelPoint(centre, rot, radius, dx + width / 2.f, dy, right);
         panelPoint(centre, rot, radius, dx, dy + height / 2.f, top);
         panelPoint(centre, rot, radius, dx, dy - height / 2.f, bottom);
-        for (float* point : { middle, left, right, top, bottom })
+        for (float* point : { middle, top, bottom })
         {
             for (S32 i = 0; i < 3; ++i)
             {
                 point[i] -= eyes[i];
             }
         }
-        return { headingOf(middle), fabsf(headingChange(headingOf(left), headingOf(right))) / 2.f, pitchOf(top), pitchOf(middle), pitchOf(bottom) };
-    }
-
-    // How far down the keyboard, or up the window, has to go for the window's bottom to be
-    // seen; none if the keyboard is not in front of it.
-    F32 hiddenBy(const Seen& keyboard, const Seen& window)
-    {
-        const bool before = fabsf(headingChange(keyboard.heading, window.heading)) < keyboard.half + window.half && keyboard.bottom < window.top;
-        return before ? llmax(keyboard.top + KEYBOARD_GAP - window.bottom, 0.f) : 0.f;
+        return { headingOf(middle), pitchOf(top), pitchOf(middle), pitchOf(bottom) };
     }
 
     // Turns a quad by `angle` up round the eyes, about the level axis across `heading`: what
@@ -726,12 +719,13 @@ void LLViewerVR::updateEnabled()
             LLNotificationsUtil::add("GenericAlert", LLSD().with("MESSAGE", "VR could not be started: " + error));
             return;
         }
-        mPanelVisible = mChatOnly = mUnread = mKeyboardMoved = false; // VR starts with the panel hidden; the menu button shows it
+        mPanelVisible = mChatOnly = mUnread = false; // VR starts with the panel hidden; the menu button shows it
         // The sizes and distances the panel and keyboard were last given.
         mPanelWidth = llclamp(gSavedSettings.getF32("CosyVRPanelWidth"), PANEL_NARROW, PANEL_WIDE);
         mPanelDistance = llclamp(gSavedSettings.getF32("CosyVRPanelDistance"), PANEL_NEAR, PANEL_FAR);
         mKeyboardWidth = llclamp(gSavedSettings.getF32("CosyVRKeyboardWidth"), KEYBOARD_NARROW, KEYBOARD_WIDE);
         mKeyboardAhead = llclamp(gSavedSettings.getF32("CosyVRKeyboardReach"), PANEL_NEAR, PANEL_FAR);
+        mKeyboardBelow = llclamp(gSavedSettings.getF32("CosyVRKeyboardBelow"), 0.f, 80.f) * DEG_TO_RAD;
         applyGraphics(true);
         gIdleCallbacks.addFunction(onIdle, this);
         // Instant messages; nearby chat comes through noteChat().
@@ -833,7 +827,7 @@ void LLViewerVR::beginEye()
             {
                 placePanel(chatFloater()); // as bringUpPanel() does
             }
-            mKeyboardShown = mKeyboardMoved = false;
+            mKeyboardShown = false;
         }
 
         // The agent camera has just positioned the viewer camera. Use it as the origin of the
@@ -3180,9 +3174,10 @@ void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer ke
     });
 }
 
-// Shows the on-screen keyboard while a text field has the keyboard focus. It appears below
-// the window being typed in; once moved by hand it comes back where it was put, until VR ends
-// or recentres.
+// Shows the on-screen keyboard while a text field has the keyboard focus. It comes up below
+// the window being typed in each time, and goes to another window as a field of that is
+// pressed. Moved by hand it stays there until it closes; the size, distance and height it was
+// given are kept, not the side: it came up over the window, or off to its side (Sinan).
 void LLViewerVR::updateKeyboard()
 {
     // Only once a text field was pressed (mKeyboardWanted): a press anywhere on a conversation
@@ -3216,9 +3211,10 @@ void LLViewerVR::updateKeyboard()
     // A field outside any window (the chat bar) stands for its window.
     const LLView* window = gFloaterView->getParentFloater(focus);
     window = window ? window : focus;
-    if (!mKeyboardShown && !mKeyboardMoved)
+    // Not as the focus goes to another window by itself: that may not even be shown.
+    if (!mKeyboardShown || (window != mKeyboardWindow.get() && mTriggerDown && mTriggerOnPanel))
     {
-        // Each time it comes up, until moved: low in front of the window, see KEYBOARD_BELOW.
+        // Low in front of the window, see KEYBOARD_BELOW.
         const float UP[3] = { 0.f, 1.f, 0.f };
         F32 dx = 0.f, dy = 0.f;
         windowOffset(window, dx, dy);
@@ -3242,18 +3238,20 @@ void LLViewerVR::updateKeyboard()
             mKeyboardCentre[i] += slope[i] * raise;
             from_eyes.mV[i] = mKeyboardCentre[i] - eyes[i];
         }
-        from_eyes.normalize();
+        // That is its usual height; or the one it was last dropped at. Well below the usual it
+        // leans back more, to be read and pointed at from above.
+        const F32 heading = headingOf(from_eyes.mV), usual = -pitchOf(from_eyes.mV);
+        const F32 below = mKeyboardBelow > 0.f ? mKeyboardBelow : usual;
+        float down[3], lean[3];
+        direction(heading, -below, down);
         for (S32 i = 0; i < 3; ++i)
         {
-            mKeyboardCentre[i] = eyes[i] + from_eyes.mV[i] * mKeyboardAhead;
+            mKeyboardCentre[i] = eyes[i] + down[i] * mKeyboardAhead;
         }
-        float lean[3];
-        direction(headingOf(from_eyes.mV), -KEYBOARD_LEAN, lean);
+        direction(heading, -llmax(KEYBOARD_LEAN, below - KEYBOARD_DROP), lean);
         facing(lean, mKeyboardRot);
-    }
-    if (!mKeyboardShown)
-    {
-        clearKeyboard(window);
+        clearKeyboard(window, llmax(usual + KEYBOARD_DROP - below, 0.f));
+        mKeyboardWindow = window->getHandle();
     }
     mKeyboardShown = true;
     mKeyboardField = focus->getHandle();
@@ -3261,9 +3259,11 @@ void LLViewerVR::updateKeyboard()
 }
 
 // The keyboard has just come up to type in `window`: sees to it that the window's bottom
-// shows above it, see KEYBOARD_DROP. Put somewhere by hand, the keyboard stays there. The
-// window goes up no further than its middle at the eyes' level.
-void LLViewerVR::clearKeyboard(const LLView* window)
+// shows above it. The keyboard goes down by `most` at first, see KEYBOARD_DROP; the window goes
+// up no further than its middle at the eyes' level.
+// shortcut: the panel still up for another window keeps turning about that one's axis; a window
+// well aside of it rises a little less. Turn it back first if that is ever seen.
+void LLViewerVR::clearKeyboard(const LLView* window, F32 most)
 {
     const LLRect raw = gViewerWindow->getWindowRectRaw();
     if (raw.getWidth() <= 0)
@@ -3284,22 +3284,29 @@ void LLViewerVR::clearKeyboard(const LLView* window)
     const F32 pixel = mPanelWidth / raw.getWidth();
     F32 dx = 0.f, dy = 0.f;
     windowOffset(window, dx, dy);
-    const Seen seen = seenFrom(eyes, centre, rot, panelRadius(), dx, dy, r.getWidth() * scale.mV[VX] * pixel, r.getHeight() * scale.mV[VY] * pixel);
-    auto hidden = [&]()
+    const Seen seen = seenFrom(eyes, centre, rot, panelRadius(), dx, dy, r.getHeight() * scale.mV[VY] * pixel);
+    auto keyboard = [&]()
     {
-        return hiddenBy(seenFrom(eyes, mKeyboardCentre, mKeyboardRot, 0.f, 0.f, 0.f, mKeyboardWidth,
-                                 mKeyboardWidth * LLVRKeyboard::height() / LLVRKeyboard::WIDTH), seen);
+        return seenFrom(eyes, mKeyboardCentre, mKeyboardRot, 0.f, 0.f, 0.f, mKeyboardWidth * LLVRKeyboard::height() / LLVRKeyboard::WIDTH);
     };
-    const F32 drop = mKeyboardMoved ? 0.f : llmin(hidden(), KEYBOARD_DROP);
+    F32 drop = llmin(llmax(keyboard().top + KEYBOARD_GAP - seen.bottom, 0.f), most);
     turnUp(eyes, seen.heading, -drop, mKeyboardCentre, unused); // it leans back as much as before
-    const F32 rest = hidden();
+    const Seen dropped = keyboard();
+    F32 rest = dropped.top + KEYBOARD_GAP - seen.bottom;
     mLiftTo = rest > LIFT_LEAST ? llclamp(-seen.middle, 0.f, rest) : 0.f;
+    rest -= mLiftTo;
+    if (rest > LIFT_LEAST)
+    {
+        const F32 more = llclamp(KEYBOARD_LOWEST + dropped.middle, 0.f, rest);
+        turnUp(eyes, seen.heading, -more, mKeyboardCentre, unused);
+        drop += more;
+    }
     if (mLift == 0.f)
     {
         mLiftHeading = seen.heading;
         std::copy(eyes, eyes + 3, mLiftEyes);
     }
-    LL_INFOS("VR") << "Keyboard up" << (mKeyboardMoved ? " where it was put" : "") << ", " << drop * RAD_TO_DEG << " deg lower, panel "
+    LL_INFOS("VR") << "Keyboard up" << (mKeyboardBelow > 0.f ? " at its kept height" : "") << ", " << drop * RAD_TO_DEG << " deg lower, panel "
                    << mLiftTo * RAD_TO_DEG << " deg up" << LL_ENDL;
 }
 
@@ -3428,14 +3435,15 @@ void LLViewerVR::releaseKeyboard(S32 hand)
     if (mDragHand == hand)
     {
         mDragHand = -1;
-        mKeyboardMoved = true; // it comes back here, see updateKeyboard()
-        // The next time it comes up, and the next session: this size, this far ahead.
+        // The next time it comes up, and the next session: this size, this far ahead and down.
         const LLVector3 from_eyes(mKeyboardCentre[0] - (mEyes[0].pos[0] + mEyes[1].pos[0]) / 2.f,
                                   mKeyboardCentre[1] - (mEyes[0].pos[1] + mEyes[1].pos[1]) / 2.f,
                                   mKeyboardCentre[2] - (mEyes[0].pos[2] + mEyes[1].pos[2]) / 2.f);
         mKeyboardAhead = llclamp(from_eyes.length(), PANEL_NEAR, PANEL_FAR);
+        mKeyboardBelow = llclamp(-pitchOf(from_eyes.mV), 1.f * DEG_TO_RAD, 80.f * DEG_TO_RAD);
         gSavedSettings.setF32("CosyVRKeyboardWidth", mKeyboardWidth);
         gSavedSettings.setF32("CosyVRKeyboardReach", mKeyboardAhead);
+        gSavedSettings.setF32("CosyVRKeyboardBelow", mKeyboardBelow * RAD_TO_DEG);
     }
     if (mRepeatHand == hand)
     {
