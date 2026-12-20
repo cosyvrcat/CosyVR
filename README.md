@@ -104,7 +104,8 @@ ready-to-install viewer, see [Download](#download).
 - A keyboard on its own layer that can be typed with both hands, with a symbols page,
   emoticons, a repeating backspace, shift and caps lock. It comes up when you press a text
   field, low in front of you and tilted back, so you can type with your arms resting, as far
-  away as you last dragged it.
+  away as you last dragged it. It comes up below the window you type in; a window that stands
+  too low for that rises while you type and goes back down after.
 - A line above the suggestions shows what you are typing, so you need not look up from the
   keys. Press anywhere in it to put the cursor there; a suggestion you pick replaces the whole
   word the cursor is in. While there is text to paste, a key with a clipboard stands at its end.
@@ -244,7 +245,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
-| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor and paste; a clock on the wrist menu; the search boxes let you delete again; the full panel comes up with the conversation window straight ahead and the windows you opened beside it, and the conversation goes back to its place once the notices and windows it made room for close; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
+| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor and paste; a clock on the wrist menu; the search boxes let you delete again; the full panel comes up with the conversation window straight ahead and the windows you opened beside it, and the conversation goes back to its place once the notices and windows it made room for close; the keyboard no longer covers the bottom of the window you type in; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
 | 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; [privacy policy](PRIVACY.md) |
 | 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
 | 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |

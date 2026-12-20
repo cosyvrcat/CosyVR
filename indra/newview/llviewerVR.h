@@ -92,6 +92,8 @@ private:
                         const float pos[3], const float dir[3], S32& x, S32& y, F32& distance);
     bool pointAtKeyboard(S32 hand, const float pos[3], const float dir[3], F32& length);
     void updateKeyboard();
+    void clearKeyboard(const LLView* window);
+    void liftPanel();
     void startZoom();
     void pressKeyboard(S32 hand);
     void releaseKeyboard(S32 hand);
@@ -252,6 +254,10 @@ private:
     F32 mGrabDistance = 1.5f;
     LLFrameTimer mGrabTimer;  // left grip held for this long
     bool mGrabLong = false;   // and long enough to take the panel
+    // How far the panel is turned up for the window typed in to clear the keyboard, how far it
+    // is to be, and round what: see liftPanel().
+    F32 mLift = 0.f, mLiftTo = 0.f, mLiftHeading = 0.f; // radians
+    float mLiftEyes[3] = {};
 
     // On-screen keyboard: a quad of its own in tracking space while a text field has the
     // keyboard focus. Hands are 0 right, 1 left.
