@@ -141,6 +141,8 @@ private:
     void madeRoom(LLFloater* window, const LLCoordGL& from, bool alone, const std::vector<LLFloater*>& others);
     void giveRoomBack(const LLFloater* anchor);
     void centrePopped();
+    void putBeside(LLFloater* chat, const std::vector<LLFloater*>& windows);
+    void bringUpPanel();
     void resetPanelSize();
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
     void drawKeyboard(ShotLayer* shot);

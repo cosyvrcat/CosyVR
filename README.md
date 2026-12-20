@@ -90,8 +90,8 @@ ready-to-install viewer, see [Download](#download).
   come up in front of you, square on to your eyes, and the keyboard works in them. Alerts
   stack just above the window in front of you (with the chat shown, script dialogs too, or
   beside it when there is no room above) and move with it; nothing is cut off at the
-  panel's edge, the windows make room instead. Bringing up the full panel keeps those windows
-  in front of you. Script dialogs come up only from the object you touched, not from a shop
+  panel's edge, the windows make room instead. The full panel comes up with the
+  conversation window straight ahead and those windows beside it. Script dialogs come up only from the object you touched, not from a shop
   greeting you as you arrive.
 - A left-handed mode that swaps the controllers.
 - Your real controllers in your hands: Meta Quest Touch Plus models, textured, from Meta's
@@ -244,7 +244,7 @@ the headset before the next one builds on it.
 
 | Version | What it added |
 | --- | --- |
-| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor and paste; a clock on the wrist menu; the search boxes let you delete again; the conversation window goes back to its place once the notices and windows it made room for close; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
+| 0.6.22 | The keyboard learns and suggests words for each language apart, learns from what you write in nearby chat too, opens in each conversation's language, with a key to change it, and shows what you are typing in a line above the suggestions, where you can place the cursor and paste; a clock on the wrist menu; the search boxes let you delete again; the full panel comes up with the conversation window straight ahead and the windows you opened beside it, and the conversation goes back to its place once the notices and windows it made room for close; VR screenshots include the wrist menu; Help > Troubleshooting opens the CosyVR Discord server |
 | 0.6.21 | Messages that send you to support name the CosyVR Discord server, not Firestorm's support; open drop-down lists in VR no longer show the controls below them; leaving the zoom camera with the left stick no longer moves or turns your avatar, and the right stick turns without ending the zoom; teleport, friendship and item offers light the message dot; the height slider works when seated; [privacy policy](PRIVACY.md) |
 | 0.6.20 | The antivirus reminder at first start opens CosyVR's own guide instead of Firestorm's |
 | 0.6.19 | The window title and About show CosyVR's own version; the installer brings the VR controller models |

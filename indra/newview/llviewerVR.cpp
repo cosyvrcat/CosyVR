@@ -767,7 +767,7 @@ void LLViewerVR::beginEye()
             mSteady.valid = mLeftSteady.valid = false;
             if (mPanelVisible)
             {
-                placePanel(nullptr);
+                placePanel(chatFloater()); // as bringUpPanel() does
             }
             mKeyboardShown = mKeyboardMoved = false;
         }
@@ -1991,9 +1991,7 @@ void LLViewerVR::pressWrist()
         // button): placed anew, the conversation window jumped aside to its spot on the panel.
         if (!mPanelVisible)
         {
-            centrePopped();
-            resetPanelSize();
-            placePanel(nullptr);
+            bringUpPanel();
         }
         mPanelVisible = mChatOnly ? true : !mPanelVisible;
         mChatOnly = false;
@@ -2607,12 +2605,12 @@ void LLViewerVR::moveShown(LLFloater* floater, S32 x, S32 y)
     placeAlong(eyes, look, distance, dx, dy, mPanelCentre, mPanelRot, radius);
 }
 
-// From a hidden panel to the whole of it, which comes with its middle where the eyes look:
-// the windows shown on the hidden panel go to its middle, so they stay where they were seen
+// From a hidden panel to the whole of it with no conversation window on it, which comes with its
+// middle where the eyes look: the windows shown on the hidden panel go to its middle, so they stay where they were seen
 // (Sinan: a chair's dialog went to the panel's top right corner, a conversation aside).
 void LLViewerVR::centrePopped()
 {
-    LLFloater* anchor = poppedAnchor();
+    const LLFloater* anchor = poppedAnchor();
     if (!anchor)
     {
         return;
@@ -2624,15 +2622,69 @@ void LLViewerVR::centrePopped()
         LLFloater* floater = handle.get();
         if (floater && !dynamic_cast<LLNotificationsUI::LLToast*>(floater)) // notices go back to their channel
         {
-            const LLCoordGL place = placeOf(floater);
             floater->translate(x, y);
             gFloaterView->adjustToFitScreen(floater, false);
-            if (floater != anchor && isChatFloater(floater))
-            {
-                madeRoom(floater, place, false, { anchor }); // a profile opened from it is in the middle
-            }
         }
     }
+}
+
+// Stands windows beside the conversation window on the whole panel, not over it. With no room
+// on its right, the conversation window moves left while they are open (Sinan: the settings
+// were cut off at the panel's edge); what still does not fit goes over it.
+void LLViewerVR::putBeside(LLFloater* chat, const std::vector<LLFloater*>& windows)
+{
+    const S32 GAP = 4;
+    const LLRect view = gFloaterView->calcScreenRect();
+    LLRect c = chat->calcScreenRect();
+    S32 over = c.mRight - view.mRight;
+    for (const LLFloater* window : windows)
+    {
+        over += GAP + window->getRect().getWidth();
+    }
+    if (over > 0 && !windows.empty())
+    {
+        const S32 left = -llmin(over, llmax(c.mLeft - view.mLeft, 0));
+        const LLCoordGL place = placeOf(chat);
+        chat->translate(left, 0);
+        madeRoom(chat, place, false, windows); // until they close
+        c.translate(left, 0);
+    }
+    for (LLFloater* window : windows)
+    {
+        S32 x = 0, y = 0;
+        gFloaterView->screenPointToLocal(c.mRight + GAP, c.mBottom, &x, &y);
+        window->setOrigin(x, y);
+        gFloaterView->adjustToFitScreen(window, false);
+        c.mRight += GAP + window->getRect().getWidth();
+    }
+}
+
+// The whole panel, up from hidden. It comes with the conversation window where the eyes look,
+// wherever that stands on it (Sinan: put in the middle by hand, it was seen a little aside),
+// and the windows shown on the hidden panel beside it (a profile covered it).
+void LLViewerVR::bringUpPanel()
+{
+    resetPanelSize();
+    LLFloater* chat = chatFloater();
+    if (!chat)
+    {
+        centrePopped();
+        placePanel(nullptr);
+        return;
+    }
+    const LLCoordGL place = placeOf(chat);
+    chat->setOrigin(place.mX, place.mY);
+    placePanel(chat);
+    std::vector<LLFloater*> others;
+    for (const LLHandle<LLFloater>& handle : mPopped)
+    {
+        LLFloater* floater = handle.get();
+        if (floater && floater != chat && !dynamic_cast<LLNotificationsUI::LLToast*>(floater)) // notices go back to their channel
+        {
+            others.push_back(floater);
+        }
+    }
+    putBeside(chat, others);
 }
 
 bool LLViewerVR::isPopped(const LLFloater* floater) const
@@ -3212,25 +3264,7 @@ void LLViewerVR::settingsOpened(LLFloater* settings)
     }
     else if (LLFloater* chat = chatFloater())
     {
-        // On the whole panel, once as it opens: beside the conversation window, not over it.
-        // With no room on its right, the conversation window moves left while they are open
-        // (Sinan: the settings were cut off at the panel's edge); what still does not fit goes over it.
-        const S32 GAP = 4;
-        const LLRect view = gFloaterView->calcScreenRect();
-        LLRect c = chat->calcScreenRect();
-        const S32 over = c.mRight + GAP + settings->getRect().getWidth() - view.mRight;
-        if (over > 0)
-        {
-            const S32 left = -llmin(over, llmax(c.mLeft - view.mLeft, 0));
-            const LLCoordGL place = placeOf(chat);
-            chat->translate(left, 0);
-            madeRoom(chat, place, false, { settings }); // until they close
-            c.translate(left, 0);
-        }
-        S32 x = 0, y = 0;
-        gFloaterView->screenPointToLocal(c.mRight + GAP, c.mBottom, &x, &y);
-        settings->setOrigin(x, y);
-        gFloaterView->adjustToFitScreen(settings, false);
+        putBeside(chat, { settings }); // on the whole panel, once as it opens
     }
 }
 
@@ -3295,10 +3329,8 @@ void LLViewerVR::applyInput()
     {
         if (!mPanelVisible)
         {
-            centrePopped();
             mPanelVisible = true;
-            resetPanelSize();
-            placePanel(nullptr);
+            bringUpPanel();
         }
         else if (!mChatOnly)
         {
