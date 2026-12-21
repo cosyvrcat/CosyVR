@@ -93,7 +93,12 @@ private:
     bool pointAtKeyboard(S32 hand, const float pos[3], const float dir[3], F32& length);
     void updateKeyboard();
     F32 placeKeyboard(const LLView* window);
+    F32 keyboardPlace(const LLView* window, const float centre[3], const float rot[4], float keyboard_centre[3], float keyboard_rot[4],
+                      F32& raise) const;
     void clearKeyboard(const LLView* window, F32 most);
+    F32 clearance(const LLView* window, const float centre[3], const float rot[4], F32 most, float keyboard_centre[3],
+                  const float keyboard_rot[4], F32& lift, F32& heading) const;
+    void rollKeyboard(const LLView* window);
     void followKeyboard();
     void liftPanel();
     void startZoom();
@@ -146,12 +151,12 @@ private:
     void giveRoomBack(const LLFloater* anchor);
     void centrePopped();
     void putBeside(LLFloater* chat, const std::vector<LLFloater*>& windows);
+    void centreChat();
     void bringUpPanel();
     void resetPanelSize();
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
     void drawKeyboard(ShotLayer* shot);
     void drawWrist(ShotLayer* shot);
-    void centreChat();
     // The wrist menu's clock, as the desktop's cannot be seen: the date (without the weekday)
     // in CosyVR's language, and the time as the user's Windows writes it.
     static std::string clockText();
@@ -180,16 +185,16 @@ private:
     // and after. `alone`: the panel was turned along (moveShown()). See giveRoomBack().
     struct MadeRoom { LLHandle<LLFloater> window; LLCoordGL from, to; bool alone; std::vector<LLHandle<LLFloater>> others; };
     std::vector<MadeRoom> mMadeRoom;
-    std::vector<const LLFloater*> mShownBefore; // last frame's open windows, only compared
-    const void* mFocusBefore = nullptr;         // and the keyboard focus
-    LLFrameTimer mPressTimer;                   // since the last press, but on the keyboard
-    bool mUnread = false;       // a message came in with no conversation window in sight, see chatInSight()
-    boost::signals2::connection mIMConnection;
     // The conversation window went to the panel's middle this VR session (centreChat()): from
     // where on the desktop, to where.
     bool mChatCentred = false;
     LLHandle<LLFloater> mChatCentredWindow;
     LLCoordGL mChatDesktop, mChatMiddle;
+    std::vector<const LLFloater*> mShownBefore; // last frame's open windows, only compared
+    const void* mFocusBefore = nullptr;         // and the keyboard focus
+    LLFrameTimer mPressTimer;                   // since the last press, but on the keyboard
+    bool mUnread = false;       // a message came in with no conversation window in sight, see chatInSight()
+    boost::signals2::connection mIMConnection;
     boost::signals2::connection mOfferConnection; // offers from people, see updateEnabled()
     bool mLaserValid = false;   // right hand is tracked: the laser is drawn and steers world picks
     bool mPanelHit = false;     // the laser points at the UI panel
@@ -276,13 +281,13 @@ private:
     LLHandle<LLView> mKeyboardWindow;  // and the window it came up under
     F32 mKeyboardAhead = 0.5f; // metres from the eyes where it appears
     F32 mKeyboardBelow = 0.f;  // radians below their level, as last dropped; 0: its usual height
-    F32 mKeyboardRaise = 0.f;  // radians it went up for a high window, see placeKeyboard()
+    F32 mKeyboardRaise = 0.f;  // radians it went up for a window above the eyes' level, see placeKeyboard()
     float mKeyboardCentre[3] = { 0.f, -0.3f, -0.5f };
     float mKeyboardRot[4] = { 0.f, 0.f, 0.f, 1.f };
     // Coming along with the panel, and settling where the window clears it: see followKeyboard().
     enum { GLIDE_NONE, GLIDE_START, GLIDE_FOLLOW, GLIDE_SETTLE } mKeyboardGlide = GLIDE_NONE;
     float mKeyboardToCentre[3] = {}, mKeyboardToRot[4] = { 0.f, 0.f, 0.f, 1.f };
-    F32 mKeyboardOffset[5] = {}; // from there, as poseOf() has it
+    F32 mKeyboardOffset[6] = {}; // from there, as poseOf() has it
     F32 mKeyboardWidth = 0.55f;
     LLVRKeyboard::Hit mKeyboardHit[2]; // what each laser is on
     S32 mKeyboardX[2] = {}, mKeyboardY[2] = {}; // and where, keyboard image pixels

@@ -553,27 +553,29 @@ namespace
     const F32 KEYBOARD_GAP = 1.5f * DEG_TO_RAD; // between the window's bottom and the keyboard's top
     const F32 LIFT_LEAST = 1.f * DEG_TO_RAD;    // less than this is not worth moving the panel for
     const F32 LIFT_RATE = 1.f; // Hz
-    // A window whose middle stands more than this above the eyes' level (the panel followed a
-    // look up) takes the keyboard up by the rest, turned along: it stayed low, far below the
-    // window (Sinan). Up to there it stays where it comes up for a window straight ahead.
-    const F32 KEYBOARD_HIGH = 15.f * DEG_TO_RAD;
 
     // A keyboard's place as seen from the eyes: the heading, pitch and distance of its middle,
-    // then the heading and pitch it faces. It never rolls (see facing()).
-    void poseOf(const float eyes[3], const float centre[3], const float rot[4], F32 pose[5])
+    // then the heading and pitch it faces, and how far it is turned about that from level
+    // (facing()): it leans as the window it is under does, see rollKeyboard().
+    void poseOf(const float eyes[3], const float centre[3], const float rot[4], F32 pose[6])
     {
-        const float AWAY[3] = { 0.f, 0.f, -1.f };
+        const float AWAY[3] = { 0.f, 0.f, -1.f }, ACROSS[3] = { 1.f, 0.f, 0.f };
         const float from[3] = { centre[0] - eyes[0], centre[1] - eyes[1], centre[2] - eyes[2] };
-        float face[3];
+        float face[3], level[4], level_across[3], across[3];
         rotate(rot, AWAY, face);
         pose[0] = headingOf(from);
         pose[1] = pitchOf(from);
         pose[2] = sqrtf(from[0] * from[0] + from[1] * from[1] + from[2] * from[2]);
         pose[3] = headingOf(face);
         pose[4] = pitchOf(face);
+        facing(face, level);
+        rotate(level, ACROSS, level_across);
+        rotate(rot, ACROSS, across);
+        const LLVector3 a(level_across[0], level_across[1], level_across[2]), b(across[0], across[1], across[2]);
+        pose[5] = atan2f((a % b) * LLVector3(-face[0], -face[1], -face[2]), a * b); // about its own +Z
     }
 
-    void placePose(const float eyes[3], const F32 pose[5], float centre[3], float rot[4])
+    void placePose(const float eyes[3], const F32 pose[6], float centre[3], float rot[4])
     {
         float dir[3];
         direction(pose[0], pose[1], dir);
@@ -583,6 +585,12 @@ namespace
         }
         direction(pose[3], pose[4], dir);
         facing(dir, rot);
+        const F32 s = sinf(pose[5] / 2.f), c = cosf(pose[5] / 2.f); // rot = rot * (turn about +Z)
+        const float a[4] = { rot[0], rot[1], rot[2], rot[3] };
+        rot[0] = a[0] * c + a[1] * s;
+        rot[1] = a[1] * c - a[0] * s;
+        rot[2] = a[2] * c + a[3] * s;
+        rot[3] = a[3] * c - a[2] * s;
     }
 
     // A rectangle as the eyes see it: the heading of its middle, the pitches of its top,
@@ -606,15 +614,20 @@ namespace
                 point[i] -= eyes[i];
             }
         }
-        return { headingOf(middle), pitchOf(top), pitchOf(middle), pitchOf(bottom) };
+        // As far above and below the middle as they are seen, along the rectangle's own up: on a
+        // panel tilted up or down a window off its middle leans, and its bottom edge's middle
+        // stood less far below the middle's pitch than the window reaches down.
+        const LLVector3 m(middle[0], middle[1], middle[2]), t(top[0], top[1], top[2]), b(bottom[0], bottom[1], bottom[2]);
+        auto apart = [](const LLVector3& u, const LLVector3& v) { return atan2f((u % v).length(), u * v); };
+        const F32 pitch = pitchOf(middle);
+        return { headingOf(middle), pitch + apart(m, t), pitch, pitch - apart(m, b) };
     }
 
-    // Turns a quad by `angle` up round the eyes, about the level axis across `heading`: what
-    // is seen that way goes straight up, as far from the eyes and as square on to them as before.
-    void turnUp(const float eyes[3], F32 heading, F32 angle, float centre[3], float rot[4])
+    // Turns a quad by `angle` round the eyes, about `axis` (a unit vector) through them.
+    void turnAbout(const float eyes[3], const float axis[3], F32 angle, float centre[3], float rot[4])
     {
         const F32 s = sinf(angle / 2.f);
-        const float turn[4] = { cosf(heading) * s, 0.f, -sinf(heading) * s, cosf(angle / 2.f) };
+        const float turn[4] = { axis[0] * s, axis[1] * s, axis[2] * s, cosf(angle / 2.f) };
         const float from[3] = { centre[0] - eyes[0], centre[1] - eyes[1], centre[2] - eyes[2] };
         const float r[4] = { rot[0], rot[1], rot[2], rot[3] };
         rotate(turn, from, centre);
@@ -622,10 +635,42 @@ namespace
         {
             centre[i] += eyes[i];
         }
-        rot[0] = turn[3] * r[0] + turn[0] * r[3] - turn[2] * r[1]; // rot = turn * rot
-        rot[1] = turn[3] * r[1] + turn[2] * r[0] - turn[0] * r[2];
-        rot[2] = turn[3] * r[2] + turn[2] * r[3] + turn[0] * r[1];
-        rot[3] = turn[3] * r[3] - turn[0] * r[0] - turn[2] * r[2];
+        rot[0] = turn[3] * r[0] + turn[0] * r[3] + turn[1] * r[2] - turn[2] * r[1]; // rot = turn * rot
+        rot[1] = turn[3] * r[1] - turn[0] * r[2] + turn[1] * r[3] + turn[2] * r[0];
+        rot[2] = turn[3] * r[2] + turn[0] * r[1] - turn[1] * r[0] + turn[2] * r[3];
+        rot[3] = turn[3] * r[3] - turn[0] * r[0] - turn[1] * r[1] - turn[2] * r[2];
+    }
+
+    // Up round the eyes, about the level axis across `heading`: what is seen that way goes
+    // straight up, as far from the eyes and as square on to them as before.
+    void turnUp(const float eyes[3], F32 heading, F32 angle, float centre[3], float rot[4])
+    {
+        const float axis[3] = { cosf(heading), 0.f, -sinf(heading) };
+        turnAbout(eyes, axis, angle, centre, rot);
+    }
+
+    // The line of sight from the eyes to `point`, a unit vector.
+    LLVector3 sightOf(const float eyes[3], const float point[3])
+    {
+        LLVector3 sight(point[0] - eyes[0], point[1] - eyes[1], point[2] - eyes[2]);
+        sight.normalize();
+        return sight;
+    }
+
+    // How far the direction `across` a quad at `point` (its +X) leans from level as the eyes
+    // see it: turned about the line of sight to it, radians, as turnAbout() turns. Straight
+    // above or below the eyes nothing is level: 0.
+    F32 leanOf(const float eyes[3], const float point[3], const float across[3])
+    {
+        const LLVector3 sight = sightOf(eyes, point), a(across[0], across[1], across[2]);
+        LLVector3 level = sight % LLVector3(0.f, 1.f, 0.f), seen = a - sight * (a * sight);
+        if (level.length() < 1e-4f || seen.length() < 1e-4f)
+        {
+            return 0.f;
+        }
+        level.normalize();
+        seen.normalize();
+        return atan2f((level % seen) * sight, level * seen);
     }
 
     void checkVignette()
@@ -829,6 +874,12 @@ void LLViewerVR::shutdown()
     mPanelVisible = mChatOnly = false;
     mPopped.clear();
     giveRoomBack(nullptr); // the windows are on the desktop again
+    LLFloater* centred = mChatCentredWindow.get();
+    if (centred && LLCoordGL(centred->getRect().mLeft, centred->getRect().mBottom) == mChatMiddle)
+    {
+        centred->setOrigin(mChatDesktop.mX, mChatDesktop.mY); // see centreChat()
+    }
+    mChatCentredWindow = LLHandle<LLFloater>();
 }
 
 void LLViewerVR::beginEye()
@@ -874,12 +925,6 @@ void LLViewerVR::beginEye()
 
         // Unless the camera was sent somewhere (zoom, see applyInput()), look from the
         // avatar's own eyes instead: where mouselook puts the camera (see
-    LLFloater* centred = mChatCentredWindow.get();
-    if (centred && LLCoordGL(centred->getRect().mLeft, centred->getRect().mBottom) == mChatMiddle)
-    {
-        centred->setOrigin(mChatDesktop.mX, mChatDesktop.mY); // see centreChat()
-    }
-    mChatCentredWindow = LLHandle<LLFloater>();
         // LLAgentCamera::calcCameraPositionTargetGlobal()), heading where the avatar faces.
         // A script or a seat taking the camera (a follow camera, a fixed view) would move and
         // turn the view without the user, what sickens most in VR: with CosyVRIgnoreScriptCamera
@@ -1392,13 +1437,41 @@ void LLViewerVR::checkPlacement()
         llassert_always(fabsf(dot) < 1e-4f);
     }
     // A keyboard's place as seen from the eyes comes back as it went, see followKeyboard().
-    const F32 pose[5] = { 2.9f, -0.6f, 0.9f, 2.7f, -0.3f };
-    F32 back[5];
-    placePose(eyes, pose, centre, rot);
-    poseOf(eyes, centre, rot, back);
-    for (S32 i = 0; i < 5; ++i)
+    for (F32 roll : { 0.f, 0.5f, -2.f })
     {
-        llassert_always(fabsf(i == 0 || i == 3 ? headingChange(pose[i], back[i]) : back[i] - pose[i]) < 1e-4f);
+        const F32 pose[6] = { 2.9f, -0.6f, 0.9f, 2.7f, -0.3f, roll };
+        F32 back[6];
+        placePose(eyes, pose, centre, rot);
+        poseOf(eyes, centre, rot, back);
+        for (S32 i = 0; i < 6; ++i)
+        {
+            llassert_always(fabsf(i == 0 || i == 3 || i == 5 ? headingChange(pose[i], back[i]) : back[i] - pose[i]) < 1e-4f);
+        }
+    }
+    // A window off the middle of a panel tilted up leans; a keyboard under it, level, turned
+    // along it leans as much (rollKeyboard()).
+    {
+        const float level_eyes[3] = { 0.f, 1.6f, 0.f }, up[3] = { 0.f, sinf(0.9f), -cosf(0.9f) }, local[3] = { 1.f, 0.f, 0.f };
+        float panel[4], window[3], across[3], below[3], keyboard[3], keyboard_rot[4], keyboard_across[3];
+        facing(up, panel);
+        rotate(panel, local, across);
+        for (S32 i = 0; i < 3; ++i)
+        {
+            window[i] = level_eyes[i] + up[i] * 1.2f - across[i] * 0.8f;
+        }
+        direction(headingOf(sightOf(level_eyes, window).mV), -0.5f, below);
+        for (S32 i = 0; i < 3; ++i)
+        {
+            keyboard[i] = level_eyes[i] + below[i] * 0.8f;
+        }
+        facing(below, keyboard_rot);
+        rotate(keyboard_rot, local, keyboard_across);
+        const F32 lean = leanOf(level_eyes, window, across);
+        llassert_always(fabsf(lean) > 0.3f && fabsf(leanOf(level_eyes, window, keyboard_across)) < 1e-5f
+                        && fabsf(leanOf(level_eyes, keyboard, keyboard_across)) < 1e-5f);
+        turnAbout(level_eyes, sightOf(level_eyes, window).mV, lean, keyboard, keyboard_rot);
+        rotate(keyboard_rot, local, keyboard_across);
+        llassert_always(fabsf(leanOf(level_eyes, window, keyboard_across) - lean) < 1e-4f);
     }
 }
 
@@ -1723,6 +1796,22 @@ void LLViewerVR::followPanel()
         eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
     }
     rotate(mEyes[0].rot, FORWARD, look);
+    // Where it goes: square on in front of the eyes, but with the keyboard up no lower than the
+    // panel would go up to there to show the window above it (clearKeyboard()). With a look
+    // down, it went down, up over the keyboard, then down again with the look (Sinan: the gap
+    // kept changing).
+    placeAhead(eyes, mEyes[0].rot, mPanelDistance, dx, dy, centre, rot, radius);
+    if (const LLView* typed = mKeyboardShown && mDragHand < 0 ? mKeyboardWindow.get() : nullptr)
+    {
+        float keyboard_centre[3], keyboard_rot[4], there[3];
+        F32 raise = 0.f, lift = 0.f, heading = 0.f;
+        const F32 most = keyboardPlace(typed, centre, rot, keyboard_centre, keyboard_rot, raise);
+        clearance(typed, centre, rot, most, keyboard_centre, keyboard_rot, lift, heading);
+        turnUp(eyes, heading, lift, centre, rot);
+        panelPoint(centre, rot, radius, dx, dy, there);
+        const LLVector3 to_there = sightOf(eyes, there);
+        std::copy(to_there.mV, to_there.mV + 3, look);
+    }
     panelPoint(mPanelCentre, mPanelRot, radius, dx, dy, seen);
     LLVector3 to_panel(seen[0] - eyes[0], seen[1] - eyes[1], seen[2] - eyes[2]);
     to_panel.normalize();
@@ -1743,7 +1832,6 @@ void LLViewerVR::followPanel()
         return;
     }
     mLift = mLiftTo = 0.f; // it goes elsewhere: see liftPanel()
-    placeAhead(eyes, mEyes[0].rot, mPanelDistance, dx, dy, centre, rot, radius);
     const F32 share = lowPass(PANEL_FOLLOW_RATE, llmin((F32)gFrameIntervalSeconds, 0.1f));
     const F32 same_way = mPanelRot[0] * rot[0] + mPanelRot[1] * rot[1] + mPanelRot[2] * rot[2] + mPanelRot[3] * rot[3] < 0.f ? -1.f : 1.f;
     F32 length = 0.f;
@@ -2129,6 +2217,7 @@ void LLViewerVR::pressWrist()
         {
             mPanelVisible = mChatOnly = true;
             showChat();
+            centreChat();
             placePanel(chatFloater());
         }
         break;
@@ -2217,7 +2306,6 @@ bool LLViewerVR::measureHeight(F32& body_height)
     body_height = eyes + EYES_BELOW_TOP;
     gSavedSettings.setF32("CosyVRBodyHeight", body_height);
     LL_INFOS("VR") << "Measured: eyes " << eyes << " m above the floor" << LL_ENDL;
-            centreChat();
     return true;
 }
 
@@ -2789,12 +2877,32 @@ void LLViewerVR::putBeside(LLFloater* chat, const std::vector<LLFloater*>& windo
     }
 }
 
+// Once a VR session, as the panel first comes up with it, the conversation window goes to the
+// panel's middle: it came up where it was last left, which may be its side, the panel then all
+// to one side of the eyes (Sinan). Moved since, it stays where it is put. As VR stops it goes
+// back to where it stood on the desktop, unless moved by the user meanwhile.
+void LLViewerVR::centreChat()
+{
+    LLFloater* chat = chatFloater();
+    if (mChatCentred || !chat)
+    {
+        return;
+    }
+    mChatCentred = true;
+    const LLRect view = gFloaterView->calcScreenRect(), c = chat->calcScreenRect();
+    mChatDesktop = placeOf(chat);
+    chat->translate(view.getCenterX() - c.getCenterX(), view.getCenterY() - c.getCenterY());
+    mChatMiddle = LLCoordGL(chat->getRect().mLeft, chat->getRect().mBottom);
+    mChatCentredWindow = chat->getHandle();
+}
+
 // The whole panel, up from hidden. It comes with the conversation window where the eyes look,
 // wherever that stands on it (Sinan: put in the middle by hand, it was seen a little aside),
 // and the windows shown on the hidden panel beside it (a profile covered it).
 void LLViewerVR::bringUpPanel()
 {
     resetPanelSize();
+    centreChat();
     LLFloater* chat = chatFloater();
     if (!chat)
     {
@@ -2877,32 +2985,12 @@ void LLViewerVR::drawMessageDot(F32 aside, const LLColor4& colour)
     float head[3], offset[3], right[3], up[3];
     const float AHEAD[3] = { aside, -0.3f, -1.f }, RIGHT[3] = { 1.f, 0.f, 0.f }, UP[3] = { 0.f, 1.f, 0.f };
     rotate(mEyes[0].rot, AHEAD, offset);
-// Once a VR session, as the panel first comes up with it, the conversation window goes to the
-// panel's middle: it came up where it was last left, which may be its side, the panel then all
-// to one side of the eyes (Sinan). Moved since, it stays where it is put. As VR stops it goes
-// back to where it stood on the desktop, unless moved by the user meanwhile.
-void LLViewerVR::centreChat()
-{
-    LLFloater* chat = chatFloater();
-    if (mChatCentred || !chat)
-    {
-        return;
-    }
-    mChatCentred = true;
-    const LLRect view = gFloaterView->calcScreenRect(), c = chat->calcScreenRect();
-    mChatDesktop = placeOf(chat);
-    chat->translate(view.getCenterX() - c.getCenterX(), view.getCenterY() - c.getCenterY());
-    mChatMiddle = LLCoordGL(chat->getRect().mLeft, chat->getRect().mBottom);
-    mChatCentredWindow = chat->getHandle();
-}
-
     rotate(mEyes[0].rot, RIGHT, right);
     rotate(mEyes[0].rot, UP, up);
     for (S32 i = 0; i < 3; ++i)
     {
         head[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f + offset[i];
     }
-    centreChat();
     const LLVector3 centre = mBaseOrigin + toAgent(trackingToLocal(head));
     const LLVector3 x_axis = toAgent(trackingToLocal(right)) * MESSAGE_DOT_RADIUS;
     const LLVector3 y_axis = toAgent(trackingToLocal(up)) * MESSAGE_DOT_RADIUS;
@@ -3289,6 +3377,7 @@ void LLViewerVR::updateKeyboard()
     if (!mKeyboardShown || (window != mKeyboardWindow.get() && mTriggerDown && mTriggerOnPanel))
     {
         clearKeyboard(window, placeKeyboard(window));
+        rollKeyboard(window);
         mKeyboardWindow = window->getHandle();
         mKeyboardGlide = GLIDE_NONE;
     }
@@ -3298,33 +3387,41 @@ void LLViewerVR::updateKeyboard()
 }
 
 // Puts the keyboard low in front of `window` as the panel is now: at its usual height, or the
-// one it was last dropped at, higher for a high window (KEYBOARD_HIGH). Returns how far
-// clearKeyboard() may take it down at first.
+// one it was last dropped at; for a window above the eyes' level, as much higher. Returns how
+// far clearKeyboard() may take it down at first.
 F32 LLViewerVR::placeKeyboard(const LLView* window)
+{
+    return keyboardPlace(window, mPanelCentre, mPanelRot, mKeyboardCentre, mKeyboardRot, mKeyboardRaise);
+}
+
+// placeKeyboard() for the panel at `centre`, `rot`: the keyboard's `keyboard_centre`,
+// `keyboard_rot`, and how far it went up for a high window, `raise`.
+F32 LLViewerVR::keyboardPlace(const LLView* window, const float centre[3], const float rot[4], float keyboard_centre[3], float keyboard_rot[4],
+                              F32& raise) const
 {
     // Low in front of the window, see KEYBOARD_BELOW.
     const float UP[3] = { 0.f, 1.f, 0.f };
     F32 dx = 0.f, dy = 0.f;
     windowOffset(window, dx, dy);
     float eyes[3], to_window[3], ahead[3];
-    panelPoint(mPanelCentre, mPanelRot, panelRadius(), dx, dy, to_window);
+    panelPoint(centre, rot, panelRadius(), dx, dy, to_window);
     for (S32 i = 0; i < 3; ++i)
     {
         eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
         to_window[i] -= eyes[i];
     }
     direction(headingOf(to_window), -KEYBOARD_BELOW, ahead);
-    placeAlong(eyes, ahead, mKeyboardAhead, 0.f, 0.f, mKeyboardCentre, mKeyboardRot);
+    placeAlong(eyes, ahead, mKeyboardAhead, 0.f, 0.f, keyboard_centre, keyboard_rot);
     float slope[3];
-    rotate(mKeyboardRot, UP, slope);
+    rotate(keyboard_rot, UP, slope);
     // The line of text goes on top: with it the keys come up where they do without it.
     const F32 pixel = mKeyboardWidth / LLVRKeyboard::WIDTH;
-    const F32 raise = (KEYBOARD_RAISE * LLVRKeyboard::HEIGHT + (LLVRKeyboard::height() - LLVRKeyboard::HEIGHT) / 2.f) * pixel;
+    const F32 text_line = (KEYBOARD_RAISE * LLVRKeyboard::HEIGHT + (LLVRKeyboard::height() - LLVRKeyboard::HEIGHT) / 2.f) * pixel;
     LLVector3 from_eyes;
     for (S32 i = 0; i < 3; ++i)
     {
-        mKeyboardCentre[i] += slope[i] * raise;
-        from_eyes.mV[i] = mKeyboardCentre[i] - eyes[i];
+        keyboard_centre[i] += slope[i] * text_line;
+        from_eyes.mV[i] = keyboard_centre[i] - eyes[i];
     }
     // That is its usual height; or the one it was last dropped at. Well below the usual it
     // leans back more, to be read and pointed at from above.
@@ -3334,12 +3431,14 @@ F32 LLViewerVR::placeKeyboard(const LLView* window)
     direction(heading, -below, down);
     for (S32 i = 0; i < 3; ++i)
     {
-        mKeyboardCentre[i] = eyes[i] + down[i] * mKeyboardAhead;
+        keyboard_centre[i] = eyes[i] + down[i] * mKeyboardAhead;
     }
     direction(heading, -llmax(KEYBOARD_LEAN, below - KEYBOARD_DROP), lean);
-    facing(lean, mKeyboardRot);
-    mKeyboardRaise = llmax(pitchOf(to_window) - KEYBOARD_HIGH, 0.f);
-    turnUp(eyes, heading, mKeyboardRaise, mKeyboardCentre, mKeyboardRot);
+    facing(lean, keyboard_rot);
+    // A window above the eyes' level (the panel followed a look up) takes it up as far, turned
+    // along: it stayed low, far below the window, and from 15 degrees up the gap grew (Sinan).
+    raise = llmax(pitchOf(to_window), 0.f);
+    turnUp(eyes, heading, raise, keyboard_centre, keyboard_rot);
     return llmax(usual + KEYBOARD_DROP - below, 0.f);
 }
 
@@ -3375,7 +3474,7 @@ void LLViewerVR::followKeyboard()
     {
         eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
     }
-    F32 at[5], to[5];
+    F32 at[6], to[6];
     poseOf(eyes, mKeyboardCentre, mKeyboardRot, at);
     if (mKeyboardGlide != GLIDE_SETTLE)
     {
@@ -3384,21 +3483,22 @@ void LLViewerVR::followKeyboard()
         {
             clearKeyboard(window, most); // the panel is there
         }
+        rollKeyboard(window);
         std::copy(mKeyboardCentre, mKeyboardCentre + 3, mKeyboardToCentre);
         std::copy(mKeyboardRot, mKeyboardRot + 4, mKeyboardToRot);
     }
     poseOf(eyes, mKeyboardToCentre, mKeyboardToRot, to);
     if (mKeyboardGlide == GLIDE_START || (mKeyboardGlide == GLIDE_FOLLOW && !mPanelFollowing))
     {
-        for (S32 i = 0; i < 5; ++i)
+        for (S32 i = 0; i < 6; ++i)
         {
-            mKeyboardOffset[i] = i == 0 || i == 3 ? headingChange(to[i], at[i]) : at[i] - to[i];
+            mKeyboardOffset[i] = i == 0 || i == 3 || i == 5 ? headingChange(to[i], at[i]) : at[i] - to[i];
         }
         mKeyboardGlide = mPanelFollowing ? GLIDE_FOLLOW : GLIDE_SETTLE;
     }
     const F32 keep = 1.f - lowPass(PANEL_FOLLOW_RATE, llmin((F32)gFrameIntervalSeconds, 0.1f));
     F32 left = 0.f;
-    for (S32 i = 0; i < 5; ++i)
+    for (S32 i = 0; i < 6; ++i)
     {
         mKeyboardOffset[i] *= keep;
         to[i] += mKeyboardOffset[i];
@@ -3425,7 +3525,7 @@ void LLViewerVR::clearKeyboard(const LLView* window, F32 most)
     {
         return;
     }
-    float eyes[3], centre[3], rot[4], unused[4] = { 0.f, 0.f, 0.f, 1.f };
+    float eyes[3], centre[3], rot[4];
     for (S32 i = 0; i < 3; ++i)
     {
         eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
@@ -3434,6 +3534,34 @@ void LLViewerVR::clearKeyboard(const LLView* window, F32 most)
     std::copy(mPanelCentre, mPanelCentre + 3, centre);
     std::copy(mPanelRot, mPanelRot + 4, rot);
     turnUp(mLiftEyes, mLiftHeading, -mLift, centre, rot);
+    F32 heading = 0.f;
+    const F32 drop = clearance(window, centre, rot, most, mKeyboardCentre, mKeyboardRot, mLiftTo, heading);
+    if (mLift == 0.f)
+    {
+        mLiftHeading = heading;
+        std::copy(eyes, eyes + 3, mLiftEyes);
+    }
+    LL_INFOS("VR") << "Keyboard up" << (mKeyboardBelow > 0.f ? " at its kept height" : "") << ", " << drop * RAD_TO_DEG << " deg lower, panel "
+                   << mLiftTo * RAD_TO_DEG << " deg up" << LL_ENDL;
+}
+
+// clearKeyboard() with the panel at `centre`, `rot` (no lift), the keyboard at `keyboard_centre`:
+// takes the keyboard down, and gives how far the panel is to go up round the eyes, `lift`,
+// about the level axis across the window's `heading`. Returns how far the keyboard went down.
+F32 LLViewerVR::clearance(const LLView* window, const float centre[3], const float rot[4], F32 most, float keyboard_centre[3],
+                          const float keyboard_rot[4], F32& lift, F32& heading) const
+{
+    lift = heading = 0.f;
+    const LLRect raw = gViewerWindow->getWindowRectRaw();
+    if (raw.getWidth() <= 0)
+    {
+        return 0.f;
+    }
+    float eyes[3], unused[4] = { 0.f, 0.f, 0.f, 1.f };
+    for (S32 i = 0; i < 3; ++i)
+    {
+        eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
+    }
     const LLVector2 scale = gViewerWindow->getDisplayScale();
     const LLRect r = window->calcScreenRect(); // UI units
     const F32 pixel = mPanelWidth / raw.getWidth();
@@ -3442,27 +3570,48 @@ void LLViewerVR::clearKeyboard(const LLView* window, F32 most)
     const Seen seen = seenFrom(eyes, centre, rot, panelRadius(), dx, dy, r.getHeight() * scale.mV[VY] * pixel);
     auto keyboard = [&]()
     {
-        return seenFrom(eyes, mKeyboardCentre, mKeyboardRot, 0.f, 0.f, 0.f, mKeyboardWidth * LLVRKeyboard::height() / LLVRKeyboard::WIDTH);
+        return seenFrom(eyes, keyboard_centre, keyboard_rot, 0.f, 0.f, 0.f, mKeyboardWidth * LLVRKeyboard::height() / LLVRKeyboard::WIDTH);
     };
     F32 drop = llmin(llmax(keyboard().top + KEYBOARD_GAP - seen.bottom, 0.f), most);
-    turnUp(eyes, seen.heading, -drop, mKeyboardCentre, unused); // it leans back as much as before
+    turnUp(eyes, seen.heading, -drop, keyboard_centre, unused); // it leans back as much as before
     const Seen dropped = keyboard();
     F32 rest = dropped.top + KEYBOARD_GAP - seen.bottom;
-    mLiftTo = rest > LIFT_LEAST ? llclamp(-seen.middle, 0.f, rest) : 0.f;
-    rest -= mLiftTo;
+    lift = rest > LIFT_LEAST ? llclamp(-seen.middle, 0.f, rest) : 0.f;
+    rest -= lift;
     if (rest > LIFT_LEAST)
     {
         const F32 more = llclamp(KEYBOARD_LOWEST + dropped.middle, 0.f, rest);
-        turnUp(eyes, seen.heading, -more, mKeyboardCentre, unused);
+        turnUp(eyes, seen.heading, -more, keyboard_centre, unused);
         drop += more;
     }
-    if (mLift == 0.f)
+    heading = seen.heading;
+    return drop;
+}
+
+// The keyboard placed under `window` (placeKeyboard(), clearKeyboard()) turns round the line
+// of sight to the window's middle as far as the window leans: on a panel tilted up or down to
+// follow the eyes, a window off its middle leans to one side, and the keyboard under it stood
+// level, askew to it (Sinan). So it stands under the window's bottom edge, along it.
+void LLViewerVR::rollKeyboard(const LLView* window)
+{
+    F32 dx = 0.f, dy = 0.f;
+    windowOffset(window, dx, dy);
+    const F32 radius = panelRadius();
+    const F32 arc = radius > 0.f ? dx / radius : 0.f;
+    const float along[3] = { cosf(arc), 0.f, sinf(arc) }; // its +X there, see panelPoint()
+    float eyes[3], middle[3], across[3], centre[3], rot[4];
+    for (S32 i = 0; i < 3; ++i)
     {
-        mLiftHeading = seen.heading;
-        std::copy(eyes, eyes + 3, mLiftEyes);
+        eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
     }
-    LL_INFOS("VR") << "Keyboard up" << (mKeyboardBelow > 0.f ? " at its kept height" : "") << ", " << drop * RAD_TO_DEG << " deg lower, panel "
-                   << mLiftTo * RAD_TO_DEG << " deg up" << LL_ENDL;
+    // Where the lift takes the window (liftPanel()): it goes straight up, and leaning it went
+    // a little aside of the keyboard.
+    std::copy(mPanelCentre, mPanelCentre + 3, centre);
+    std::copy(mPanelRot, mPanelRot + 4, rot);
+    turnUp(mLiftEyes, mLiftHeading, mLiftTo - mLift, centre, rot);
+    panelPoint(centre, rot, radius, dx, dy, middle);
+    rotate(rot, along, across);
+    turnAbout(eyes, sightOf(eyes, middle).mV, leanOf(eyes, middle, across), mKeyboardCentre, mKeyboardRot);
 }
 
 // Glides the panel up as far as clearKeyboard() asks, and back down once the keyboard is gone.
