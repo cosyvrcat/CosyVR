@@ -1006,6 +1006,8 @@ namespace
     const F32 SWIPE_SHAPE_WEIGHT = 12.f; // against the log of how often a word was seen
     const F32 SWIPE_POINT_STEP = 4.f;   // pixels the laser moves before a new point is kept
     const F32 TRAIL_LIFE = 0.45f;       // seconds a point of the trail takes to fade
+    const F32 TRAIL_STEP = 3.f;         // pixels between the points of its smooth curve, at most
+    const F32 TRAIL_TURN = 8.f * DEG_TO_RAD; // and the most it turns from one to the next
     // A press only becomes a swipe once the laser has gone this far (keys) over this long
     // (seconds) after leaving its key; quicker or shorter, it is a tap that typed its letter.
     // Fast typing with both hands moved the laser off the key before the release and swiped.
@@ -1045,6 +1047,42 @@ namespace
             out.push_back(lerp(path[i - 1], path[i], segment > 0.f ? llclamp((target - along) / segment, 0.f, 1.f) : 0.f));
         }
         out.push_back(path.back());
+        return out;
+    }
+
+    // The swipe trail as a smooth curve, see TRAIL_STEP and TRAIL_TURN: pieces of
+    // parabola that join at the middles of the stretches between its points, from the first
+    // point to the last. Each bends towards its point and stays inside the corner the laser
+    // turned there. Straight stretches from point to point looked angular (Sinan). A point of
+    // the curve has a place and a time, as the trail's do.
+    template <class Point>
+    std::vector<Point> smoothTrail(const std::vector<Point>& trail)
+    {
+        if (trail.size() < 3)
+        {
+            return trail;
+        }
+        auto middle = [](const Point& a, const Point& b) { return Point{ (a.pos + b.pos) * 0.5f, (a.time + b.time) / 2.0 }; };
+        std::vector<Point> out(1, trail.front());
+        auto piece = [&](const Point& from, const Point& bend, const Point& to)
+        {
+            // A turn back within a few pixels, in as few steps, showed its corners.
+            LLVector2 in = bend.pos - from.pos, on = to.pos - bend.pos;
+            const F32 length = in.normalize() + on.normalize(), turn = acosf(llclamp(in * on, -1.f, 1.f));
+            const S32 steps = llclamp((S32)ceilf(llmax(length / TRAIL_STEP, turn / TRAIL_TURN)), 1, 32);
+            for (S32 k = 1; k <= steps; ++k)
+            {
+                const F32 t = (F32)k / steps, a = (1.f - t) * (1.f - t), b = 2.f * t * (1.f - t), c = t * t;
+                out.push_back({ from.pos * a + bend.pos * b + to.pos * c, from.time * a + bend.time * b + to.time * c });
+            }
+        };
+        const size_t last = trail.size() - 1;
+        out.push_back(middle(trail[0], trail[1]));
+        for (size_t i = 1; i < last; ++i)
+        {
+            piece(middle(trail[i - 1], trail[i]), trail[i], middle(trail[i], trail[i + 1]));
+        }
+        out.push_back(trail[last]);
         return out;
     }
 
@@ -1238,18 +1276,69 @@ void LLVRKeyboard::draw(const Hit hover[2], const LLColor4& trail) const
     roundedRect(LLRectf(WIDTH / 2.f - HANDLE_HALF, HANDLE_TOP, WIDTH / 2.f + HANDLE_HALF, HANDLE_BOTTOM), 11.f,
                 handle_hover ? LLColor4(0.95f, 0.95f, 0.97f, 0.95f) : LLColor4(0.75f, 0.77f, 0.8f, 0.8f));
 
-    // The swipe trail, over the keys: each stretch thins and fades as it ages, so the trail
-    // grows at the laser and dies away from where it began.
-    const F64 now = LLFrameTimer::getElapsedSeconds();
-    for (size_t i = 1; (!mSwiping || mSwipeSure) && i < mTrail.size(); ++i)
+    // The swipe trail, over the keys, along a smooth curve (see smoothTrail()): it thins and
+    // fades as it ages, smoothly along its length, so it grows at the laser and dies away from
+    // where it began. One band without joints, round at the laser's end: the square caps over
+    // the joints of separate stretches showed their corners.
+    if ((!mSwiping || mSwipeSure) && mTrail.size() > 1)
     {
-        const F32 life = 1.f - (F32)(now - mTrail[i - 1].time) / TRAIL_LIFE;
-        if (life > 0.f)
+        const F64 now = LLFrameTimer::getElapsedSeconds();
+        const std::vector<TrailPoint> curve = smoothTrail(mTrail);
+        auto vertex = [](const LLVector2& at, const LLColor4& colour)
         {
-            LLColor4 colour = trail;
-            colour.mV[VALPHA] *= life;
-            stroke({ mTrail[i - 1].pos, mTrail[i].pos }, 4.f + 12.f * life, colour);
+            gGL.color4fv(colour.mV);
+            gGL.vertex2f(at.mV[VX], at.mV[VY]);
+        };
+        gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);
+        gGL.begin(LLRender::TRIANGLES);
+        LLVector2 last_left, last_right, across;
+        LLColor4 colour = trail, last_colour;
+        F32 half = 0.f;
+        for (size_t i = 0; i < curve.size(); ++i)
+        {
+            const F32 life = llmax(1.f - (F32)(now - curve[i].time) / TRAIL_LIFE, 0.f);
+            const LLVector2 along = curve[llmin(i + 1, curve.size() - 1)].pos - curve[i ? i - 1 : 0].pos;
+            across.set(-along.mV[VY], along.mV[VX]);
+            across.normalize();
+            half = 2.f + 6.f * life; // as wide as 4 to 16 pixels
+            colour.mV[VALPHA] = trail.mV[VALPHA] * life;
+            LLVector2 left = curve[i].pos + across * half, right = curve[i].pos - across * half;
+            // In a turn tighter than the band is wide, the inside edge would go back and fold
+            // the band over itself, a small bow tie: it waits at the corner instead.
+            if (i > 0 && (left - last_left) * along < 0.f)
+            {
+                left = last_left;
+            }
+            if (i > 0 && (right - last_right) * along < 0.f)
+            {
+                right = last_right;
+            }
+            if (i > 0 && (colour.mV[VALPHA] > 0.f || last_colour.mV[VALPHA] > 0.f))
+            {
+                vertex(last_left, last_colour);
+                vertex(last_right, last_colour);
+                vertex(right, colour);
+                vertex(last_left, last_colour);
+                vertex(right, colour);
+                vertex(left, colour);
+            }
+            last_left = left;
+            last_right = right;
+            last_colour = colour;
         }
+        if (colour.mV[VALPHA] > 0.f)
+        {
+            const LLVector2 end = curve.back().pos, ahead(across.mV[VY], -across.mV[VX]);
+            const S32 STEPS = 8;
+            for (S32 k = 0; k < STEPS; ++k)
+            {
+                const F32 a0 = F_PI * k / STEPS, a1 = F_PI * (k + 1) / STEPS;
+                vertex(end, colour);
+                vertex(end + (across * cosf(a0) + ahead * sinf(a0)) * half, colour);
+                vertex(end + (across * cosf(a1) + ahead * sinf(a1)) * half, colour);
+            }
+        }
+        gGL.end();
     }
 }
 
@@ -2067,5 +2156,28 @@ void LLVRKeyboard::selfCheck()
                         && wordKey(found[0]) == wordKey(bent));
         llassert_always(keyboard.swipeWords(resample({ centre(top.front()), centre(top.back()) }, 40), found) >= 1
                         && wordKey(found[0]) == wordKey(straight));
+    }
+    // The swipe trail's curve goes from the first point to the last, turns a little at a time
+    // inside the corner the laser turned, and keeps to a straight path.
+    struct Point { LLVector2 pos; F64 time; };
+    const std::vector<Point> corner = { { { 0.f, 0.f }, 0.0 }, { { 40.f, 0.f }, 0.1 }, { { 40.f, 40.f }, 0.2 }, { { 40.f, 80.f }, 0.3 } };
+    const std::vector<Point> curve = smoothTrail(corner);
+    llassert_always(curve.size() > 10 && dist_vec(curve.front().pos, corner.front().pos) < 1e-4f && dist_vec(curve.back().pos, corner.back().pos) < 1e-4f);
+    for (size_t i = 1; i < curve.size(); ++i)
+    {
+        const LLVector2& at = curve[i].pos;
+        llassert_always(at.mV[VX] >= 0.f && at.mV[VX] <= 40.001f && at.mV[VY] >= -0.001f && at.mV[VY] <= 80.f && curve[i].time >= curve[i - 1].time);
+        llassert_always(at.mV[VY] < 0.001f || at.mV[VX] > 20.f); // inside the corner
+        if (i > 1)
+        {
+            LLVector2 before = curve[i - 1].pos - curve[i - 2].pos, now = at - curve[i - 1].pos;
+            before.normalize();
+            now.normalize();
+            llassert_always(before * now > cosf(15.f * DEG_TO_RAD));
+        }
+    }
+    for (const Point& point : smoothTrail(std::vector<Point>{ { { 0.f, 5.f }, 0.0 }, { { 30.f, 5.f }, 0.1 }, { { 50.f, 5.f }, 0.2 } }))
+    {
+        llassert_always(fabsf(point.pos.mV[VY] - 5.f) < 1e-4f);
     }
 }
