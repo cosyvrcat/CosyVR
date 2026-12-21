@@ -554,6 +554,33 @@ namespace
     const F32 LIFT_LEAST = 1.f * DEG_TO_RAD;    // less than this is not worth moving the panel for
     const F32 LIFT_RATE = 1.f; // Hz
 
+    // A keyboard's place as seen from the eyes: the heading, pitch and distance of its middle,
+    // then the heading and pitch it faces. It never rolls (see facing()).
+    void poseOf(const float eyes[3], const float centre[3], const float rot[4], F32 pose[5])
+    {
+        const float AWAY[3] = { 0.f, 0.f, -1.f };
+        const float from[3] = { centre[0] - eyes[0], centre[1] - eyes[1], centre[2] - eyes[2] };
+        float face[3];
+        rotate(rot, AWAY, face);
+        pose[0] = headingOf(from);
+        pose[1] = pitchOf(from);
+        pose[2] = sqrtf(from[0] * from[0] + from[1] * from[1] + from[2] * from[2]);
+        pose[3] = headingOf(face);
+        pose[4] = pitchOf(face);
+    }
+
+    void placePose(const float eyes[3], const F32 pose[5], float centre[3], float rot[4])
+    {
+        float dir[3];
+        direction(pose[0], pose[1], dir);
+        for (S32 i = 0; i < 3; ++i)
+        {
+            centre[i] = eyes[i] + dir[i] * pose[2];
+        }
+        direction(pose[3], pose[4], dir);
+        facing(dir, rot);
+    }
+
     // A rectangle as the eyes see it: the heading of its middle, the pitches of its top,
     // middle and bottom, radians.
     struct Seen
@@ -1354,6 +1381,15 @@ void LLViewerVR::checkPlacement()
         const F32 dot = (right[0] - left[0]) * look[0] + (right[1] - left[1]) * look[1] + (right[2] - left[2]) * look[2];
         llassert_always(fabsf(dot) < 1e-4f);
     }
+    // A keyboard's place as seen from the eyes comes back as it went, see followKeyboard().
+    const F32 pose[5] = { 2.9f, -0.6f, 0.9f, 2.7f, -0.3f };
+    F32 back[5];
+    placePose(eyes, pose, centre, rot);
+    poseOf(eyes, centre, rot, back);
+    for (S32 i = 0; i < 5; ++i)
+    {
+        llassert_always(fabsf(i == 0 || i == 3 ? headingChange(pose[i], back[i]) : back[i] - pose[i]) < 1e-4f);
+    }
 }
 
 // hitQuad() for the quad bent round a cylinder as LLVRBackend::endUI() bends it: the axis
@@ -1687,9 +1723,10 @@ void LLViewerVR::followPanel()
         const F32 half = radius > 0.f ? mPanelWidth / (2.f * radius) : atanf(mPanelWidth / (2.f * mPanelDistance));
         away = llclamp(half + PANEL_FOLLOW_PAST_EDGE, PANEL_FOLLOW_AWAY, F_PI_BY_TWO);
     }
-    if (cosine < cosf(away))
+    if (cosine < cosf(away) && !mPanelFollowing)
     {
         mPanelFollowing = true;
+        followKeyboard(); // from where it is under the window before the panel moves: it fell behind by the first step
     }
     if (!mPanelFollowing)
     {
@@ -3175,8 +3212,9 @@ void LLViewerVR::saveScreenshot(LLImageRaw* image, ShotLayer panel, ShotLayer ke
 }
 
 // Shows the on-screen keyboard while a text field has the keyboard focus. It comes up below
-// the window being typed in each time, and goes to another window as a field of that is
-// pressed. Moved by hand it stays there until it closes; the size, distance and height it was
+// the window being typed in each time, goes to another window as a field of that is pressed,
+// and comes along with the panel following the head. Moved by hand it stays there until it
+// closes or the panel follows; the size, distance and height it was
 // given are kept, not the side: it came up over the window, or off to its side (Sinan).
 void LLViewerVR::updateKeyboard()
 {
@@ -3214,48 +3252,126 @@ void LLViewerVR::updateKeyboard()
     // Not as the focus goes to another window by itself: that may not even be shown.
     if (!mKeyboardShown || (window != mKeyboardWindow.get() && mTriggerDown && mTriggerOnPanel))
     {
-        // Low in front of the window, see KEYBOARD_BELOW.
-        const float UP[3] = { 0.f, 1.f, 0.f };
-        F32 dx = 0.f, dy = 0.f;
-        windowOffset(window, dx, dy);
-        float eyes[3], to_window[3], ahead[3];
-        panelPoint(mPanelCentre, mPanelRot, panelRadius(), dx, dy, to_window);
-        for (S32 i = 0; i < 3; ++i)
-        {
-            eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
-            to_window[i] -= eyes[i];
-        }
-        direction(headingOf(to_window), -KEYBOARD_BELOW, ahead);
-        placeAlong(eyes, ahead, mKeyboardAhead, 0.f, 0.f, mKeyboardCentre, mKeyboardRot);
-        float slope[3];
-        rotate(mKeyboardRot, UP, slope);
-        // The line of text goes on top: with it the keys come up where they do without it.
-        const F32 pixel = mKeyboardWidth / LLVRKeyboard::WIDTH;
-        const F32 raise = (KEYBOARD_RAISE * LLVRKeyboard::HEIGHT + (LLVRKeyboard::height() - LLVRKeyboard::HEIGHT) / 2.f) * pixel;
-        LLVector3 from_eyes;
-        for (S32 i = 0; i < 3; ++i)
-        {
-            mKeyboardCentre[i] += slope[i] * raise;
-            from_eyes.mV[i] = mKeyboardCentre[i] - eyes[i];
-        }
-        // That is its usual height; or the one it was last dropped at. Well below the usual it
-        // leans back more, to be read and pointed at from above.
-        const F32 heading = headingOf(from_eyes.mV), usual = -pitchOf(from_eyes.mV);
-        const F32 below = mKeyboardBelow > 0.f ? mKeyboardBelow : usual;
-        float down[3], lean[3];
-        direction(heading, -below, down);
-        for (S32 i = 0; i < 3; ++i)
-        {
-            mKeyboardCentre[i] = eyes[i] + down[i] * mKeyboardAhead;
-        }
-        direction(heading, -llmax(KEYBOARD_LEAN, below - KEYBOARD_DROP), lean);
-        facing(lean, mKeyboardRot);
-        clearKeyboard(window, llmax(usual + KEYBOARD_DROP - below, 0.f));
+        clearKeyboard(window, placeKeyboard(window));
         mKeyboardWindow = window->getHandle();
+        mKeyboardGlide = GLIDE_NONE;
     }
     mKeyboardShown = true;
     mKeyboardField = focus->getHandle();
     mKeyboard.update();
+}
+
+// Puts the keyboard low in front of `window` as the panel is now: at its usual height, or the
+// one it was last dropped at. Returns how far clearKeyboard() may take it down at first.
+F32 LLViewerVR::placeKeyboard(const LLView* window)
+{
+    // Low in front of the window, see KEYBOARD_BELOW.
+    const float UP[3] = { 0.f, 1.f, 0.f };
+    F32 dx = 0.f, dy = 0.f;
+    windowOffset(window, dx, dy);
+    float eyes[3], to_window[3], ahead[3];
+    panelPoint(mPanelCentre, mPanelRot, panelRadius(), dx, dy, to_window);
+    for (S32 i = 0; i < 3; ++i)
+    {
+        eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
+        to_window[i] -= eyes[i];
+    }
+    direction(headingOf(to_window), -KEYBOARD_BELOW, ahead);
+    placeAlong(eyes, ahead, mKeyboardAhead, 0.f, 0.f, mKeyboardCentre, mKeyboardRot);
+    float slope[3];
+    rotate(mKeyboardRot, UP, slope);
+    // The line of text goes on top: with it the keys come up where they do without it.
+    const F32 pixel = mKeyboardWidth / LLVRKeyboard::WIDTH;
+    const F32 raise = (KEYBOARD_RAISE * LLVRKeyboard::HEIGHT + (LLVRKeyboard::height() - LLVRKeyboard::HEIGHT) / 2.f) * pixel;
+    LLVector3 from_eyes;
+    for (S32 i = 0; i < 3; ++i)
+    {
+        mKeyboardCentre[i] += slope[i] * raise;
+        from_eyes.mV[i] = mKeyboardCentre[i] - eyes[i];
+    }
+    // That is its usual height; or the one it was last dropped at. Well below the usual it
+    // leans back more, to be read and pointed at from above.
+    const F32 heading = headingOf(from_eyes.mV), usual = -pitchOf(from_eyes.mV);
+    const F32 below = mKeyboardBelow > 0.f ? mKeyboardBelow : usual;
+    float down[3], lean[3];
+    direction(heading, -below, down);
+    for (S32 i = 0; i < 3; ++i)
+    {
+        mKeyboardCentre[i] = eyes[i] + down[i] * mKeyboardAhead;
+    }
+    direction(heading, -llmax(KEYBOARD_LEAN, below - KEYBOARD_DROP), lean);
+    facing(lean, mKeyboardRot);
+    return llmax(usual + KEYBOARD_DROP - below, 0.f);
+}
+
+// CosyVRPanelFollow: as the panel glides in front of the eyes, the keyboard comes along under
+// the window typed in, to where it would come up there (it stayed behind, Sinan). Once the
+// panel is there, the window clears it as when it comes up. It moves with the place it goes
+// to, while how far it was from there wears off as fast as the panel glides (gliding after
+// the panel instead, it fell 50 degrees behind on a large turn). It holds still while a key is
+// held down or a word swiped, and a hand taking it ends the glide.
+void LLViewerVR::followKeyboard()
+{
+    const LLView* window = mKeyboardWindow.get();
+    if (!mKeyboardShown || !window || mDragHand >= 0)
+    {
+        mKeyboardGlide = GLIDE_NONE;
+        return;
+    }
+    if (mPanelFollowing && mKeyboardGlide != GLIDE_FOLLOW)
+    {
+        mKeyboardGlide = GLIDE_START;
+    }
+    if (mKeyboardGlide == GLIDE_NONE)
+    {
+        return;
+    }
+    if ((mTriggerDown && mTriggerOnKeyboard) || (mZoomDown && mZoomOnKeyboard))
+    {
+        mKeyboardGlide = GLIDE_START; // from where it was held, once let go
+        return;
+    }
+    float eyes[3];
+    for (S32 i = 0; i < 3; ++i)
+    {
+        eyes[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f;
+    }
+    F32 at[5], to[5];
+    poseOf(eyes, mKeyboardCentre, mKeyboardRot, at);
+    if (mKeyboardGlide != GLIDE_SETTLE)
+    {
+        const F32 most = placeKeyboard(window);
+        if (!mPanelFollowing)
+        {
+            clearKeyboard(window, most); // the panel is there
+        }
+        std::copy(mKeyboardCentre, mKeyboardCentre + 3, mKeyboardToCentre);
+        std::copy(mKeyboardRot, mKeyboardRot + 4, mKeyboardToRot);
+    }
+    poseOf(eyes, mKeyboardToCentre, mKeyboardToRot, to);
+    if (mKeyboardGlide == GLIDE_START || (mKeyboardGlide == GLIDE_FOLLOW && !mPanelFollowing))
+    {
+        for (S32 i = 0; i < 5; ++i)
+        {
+            mKeyboardOffset[i] = i == 0 || i == 3 ? headingChange(to[i], at[i]) : at[i] - to[i];
+        }
+        mKeyboardGlide = mPanelFollowing ? GLIDE_FOLLOW : GLIDE_SETTLE;
+    }
+    const F32 keep = 1.f - lowPass(PANEL_FOLLOW_RATE, llmin((F32)gFrameIntervalSeconds, 0.1f));
+    F32 left = 0.f;
+    for (S32 i = 0; i < 5; ++i)
+    {
+        mKeyboardOffset[i] *= keep;
+        to[i] += mKeyboardOffset[i];
+        left = llmax(left, fabsf(mKeyboardOffset[i]));
+    }
+    placePose(eyes, to, mKeyboardCentre, mKeyboardRot);
+    if (mKeyboardGlide == GLIDE_SETTLE && left < 0.001f) // a millimetre, or as much of a radian: there
+    {
+        std::copy(mKeyboardToCentre, mKeyboardToCentre + 3, mKeyboardCentre);
+        std::copy(mKeyboardToRot, mKeyboardToRot + 4, mKeyboardRot);
+        mKeyboardGlide = GLIDE_NONE;
+    }
 }
 
 // The keyboard has just come up to type in `window`: sees to it that the window's bottom
@@ -3672,6 +3788,7 @@ void LLViewerVR::applyInput()
     // shortcut: the laser's world hit does not include terrain; over bare ground the focus is
     // a point along the laser instead, and it does not follow the laser.
     updateKeyboard();
+    followKeyboard();
     liftPanel();
     if (input.zoom != mZoomDown)
     {

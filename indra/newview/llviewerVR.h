@@ -92,7 +92,9 @@ private:
                         const float pos[3], const float dir[3], S32& x, S32& y, F32& distance);
     bool pointAtKeyboard(S32 hand, const float pos[3], const float dir[3], F32& length);
     void updateKeyboard();
+    F32 placeKeyboard(const LLView* window);
     void clearKeyboard(const LLView* window, F32 most);
+    void followKeyboard();
     void liftPanel();
     void startZoom();
     void pressKeyboard(S32 hand);
@@ -270,6 +272,10 @@ private:
     F32 mKeyboardBelow = 0.f;  // radians below their level, as last dropped; 0: its usual height
     float mKeyboardCentre[3] = { 0.f, -0.3f, -0.5f };
     float mKeyboardRot[4] = { 0.f, 0.f, 0.f, 1.f };
+    // Coming along with the panel, and settling where the window clears it: see followKeyboard().
+    enum { GLIDE_NONE, GLIDE_START, GLIDE_FOLLOW, GLIDE_SETTLE } mKeyboardGlide = GLIDE_NONE;
+    float mKeyboardToCentre[3] = {}, mKeyboardToRot[4] = { 0.f, 0.f, 0.f, 1.f };
+    F32 mKeyboardOffset[5] = {}; // from there, as poseOf() has it
     F32 mKeyboardWidth = 0.55f;
     LLVRKeyboard::Hit mKeyboardHit[2]; // what each laser is on
     S32 mKeyboardX[2] = {}, mKeyboardY[2] = {}; // and where, keyboard image pixels
