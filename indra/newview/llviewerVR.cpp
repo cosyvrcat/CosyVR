@@ -750,7 +750,7 @@ void LLViewerVR::updateEnabled()
             LLNotificationsUtil::add("GenericAlert", LLSD().with("MESSAGE", "VR could not be started: " + error));
             return;
         }
-        mPanelVisible = mChatOnly = mUnread = false; // VR starts with the panel hidden; the menu button shows it
+        mPanelVisible = mChatOnly = mUnread = mChatCentred = false; // VR starts with the panel hidden; the menu button shows it
         // The sizes and distances the panel and keyboard were last given.
         mPanelWidth = llclamp(gSavedSettings.getF32("CosyVRPanelWidth"), PANEL_NARROW, PANEL_WIDE);
         mPanelDistance = llclamp(gSavedSettings.getF32("CosyVRPanelDistance"), PANEL_NEAR, PANEL_FAR);
@@ -874,6 +874,12 @@ void LLViewerVR::beginEye()
 
         // Unless the camera was sent somewhere (zoom, see applyInput()), look from the
         // avatar's own eyes instead: where mouselook puts the camera (see
+    LLFloater* centred = mChatCentredWindow.get();
+    if (centred && LLCoordGL(centred->getRect().mLeft, centred->getRect().mBottom) == mChatMiddle)
+    {
+        centred->setOrigin(mChatDesktop.mX, mChatDesktop.mY); // see centreChat()
+    }
+    mChatCentredWindow = LLHandle<LLFloater>();
         // LLAgentCamera::calcCameraPositionTargetGlobal()), heading where the avatar faces.
         // A script or a seat taking the camera (a follow camera, a fixed view) would move and
         // turn the view without the user, what sickens most in VR: with CosyVRIgnoreScriptCamera
@@ -2211,6 +2217,7 @@ bool LLViewerVR::measureHeight(F32& body_height)
     body_height = eyes + EYES_BELOW_TOP;
     gSavedSettings.setF32("CosyVRBodyHeight", body_height);
     LL_INFOS("VR") << "Measured: eyes " << eyes << " m above the floor" << LL_ENDL;
+            centreChat();
     return true;
 }
 
@@ -2870,12 +2877,32 @@ void LLViewerVR::drawMessageDot(F32 aside, const LLColor4& colour)
     float head[3], offset[3], right[3], up[3];
     const float AHEAD[3] = { aside, -0.3f, -1.f }, RIGHT[3] = { 1.f, 0.f, 0.f }, UP[3] = { 0.f, 1.f, 0.f };
     rotate(mEyes[0].rot, AHEAD, offset);
+// Once a VR session, as the panel first comes up with it, the conversation window goes to the
+// panel's middle: it came up where it was last left, which may be its side, the panel then all
+// to one side of the eyes (Sinan). Moved since, it stays where it is put. As VR stops it goes
+// back to where it stood on the desktop, unless moved by the user meanwhile.
+void LLViewerVR::centreChat()
+{
+    LLFloater* chat = chatFloater();
+    if (mChatCentred || !chat)
+    {
+        return;
+    }
+    mChatCentred = true;
+    const LLRect view = gFloaterView->calcScreenRect(), c = chat->calcScreenRect();
+    mChatDesktop = placeOf(chat);
+    chat->translate(view.getCenterX() - c.getCenterX(), view.getCenterY() - c.getCenterY());
+    mChatMiddle = LLCoordGL(chat->getRect().mLeft, chat->getRect().mBottom);
+    mChatCentredWindow = chat->getHandle();
+}
+
     rotate(mEyes[0].rot, RIGHT, right);
     rotate(mEyes[0].rot, UP, up);
     for (S32 i = 0; i < 3; ++i)
     {
         head[i] = (mEyes[0].pos[i] + mEyes[1].pos[i]) / 2.f + offset[i];
     }
+    centreChat();
     const LLVector3 centre = mBaseOrigin + toAgent(trackingToLocal(head));
     const LLVector3 x_axis = toAgent(trackingToLocal(right)) * MESSAGE_DOT_RADIUS;
     const LLVector3 y_axis = toAgent(trackingToLocal(up)) * MESSAGE_DOT_RADIUS;

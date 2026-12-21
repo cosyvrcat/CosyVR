@@ -151,6 +151,7 @@ private:
     bool panelShown() const { return mPanelVisible || mMenuOnly || !mPopped.empty(); }
     void drawKeyboard(ShotLayer* shot);
     void drawWrist(ShotLayer* shot);
+    void centreChat();
     // The wrist menu's clock, as the desktop's cannot be seen: the date (without the weekday)
     // in CosyVR's language, and the time as the user's Windows writes it.
     static std::string clockText();
@@ -184,6 +185,11 @@ private:
     LLFrameTimer mPressTimer;                   // since the last press, but on the keyboard
     bool mUnread = false;       // a message came in with no conversation window in sight, see chatInSight()
     boost::signals2::connection mIMConnection;
+    // The conversation window went to the panel's middle this VR session (centreChat()): from
+    // where on the desktop, to where.
+    bool mChatCentred = false;
+    LLHandle<LLFloater> mChatCentredWindow;
+    LLCoordGL mChatDesktop, mChatMiddle;
     boost::signals2::connection mOfferConnection; // offers from people, see updateEnabled()
     bool mLaserValid = false;   // right hand is tracked: the laser is drawn and steers world picks
     bool mPanelHit = false;     // the laser points at the UI panel
