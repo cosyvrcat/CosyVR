@@ -2794,8 +2794,13 @@ void LLViewerVR::giveRoomBack(const LLFloater* anchor)
         if (window == anchor || (whole ? beside : !mPanelVisible && isPopped(window)))
         {
             mMadeRoom.push_back(moved);
+            continue;
         }
-        else if (whole && moved.alone && window->isShown())
+        if (window->isPositioning(LLFloaterEnums::POSITIONING_SPECIFIED))
+        {
+            window->setOpenPositioning(LLFloaterEnums::POSITIONING_RELATIVE); // see putBeside()
+        }
+        if (whole && moved.alone && window->isShown())
         {
             moveShown(window, x, y);
         }
@@ -2878,6 +2883,7 @@ void LLViewerVR::putBeside(LLFloater* chat, const std::vector<LLFloater*>& windo
         const LLCoordGL place = placeOf(chat);
         moveShown(chat, left, 0);
         madeRoom(chat, place, true, windows); // until they close
+        chat->setOpenPositioning(LLFloaterEnums::POSITIONING_SPECIFIED); // as the windows below
         c.translate(left, 0);
     }
     for (LLFloater* window : windows)
@@ -2886,6 +2892,10 @@ void LLViewerVR::putBeside(LLFloater* chat, const std::vector<LLFloater*>& windo
         gFloaterView->screenPointToLocal(c.mRight + GAP, c.mBottom, &x, &y);
         window->setOrigin(x, y);
         gFloaterView->adjustToFitScreen(window, false);
+        // Left as it was, Firestorm put it back where it was saved, over the conversation, a
+        // second later (Sinan): LLFloaterView::reshape() does so with every window that keeps
+        // its relative place. Its saved place stays; it opens there again (applyRectControl()).
+        window->setOpenPositioning(LLFloaterEnums::POSITIONING_SPECIFIED);
         c.mRight += GAP + window->getRect().getWidth();
     }
 }
