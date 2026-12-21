@@ -2535,10 +2535,24 @@ void LLViewerVR::updatePopped()
     // focus moving into a window counts as that window opening.
     LLView* focus = dynamic_cast<LLView*>(gFocusMgr.getKeyboardFocus());
     LLFloater* focus_floater = focus && focus != mFocusBefore ? gFloaterView->getParentFloater(focus) : nullptr;
+    const bool asked = mPressTimer.getStarted() && mPressTimer.getElapsedTimeF32() < POP_AFTER_PRESS;
 
     if (mPanelVisible && !mChatOnly)
     {
         mPopped.clear();
+        // A window asked for that comes up over the conversation window goes beside it, as the
+        // settings do (Sinan: on the whole panel a profile opened from it covered it).
+        LLFloater* chat = chatFloater();
+        for (LLFloater* floater : shown)
+        {
+            const bool opened = std::find(mShownBefore.begin(), mShownBefore.end(), floater) == mShownBefore.end();
+            LLScriptFloater* dialog = dynamic_cast<LLScriptFloater*>(floater);
+            if (chat && floater != chat && asked && opened && !dynamic_cast<LLNotificationsUI::LLToast*>(floater)
+                && (!dialog || fromTouched(dialog)) && floater->calcScreenRect().overlaps(chat->calcScreenRect()))
+            {
+                putBeside(chat, { floater });
+            }
+        }
         giveRoomBack(nullptr);
     }
     else
@@ -2546,7 +2560,6 @@ void LLViewerVR::updatePopped()
         mPopped.erase(std::remove_if(mPopped.begin(), mPopped.end(),
                                      [](const LLHandle<LLFloater>& h) { return h.isDead() || !h.get()->isShown() || h.get()->getHost(); }),
                       mPopped.end());
-        const bool asked = mPressTimer.getStarted() && mPressTimer.getElapsedTimeF32() < POP_AFTER_PRESS;
         for (LLFloater* floater : shown)
         {
             const bool opened = floater == focus_floater || std::find(mShownBefore.begin(), mShownBefore.end(), floater) == mShownBefore.end();
