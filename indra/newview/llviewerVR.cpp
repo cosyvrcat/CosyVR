@@ -553,6 +553,10 @@ namespace
     const F32 KEYBOARD_GAP = 1.5f * DEG_TO_RAD; // between the window's bottom and the keyboard's top
     const F32 LIFT_LEAST = 1.f * DEG_TO_RAD;    // less than this is not worth moving the panel for
     const F32 LIFT_RATE = 1.f; // Hz
+    // A window whose middle stands more than this above the eyes' level (the panel followed a
+    // look up) takes the keyboard up by the rest, turned along: it stayed low, far below the
+    // window (Sinan). Up to there it stays where it comes up for a window straight ahead.
+    const F32 KEYBOARD_HIGH = 15.f * DEG_TO_RAD;
 
     // A keyboard's place as seen from the eyes: the heading, pitch and distance of its middle,
     // then the heading and pitch it faces. It never rolls (see facing()).
@@ -3267,7 +3271,8 @@ void LLViewerVR::updateKeyboard()
 }
 
 // Puts the keyboard low in front of `window` as the panel is now: at its usual height, or the
-// one it was last dropped at. Returns how far clearKeyboard() may take it down at first.
+// one it was last dropped at, higher for a high window (KEYBOARD_HIGH). Returns how far
+// clearKeyboard() may take it down at first.
 F32 LLViewerVR::placeKeyboard(const LLView* window)
 {
     // Low in front of the window, see KEYBOARD_BELOW.
@@ -3306,6 +3311,8 @@ F32 LLViewerVR::placeKeyboard(const LLView* window)
     }
     direction(heading, -llmax(KEYBOARD_LEAN, below - KEYBOARD_DROP), lean);
     facing(lean, mKeyboardRot);
+    mKeyboardRaise = llmax(pitchOf(to_window) - KEYBOARD_HIGH, 0.f);
+    turnUp(eyes, heading, mKeyboardRaise, mKeyboardCentre, mKeyboardRot);
     return llmax(usual + KEYBOARD_DROP - below, 0.f);
 }
 
@@ -3561,7 +3568,7 @@ void LLViewerVR::releaseKeyboard(S32 hand)
                                   mKeyboardCentre[1] - (mEyes[0].pos[1] + mEyes[1].pos[1]) / 2.f,
                                   mKeyboardCentre[2] - (mEyes[0].pos[2] + mEyes[1].pos[2]) / 2.f);
         mKeyboardAhead = llclamp(from_eyes.length(), PANEL_NEAR, PANEL_FAR);
-        mKeyboardBelow = llclamp(-pitchOf(from_eyes.mV), 1.f * DEG_TO_RAD, 80.f * DEG_TO_RAD);
+        mKeyboardBelow = llclamp(mKeyboardRaise - pitchOf(from_eyes.mV), 1.f * DEG_TO_RAD, 80.f * DEG_TO_RAD); // as for a window ahead
         gSavedSettings.setF32("CosyVRKeyboardWidth", mKeyboardWidth);
         gSavedSettings.setF32("CosyVRKeyboardReach", mKeyboardAhead);
         gSavedSettings.setF32("CosyVRKeyboardBelow", mKeyboardBelow * RAD_TO_DEG);

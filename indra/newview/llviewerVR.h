@@ -270,6 +270,7 @@ private:
     LLHandle<LLView> mKeyboardWindow;  // and the window it came up under
     F32 mKeyboardAhead = 0.5f; // metres from the eyes where it appears
     F32 mKeyboardBelow = 0.f;  // radians below their level, as last dropped; 0: its usual height
+    F32 mKeyboardRaise = 0.f;  // radians it went up for a high window, see placeKeyboard()
     float mKeyboardCentre[3] = { 0.f, -0.3f, -0.5f };
     float mKeyboardRot[4] = { 0.f, 0.f, 0.f, 1.f };
     // Coming along with the panel, and settling where the window clears it: see followKeyboard().
