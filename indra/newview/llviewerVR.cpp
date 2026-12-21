@@ -2129,7 +2129,10 @@ void LLViewerVR::pressWrist()
             break;
         }
         showSettings();
-        if (!mChatOnly)
+        // In front of the eyes on the whole panel only with no conversation window there to
+        // stand beside (settingsOpened()): placed round the settings, the panel left the
+        // conversation off to the left (Sinan).
+        if (!mChatOnly && !(mPanelVisible && chatFloater()))
         {
             placePanel(LLFloaterReg::findInstance("cosyvr_settings"));
         }
@@ -2658,8 +2661,9 @@ void LLViewerVR::madeRoom(LLFloater* window, const LLCoordGL& from, bool alone, 
 
 // Puts the windows that made room back in their places, all but `anchor` (arrangePopped()
 // sees to it), those still shown on a hidden panel, and on the whole panel those that the
-// windows they made room for still stand beside. From the chat alone to the whole panel, the
-// panel turns along, so the conversation window stays where it is seen.
+// windows they made room for still stand beside. Where the panel turned along as it made room
+// (moveShown()), it turns back with it on the whole panel, so the conversation window stays
+// where it is seen; also once the panel went from the chat alone to the whole of it.
 void LLViewerVR::giveRoomBack(const LLFloater* anchor)
 {
     const bool whole = mPanelVisible && !mChatOnly;
@@ -2677,7 +2681,6 @@ void LLViewerVR::giveRoomBack(const LLFloater* anchor)
                                         [](const LLHandle<LLFloater>& h) { return !h.isDead() && h.get()->isShown(); });
         if (window == anchor || (whole ? beside : !mPanelVisible && isPopped(window)))
         {
-            moved.alone = moved.alone && !whole;
             mMadeRoom.push_back(moved);
         }
         else if (whole && moved.alone && window->isShown())
@@ -2744,7 +2747,9 @@ void LLViewerVR::centrePopped()
 
 // Stands windows beside the conversation window on the whole panel, not over it. With no room
 // on its right, the conversation window moves left while they are open (Sinan: the settings
-// were cut off at the panel's edge); what still does not fit goes over it.
+// were cut off at the panel's edge), and the panel the other way, so that it stays where it
+// is seen, as with the chat alone (Sinan: it went off to the left); what still does not fit
+// goes over it.
 void LLViewerVR::putBeside(LLFloater* chat, const std::vector<LLFloater*>& windows)
 {
     const S32 GAP = 4;
@@ -2759,8 +2764,8 @@ void LLViewerVR::putBeside(LLFloater* chat, const std::vector<LLFloater*>& windo
     {
         const S32 left = -llmin(over, llmax(c.mLeft - view.mLeft, 0));
         const LLCoordGL place = placeOf(chat);
-        chat->translate(left, 0);
-        madeRoom(chat, place, false, windows); // until they close
+        moveShown(chat, left, 0);
+        madeRoom(chat, place, true, windows); // until they close
         c.translate(left, 0);
     }
     for (LLFloater* window : windows)
