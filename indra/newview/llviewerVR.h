@@ -142,6 +142,7 @@ private:
     void drawPanel(ShotLayer* shot);
     void drawChatOnly();
     void updatePopped();
+    void popUp(LLFloater* floater);
     bool isPopped(const LLFloater* floater) const;
     LLFloater* poppedAnchor() const;
     void arrangePopped();

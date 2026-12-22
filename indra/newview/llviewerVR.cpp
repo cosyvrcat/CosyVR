@@ -2567,39 +2567,44 @@ void LLViewerVR::updatePopped()
             LLScriptFloater* dialog = dynamic_cast<LLScriptFloater*>(floater);
             if ((notice || (asked && (!dialog || fromTouched(dialog)))) && opened && !isPopped(floater) && !(mChatOnly && isChatFloater(floater)))
             {
-                // On a hidden panel, beside the window shown already, not over it (Sinan: a
-                // profile opened from a conversation covered it). With the chat, arrangePopped().
-                LLFloater* before = mChatOnly || notice ? nullptr : poppedAnchor();
-                if (before && !dynamic_cast<const LLNotificationsUI::LLToast*>(before)
-                    && floater->calcScreenRect().overlaps(before->calcScreenRect()))
-                {
-                    const LLRect b = before->calcScreenRect(), view = gFloaterView->calcScreenRect();
-                    const S32 width = floater->getRect().getWidth(), GAP = 4;
-                    const S32 left = b.mRight + GAP + width <= view.mRight ? b.mRight + GAP : b.mLeft - GAP - width;
-                    S32 x = 0, y = 0;
-                    gFloaterView->screenPointToLocal(left, b.mTop - floater->getRect().getHeight(), &x, &y);
-                    const LLCoordGL place = placeOf(floater);
-                    floater->setOrigin(x, y);
-                    gFloaterView->adjustToFitScreen(floater, false);
-                    if (isChatFloater(floater))
-                    {
-                        madeRoom(floater, place, false, { before });
-                    }
-                }
-                mPopped.push_back(floater->getHandle());
-                // Where the user looks, not at the window's corner of the panel. With the chat,
-                // and a notice on a hidden panel, round the window already in front: see
-                // arrangePopped() (the screenshot's notice threw a conversation aside).
-                if (!mChatOnly && poppedAnchor() == floater)
-                {
-                    placePanel(floater);
-                }
+                popUp(floater);
             }
         }
         arrangePopped();
     }
     mShownBefore.assign(shown.begin(), shown.end());
     mFocusBefore = focus;
+}
+
+// Shows a window with the chat alone or on a hidden panel (see updatePopped()).
+void LLViewerVR::popUp(LLFloater* floater)
+{
+    // On a hidden panel, beside the window shown already, not over it (Sinan: a profile opened
+    // from a conversation covered it). With the chat, arrangePopped().
+    LLFloater* before = mChatOnly || dynamic_cast<LLNotificationsUI::LLToast*>(floater) ? nullptr : poppedAnchor();
+    if (before && !dynamic_cast<const LLNotificationsUI::LLToast*>(before) && floater->calcScreenRect().overlaps(before->calcScreenRect()))
+    {
+        const LLRect b = before->calcScreenRect(), view = gFloaterView->calcScreenRect();
+        const S32 width = floater->getRect().getWidth(), GAP = 4;
+        const S32 left = b.mRight + GAP + width <= view.mRight ? b.mRight + GAP : b.mLeft - GAP - width;
+        S32 x = 0, y = 0;
+        gFloaterView->screenPointToLocal(left, b.mTop - floater->getRect().getHeight(), &x, &y);
+        const LLCoordGL place = placeOf(floater);
+        floater->setOrigin(x, y);
+        gFloaterView->adjustToFitScreen(floater, false);
+        if (isChatFloater(floater))
+        {
+            madeRoom(floater, place, false, { before });
+        }
+    }
+    mPopped.push_back(floater->getHandle());
+    // Where the user looks, not at the window's corner of the panel. With the chat, and a notice
+    // on a hidden panel, round the window already in front: see arrangePopped() (the
+    // screenshot's notice threw a conversation aside).
+    if (!mChatOnly && poppedAnchor() == floater)
+    {
+        placePanel(floater);
+    }
 }
 
 // The window a hidden panel is placed around and follows with: the newest shown on it that
@@ -3731,9 +3736,8 @@ void LLViewerVR::showSettings()
 }
 
 // The CosyVR settings opened, from anywhere (the top menu too, which only shows the window).
-// Over a hidden panel or the chat alone they come up alone, in front of the eyes, as a window
-// opened from a menu does (see updatePopped()); the whole panel showing with them was not
-// asked for.
+// Over a hidden panel or the chat alone they come up without the rest of the panel, as a window
+// opened from a menu does (see popUp()); the whole panel showing with them was not asked for.
 void LLViewerVR::settingsOpened(LLFloater* settings)
 {
     if (!mBackend.isInitialized())
@@ -3744,9 +3748,9 @@ void LLViewerVR::settingsOpened(LLFloater* settings)
     {
         if (!isPopped(settings))
         {
-            mPopped.push_back(settings->getHandle());
+            popUp(settings);
         }
-        if (!mChatOnly) // beside the chat, see arrangePopped()
+        else if (!mChatOnly)
         {
             placePanel(settings);
         }
@@ -4307,4 +4311,9 @@ void LLViewerVR::applyInput()
         mKeyboard.press(mRepeatHit);
         mRepeatNext += KEY_REPEAT_INTERVAL;
     }
+
+    // Again, for the windows the presses above opened: they were drawn for a frame where they
+    // were last left, over the conversation, before they went beside it (Sinan). The one above
+    // stays: the presses need the notices where they were drawn, see arrangePopped().
+    updatePopped();
 }
